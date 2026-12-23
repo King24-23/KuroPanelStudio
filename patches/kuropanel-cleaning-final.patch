@@ -227,7 +227,7 @@ index dac69a8..6130b40 100644
  
  def _fill_enclosed(region: np.ndarray) -> np.ndarray:
 diff --git a/core/cleaning_manager.py b/core/cleaning_manager.py
-index b760b78..b36df2c 100644
+index b760b78..f03f6fd 100644
 --- a/core/cleaning_manager.py
 +++ b/core/cleaning_manager.py
 @@ -50,6 +50,32 @@ def _real_model_file(path: Path) -> bool:
@@ -426,8 +426,7 @@ index b760b78..b36df2c 100644
 +        result[y:y + box_h, x:x + box_w] = np.clip(blended, 0, 255).astype(np.uint8)
 +        return result
 +
-     @staticmethod
--    def _composite_lama(original: np.ndarray, restored: np.ndarray, mask: np.ndarray) -> np.ndarray:
++    @staticmethod
 +    def _donor_component_fill(
 +        original: np.ndarray, mask: np.ndarray, max_offset: int | None = None,
 +    ) -> tuple[np.ndarray, np.ndarray] | None:
@@ -573,7 +572,8 @@ index b760b78..b36df2c 100644
 +        ceiling = cv2.dilate(np.where(selection > 0, 255, 0).astype(np.uint8), kernel)
 +        return cv2.bitwise_and(grown, ceiling)
 +
-+    @staticmethod
+     @staticmethod
+-    def _composite_lama(original: np.ndarray, restored: np.ndarray, mask: np.ndarray) -> np.ndarray:
 +    def _composite_lama(
 +        original: np.ndarray, restored: np.ndarray, mask: np.ndarray,
 +        allow_donor: bool = True,
@@ -817,8 +817,117 @@ index b760b78..b36df2c 100644
              lx1, ly1 = max(0, x - context), max(0, y - context)
              lx2 = min(cluster_mask.shape[1], x + width + context)
              ly2 = min(cluster_mask.shape[0], y + height + context)
-@@ -3391,6 +3843,10 @@ class CleaningManager:
+@@ -3005,7 +3457,9 @@ class CleaningManager:
+             (int(region["x"]), int(region["y"]), int(region["width"]), int(region["height"]))
+             for region in regions
+         )
+-        return (*self._mask_source_key(image_path, source_states), boxes)
++        # The kind routes the fill, so a changed kind is a different plan.
++        kinds = tuple(str(region.get("balloon_kind") or "dialogue") for region in regions)
++        return (*self._mask_source_key(image_path, source_states), boxes, kinds)
+ 
+     def prepare_masks(
+         self,
+@@ -3045,6 +3499,12 @@ class CleaningManager:
+                 min(page_height, y2 + self.DETECTION_CONTEXT),
+             ))
+ 
++        # The kind decides how a box is cleaned: a narration caption is a
++        # rectangle, drawn lettering is not a balloon at all, and a thought
++        # cloud only needs the letters themselves.
++        region_kinds = [
++            str(region.get("balloon_kind") or "dialogue") for region in regions
++        ]
+         source_key = self._mask_source_key(image_path, source_states)
+         entry_cache_keys = [(*source_key, box) for box in target_boxes]
+         cached_entries: dict[int, dict | None] = {}
+@@ -3072,6 +3532,10 @@ class CleaningManager:
+         # strokes the neural locator did not activate on.
+         unresolved: list[int] = []
+         def classify_solid(index: int):
++            if region_kinds[index] in {"caption", "sfx"}:
++                # A caption frame is a rectangle and drawn lettering sits on
++                # the artwork: neither has a balloon interior to find.
++                return index, None, None
+             x1, y1, x2, y2 = target_boxes[index]
+             cx1, cy1, cx2, cy2 = context_boxes[index]
+             crop = page[cy1:cy2, cx1:cx2]
+@@ -3124,7 +3588,8 @@ class CleaningManager:
+                     solid_needs_detector[index] = needs_detector
+                     if needs_detector:
+                         unresolved.append(index)
+-                else:
++                elif region_kinds[index] != "caption":
++                    # A caption needs no text locator: its mask is the box.
+                     unresolved.append(index)
+                 progress(int(completed * 20 / max(1, len(fresh_indices))))
+ 
+@@ -3274,6 +3739,43 @@ class CleaningManager:
+                 dtype=np.uint8,
+             )
+             selection[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1] = 255
++            if region_kinds[index] == "caption":
++                # Fill the narration box itself instead of searching for a
++                # contour: its frame would be taken for a balloon outline.
++                inset = 3
++                rectangle = np.zeros_like(selection)
++                rectangle[
++                    max(0, y1 - cy1 + inset):max(0, y2 - cy1 - inset),
++                    max(0, x1 - cx1 + inset):max(0, x2 - cx1 - inset),
++                ] = 255
++                if not np.any(rectangle):
++                    return index, None
++                context_rgb = page[cy1:cy1 + selection.shape[0], cx1:cx1 + selection.shape[1]]
++                # The rectangle route is only right when the box really is a
++                # flat narration panel. A caption drawn on artwork, or one
++                # whose paper is off-white, would get a flat patch of the
++                # wrong tone and keep its lettering; those fall through to
++                # the ordinary text path below.
++                inside = context_rgb[rectangle > 0].astype(np.float32)
++                if inside.shape[0] < 64:
++                    inside = None
++                fill_color = None
++                if inside is not None:
++                    paper = np.median(inside, axis=0)
++                    spread = np.linalg.norm(inside - paper, axis=1)
++                    if (float(np.percentile(spread, 85)) <= 12.0
++                            and float(paper.min()) >= 200.0):
++                        fill_color = paper
++                if fill_color is None:
++                    return index, None
++                mx, my, width, height = cv2.boundingRect(rectangle)
++                return index, {
++                    "x": cx1 + mx, "y": cy1 + my,
++                    "mask": np.ascontiguousarray(rectangle[my:my + height, mx:mx + width]),
++                    "target": target,
++                    "method": "solid_fill" if fill_color is not None else "lama",
++                    "fill_color": list(fill_color) if fill_color is not None else None,
++                }
+             solid = solid_masks[index]
+             ai_owned = False
+             if solid is not None and index in ai_probabilities and not connected_masks[index]:
+@@ -3361,6 +3863,11 @@ class CleaningManager:
+                     if inferred_fill is not None:
+                         fill_color = inferred_fill
+                         method = "solid_fill"
++                if region_kinds[index] == "sfx":
++                    # Lettering drawn over the art: a flat fill would erase
++                    # the artwork behind it, so it always goes to patch fill.
++                    fill_color = None
++                    method = "lama"
+             context_rgb = page[
+                 cy1:cy1 + selection.shape[0], cx1:cx1 + selection.shape[1]
+             ]
+@@ -3389,8 +3896,18 @@ class CleaningManager:
+                     dark_text = self._recover_dark_text_on_light_panel(context_rgb, selection)
+                     if np.any(dark_text):
                          final_mask = cv2.bitwise_or(final_mask, dark_text)
++                if region_kinds[index] == "thought" and method == "solid_fill":
++                    # A cloud carries its own puffs and shading: a lighter
++                    # mask keeps the fill on the letters, not on their halo.
++                    lighter = cv2.erode(final_mask, np.ones((3, 3), np.uint8))
++                    if np.any(lighter):
++                        final_mask = lighter
                  if not np.any(final_mask):
                      return index, None
 +                if method == "lama":
@@ -828,7 +937,7 @@ index b760b78..b36df2c 100644
                  mx, my, width, height = cv2.boundingRect(final_mask)
                  gradient = None
                  if method == "lama":
-@@ -3430,6 +3886,10 @@ class CleaningManager:
+@@ -3430,6 +3947,10 @@ class CleaningManager:
              # contour check. Enforce the source silhouette after every growth
              # step, so flat filling cannot erase the crown of a thought balloon.
              final_mask = spare_coloured_ornaments(context_rgb, final_mask, selection)
@@ -839,7 +948,20 @@ index b760b78..b36df2c 100644
              if method == "solid_fill":
                  protected = protect_flat_balloon_border(context_rgb, final_mask, selection, fill_color)
                  if connected_masks[index]:
-@@ -3642,7 +4102,13 @@ class CleaningManager:
+@@ -3464,6 +3985,12 @@ class CleaningManager:
+                         final_mask = complete_dashes(
+                             context_rgb, final_mask, ai_letters, fill_color, selection,
+                         )
++            if region_kinds[index] == "thought" and method == "solid_fill":
++                # A cloud carries its own puffs and shading: a lighter mask
++                # keeps the fill on the letters, not on their halo.
++                lighter = cv2.erode(final_mask, np.ones((3, 3), np.uint8))
++                if np.any(lighter):
++                    final_mask = lighter
+             if not np.any(final_mask):
+                 return index, None
+             mx, my, width, height = cv2.boundingRect(final_mask)
+@@ -3642,7 +4169,13 @@ class CleaningManager:
                  target_slice = cluster_mask[my - by1:my - by1 + mh, mx - bx1:mx - bx1 + mw]
                  cv2.bitwise_or(target_slice, mask, dst=target_slice)
              x, y, width, height = cv2.boundingRect(cluster_mask)
@@ -854,7 +976,7 @@ index b760b78..b36df2c 100644
              lx1, ly1 = max(0, x - context), max(0, y - context)
              lx2 = min(cluster_mask.shape[1], x + width + context)
              ly2 = min(cluster_mask.shape[0], y + height + context)
-@@ -3655,9 +4121,19 @@ class CleaningManager:
+@@ -3655,9 +4188,19 @@ class CleaningManager:
  
          restored_jobs = self._inpaint_many([(image, mask) for _, _, _, image, mask in jobs])
          initial_cleaned = [
@@ -875,7 +997,7 @@ index b760b78..b36df2c 100644
          refined_jobs = self._refine_lama_residuals_many([
              (cleaned, job[4], np.full(job[4].shape, 255, dtype=np.uint8))
              for job, cleaned in zip(jobs, initial_cleaned)
-@@ -3668,6 +4144,10 @@ class CleaningManager:
+@@ -3668,6 +4211,10 @@ class CleaningManager:
                  break
              bx1, by1, bounds, local_image, local_mask = job
              cleaned, passes = refined
@@ -886,6 +1008,100 @@ index b760b78..b36df2c 100644
              residual_passes += passes
              lx1, ly1, _, _ = bounds
              processed.append((bx1 + lx1, by1 + ly1, cleaned, local_mask))
+diff --git a/tests/test_cleaning_kind_routing.py b/tests/test_cleaning_kind_routing.py
+new file mode 100644
+index 0000000..219b15b
+--- /dev/null
++++ b/tests/test_cleaning_kind_routing.py
+@@ -0,0 +1,88 @@
++"""The box kind routes cleaning: caption rectangle, lighter thought, plain dialogue."""
++import os
++from pathlib import Path
++
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
++
++import numpy as np
++import pytest
++from PIL import Image, ImageDraw, ImageFont
++
++MODELS = Path(__file__).resolve().parent.parent / "Models"
++pytestmark = pytest.mark.skipif(
++    not (MODELS / "ocr.onnx").exists(), reason="model files are not present",
++)
++
++
++def _font():
++    for candidate in (
++        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
++        "C:/Windows/Fonts/arial.ttf",
++    ):
++        if Path(candidate).exists():
++            return ImageFont.truetype(candidate, 30)
++    return ImageFont.load_default()
++
++
++def _page(path: Path) -> Path:
++    page = Image.new("RGB", (900, 700), (120, 120, 120))
++    draw = ImageDraw.Draw(page)
++    draw.rectangle((60, 60, 500, 210), fill="white", outline=(0, 0, 0), width=3)
++    draw.text((100, 110), "Three days later.", fill="black", font=_font())
++    draw.ellipse((560, 60, 840, 250), fill="white", outline=(0, 0, 0), width=3)
++    draw.text((620, 140), "Maybe...", fill="black", font=_font())
++    page.save(path)
++    return path
++
++
++def _plan(path, regions):
++    from core.cleaning_manager import CleaningManager
++
++    manager = CleaningManager(MODELS)
++    manager.ai_text_mask = False
++    return manager.prepare_masks(path, regions, lambda value: None, lambda: False)
++
++
++CAPTION = {"x": 90, "y": 100, "width": 300, "height": 60}
++THOUGHT = {"x": 600, "y": 130, "width": 160, "height": 50}
++
++
++def test_a_caption_fills_its_rectangle(tmp_path):
++    path = _page(tmp_path / "page.png")
++    plan = _plan(path, [dict(CAPTION, balloon_kind="caption")])
++
++    assert len(plan["entries"]) == 1
++    entry = plan["entries"][0]
++    # The mask is the box minus a 3 px inset, not a letter mask.
++    assert entry["method"] == "solid_fill"
++    assert int(np.count_nonzero(entry["mask"])) == (CAPTION["width"] - 6) * (CAPTION["height"] - 6)
++
++
++def test_the_same_box_as_dialogue_still_cleans_only_the_letters(tmp_path):
++    path = _page(tmp_path / "page.png")
++    plan = _plan(path, [dict(CAPTION, balloon_kind="dialogue")])
++
++    entry = plan["entries"][0]
++    assert int(np.count_nonzero(entry["mask"])) < (CAPTION["width"] - 6) * (CAPTION["height"] - 6) * 0.8
++
++
++def test_a_thought_cloud_gets_a_lighter_mask(tmp_path):
++    path = _page(tmp_path / "page.png")
++    thought = _plan(path, [dict(THOUGHT, balloon_kind="thought")])
++    dialogue = _plan(path, [dict(THOUGHT, balloon_kind="dialogue")])
++
++    lighter = int(np.count_nonzero(thought["entries"][0]["mask"]))
++    full = int(np.count_nonzero(dialogue["entries"][0]["mask"]))
++    assert 0 < lighter < full
++
++
++def test_dialogue_boxes_are_untouched_by_the_routing(tmp_path):
++    path = _page(tmp_path / "page.png")
++    regions = [dict(CAPTION, balloon_kind="dialogue"), dict(THOUGHT, balloon_kind="dialogue")]
++    with_kind = _plan(path, regions)
++    without_kind = _plan(path, [{k: v for k, v in region.items() if k != "balloon_kind"} for region in regions])
++
++    assert [entry["method"] for entry in with_kind["entries"]] == [
++        entry["method"] for entry in without_kind["entries"]
++    ]
++    assert with_kind["masked_pixels"] == without_kind["masked_pixels"]
 diff --git a/tests/test_document_workflow.py b/tests/test_document_workflow.py
 index b856105..0a45fa3 100644
 --- a/tests/test_document_workflow.py
