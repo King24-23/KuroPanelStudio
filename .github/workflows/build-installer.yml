@@ -1,0 +1,155 @@
+name: Build installer
+
+# Manual build of the Windows Setup exe. Use it from the Actions tab
+# ("Run workflow") when you need an installer without tagging a release.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, x.y.z (used in the file names and the installer metadata)'
+        required: true
+        default: '0.2.32'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out the repository with its LFS models
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Validate the version input
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = "$env:VERSION".Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+              throw "Invalid version '$version'. Use three numbers separated by dots, for example 0.2.32."
+          }
+          Write-Host "Building version $version"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: requirements-release.txt
+
+      # The packaged app runs on the bundled ONNX graphs, so the release
+      # requirements (no PyTorch/Ultralytics) are what PyInstaller needs; the
+      # spec excludes torch, ultralytics and dashscope on purpose.
+      - name: Create the virtual environment and install build dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { throw "Could not create the virtual environment." }
+          .\.venv\Scripts\python.exe -m pip install --upgrade pip
+          if ($LASTEXITCODE -ne 0) { throw "Could not upgrade pip." }
+          .\.venv\Scripts\python.exe -m pip install -r requirements-release.txt pyinstaller pytest
+          if ($LASTEXITCODE -ne 0) { throw "Could not install the Python requirements." }
+          .\.venv\Scripts\python.exe -c "import PySide6, onnxruntime, psd_tools, pyphen"
+          if ($LASTEXITCODE -ne 0) { throw "The virtual environment is missing a required package." }
+          choco install innosetup -y --no-progress
+
+      # build_windows.ps1 exports Models/comictextdetector_seg.onnx on demand.
+      # Cache it so a rebuild does not download and export the model again; the
+      # key changes whenever the export script changes.
+      - name: Cache the generated text-segmentation model
+        uses: actions/cache@v4
+        with:
+          path: Models/comictextdetector_seg.onnx
+          key: text-segmenter-${{ hashFiles('scripts/export_text_segmenter.py') }}
+
+      # The two patches live in patches/ at the repository root, under stable
+      # names (the hash suffixes were dropped on purpose).
+      - name: Apply the local patches
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # A CRLF working tree makes a LF patch fail, so pin the setting.
+          git config --global core.autocrlf false
+          $patches = @(
+              'patches/kuropanel-restructure.patch',
+              'patches/kuropanel-cleaning-final.patch'
+          )
+          foreach ($patch in $patches) {
+              if (-not (Test-Path -LiteralPath $patch)) {
+                  throw "Missing patch file '$patch'. Commit it to the repository (patches/ folder) before running this workflow."
+              }
+              git apply --reverse --check $patch 2>&1 | Out-Null
+              if ($LASTEXITCODE -eq 0) {
+                  Write-Host "$patch is already applied, skipping."
+                  continue
+              }
+              $probe = git apply --check $patch 2>&1
+              if ($LASTEXITCODE -ne 0) {
+                  Write-Host $probe
+                  throw "$patch does not apply to this commit. Check the patch was made against $env:GITHUB_SHA."
+              }
+              git apply $patch
+              if ($LASTEXITCODE -ne 0) { throw "git apply failed for $patch." }
+              Write-Host "$patch applied."
+          }
+          git --no-pager diff --stat
+
+      # The suite is green on windows-latest at 860924b (Tests workflow, run
+      # 50508691477), so a failure here means the patches broke something. This
+      # runs before PyInstaller so a broken patch never becomes an exe.
+      - name: Run the test suite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\.venv\Scripts\python.exe -m pytest -q
+          if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) {
+              throw "The test suite failed on the patched tree (exit code $LASTEXITCODE). Scroll up for the failing tests; nothing was built."
+          }
+
+      - name: Build the application
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = "$env:VERSION".Trim()
+          .\build_windows.ps1 -Version $version -LocalOnly
+          if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "build_windows.ps1 failed with exit code $LASTEXITCODE." }
+          $appExe = "dist\KuroPanelStudio\KuroPanelStudio.exe"
+          if (-not (Test-Path -LiteralPath $appExe)) {
+              throw "build_windows.ps1 finished but $appExe is missing."
+          }
+
+      - name: Build the installer
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = "$env:VERSION".Trim()
+          .\build_installer.ps1 -Version $version -LocalOnly
+          if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "build_installer.ps1 failed with exit code $LASTEXITCODE." }
+          $folder = "local-builds\KuroPanelStudio-v$version"
+          $exe = Join-Path $folder "KuroPanelStudio-Setup-$version-Windows-x64.exe"
+          if (-not (Test-Path -LiteralPath $exe)) {
+              throw "The build finished but the installer is missing: $exe"
+          }
+          Get-Content -LiteralPath (Join-Path $folder "BUILD_INFO.txt")
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: KuroPanelStudio-Setup-${{ inputs.version }}-Windows-x64
+          path: local-builds/KuroPanelStudio-v${{ inputs.version }}/
+          if-no-files-found: error
+          retention-days: 30
