@@ -123,6 +123,19 @@ index 6b202f9..6922164 100644
 +    if not np.any(mask):
 +        return None
 +    return (left, top, right - left, bottom - top), mask, "wand"
+diff --git a/core/settings_manager.py b/core/settings_manager.py
+index 07a1824..593a07f 100644
+--- a/core/settings_manager.py
++++ b/core/settings_manager.py
+@@ -44,7 +44,7 @@ class SettingsManager:
+         self.path = path
+         self.data = self._load()
+         self.needs_save = False
+-        if self.data["general"].get("ui_language") not in {"es", "en"}:
++        if self.data["general"].get("ui_language") not in {"es", "en", "ar"}:
+             self.data["general"]["ui_language"] = "es"
+             self.needs_save = True
+         # 0.2.27: the old default cleaner becomes the background-aware choice
 diff --git a/tests/test_balloon_kind_visibility.py b/tests/test_balloon_kind_visibility.py
 new file mode 100644
 index 0000000..bea9fc3
@@ -580,6 +593,104 @@ index 62b8a99..25b173b 100644
              assert window.settings.data["general"]["ui_language"] == language
              assert SettingsManager(window.settings.path).data["general"]["ui_language"] == language
              assert window.settings.data["translate"]["target_language"] == "ES"
+diff --git a/tests/test_ui_language_arabic.py b/tests/test_ui_language_arabic.py
+new file mode 100755
+index 0000000..1dedb24
+--- /dev/null
++++ b/tests/test_ui_language_arabic.py
+@@ -0,0 +1,92 @@
++"""Arabic is a complete language, not a partial translation."""
++import os
++import re
++
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
++
++PLACEHOLDER = re.compile(r"\{[^}]+\}")
++
++
++def test_arabic_is_a_registered_language():
++    from ui.i18n import LANGUAGES, TABLES, is_rtl, set_current_language, translate_text
++
++    assert "ar" in LANGUAGES
++    assert "ar" in TABLES
++    set_current_language("ar")
++    try:
++        assert translate_text("Cerrar", "ar") == "إغلاق"
++        assert is_rtl("ar") and not is_rtl("en")
++    finally:
++        set_current_language("es")
++
++
++def test_every_key_has_an_arabic_translation():
++    from ui.i18n import ES_TO_EN, TABLES
++
++    table = TABLES["ar"]
++    missing = [key for key in ES_TO_EN if key not in table]
++    assert missing == [], f"{len(missing)} keys have no Arabic text: {missing[:5]}"
++
++
++def test_arabic_keeps_every_placeholder():
++    from ui.i18n import ES_TO_EN, TABLES
++
++    table = TABLES["ar"]
++    for key in ES_TO_EN:
++        if key not in table:
++            continue
++        assert sorted(PLACEHOLDER.findall(key)) == sorted(PLACEHOLDER.findall(table[key])), key
++
++
++def test_arabic_text_is_actually_arabic():
++    from ui.i18n import ES_TO_EN, TABLES
++
++    table = TABLES["ar"]
++    latin_only = []
++    for key in ES_TO_EN:
++        value = table.get(key, "")
++        if not value:
++            continue
++        # Product names, shortcuts and one-letter marks may stay Latin.
++        if any("\u0600" <= character <= "\u06FF" for character in value):
++            continue
++        latin_only.append(key)
++    # Only the SFX label and pure symbols are allowed to stay in Latin script.
++    assert set(latin_only) <= {"SFX", "💥 SFX"}, latin_only[:10]
++
++
++def test_english_is_unchanged():
++    from ui.i18n import ES_TO_EN, TABLES
++
++    assert TABLES["en"] is ES_TO_EN
++    assert ES_TO_EN["Cerrar"] == "Close"
++
++
++def test_the_interface_mirrors_in_arabic_and_the_canvas_does_not():
++    from PySide6.QtCore import Qt
++    from PySide6.QtWidgets import QApplication
++
++    from ui.canvas_view import CanvasView
++    from ui.i18n import apply_language_style
++
++    app = QApplication.instance() or QApplication([])
++    apply_language_style("ar")
++    assert app.layoutDirection() == Qt.RightToLeft
++    view = CanvasView()
++    assert view.layoutDirection() == Qt.LeftToRight
++    view.close()
++    apply_language_style("es")
++    assert app.layoutDirection() == Qt.LeftToRight
++
++
++def test_the_arabic_font_falls_back_to_an_installed_family():
++    from PySide6.QtWidgets import QApplication
++
++    from ui.i18n import apply_language_style
++
++    app = QApplication.instance() or QApplication([])
++    apply_language_style("ar")
++    families = app.font().families()
++    assert families, "Arabic mode must name a font family"
++    assert families[0] in {"Noto Sans Arabic", "Segoe UI", "Tahoma", "Arial", "DejaVu Sans"}
++    apply_language_style("es")
 diff --git a/tests/test_ui_workflow.py b/tests/test_ui_workflow.py
 index 04dd11c..c36f52c 100644
 --- a/tests/test_ui_workflow.py
@@ -1110,7 +1221,7 @@ index 4a4e2de..aa56f57 100644
              self.pages.widget(index).setSizePolicy(
                  QSizePolicy.Ignored,
 diff --git a/ui/canvas_view.py b/ui/canvas_view.py
-index 18815fc..02a0911 100644
+index 18815fc..e429816 100644
 --- a/ui/canvas_view.py
 +++ b/ui/canvas_view.py
 @@ -19,11 +19,12 @@ from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsPixmapItem, QGraph
@@ -1223,7 +1334,16 @@ index 18815fc..02a0911 100644
      # Continuous strip: the active page stays fully editable while its
      # neighbours are shown above and below as composed previews.
      strip_page_requested = Signal(int)
-@@ -738,6 +813,20 @@ class CanvasView(QGraphicsView):
+@@ -647,6 +722,8 @@ class CanvasView(QGraphicsView):
+     def __init__(self, parent: QWidget | None = None) -> None:
+         self.scene = QGraphicsScene()
+         super().__init__(self.scene, parent)
++        # The pages are not Arabic: the canvas never mirrors.
++        self.setLayoutDirection(Qt.LeftToRight)
+         self._pixmap_item = QGraphicsPixmapItem()
+         # Long webtoon pages can exceed 60,000 px.  The default alpha-mask
+         # shape makes Qt inspect that complete raster while zooming even though
+@@ -738,6 +815,20 @@ class CanvasView(QGraphicsView):
          self._manga_mode = False
          self._drawing_item: TextRegionItem | None = None
          self._draw_origin = None
@@ -1244,7 +1364,7 @@ index 18815fc..02a0911 100644
          self._brush_mode: str | None = None
          self._picker_once = False
          self._brush_size = 15
-@@ -2199,6 +2288,295 @@ class CanvasView(QGraphicsView):
+@@ -2199,6 +2290,295 @@ class CanvasView(QGraphicsView):
                  self.scene.blockSignals(False)
              self._emit_regions()
  
@@ -1540,7 +1660,7 @@ index 18815fc..02a0911 100644
      def _emit_regions(self, change_kind: str = "structural") -> None:
          self._last_region_change_kind = str(change_kind or "structural")
          regions = [item.region for item in self._regions]
-@@ -3305,11 +3683,41 @@ class CanvasView(QGraphicsView):
+@@ -3305,11 +3685,41 @@ class CanvasView(QGraphicsView):
          )
          padding = effective_balloon_padding(width, height, requested_padding, outline)
          manual_box = bool(region.get("typeset_box_manual", False))
@@ -1583,7 +1703,7 @@ index 18815fc..02a0911 100644
          if cached_geometry is None:
              search_x, search_y, search_width, search_height = balloon_search_rect(
                  base.width(), base.height(), (x, y, width, height),
-@@ -3750,6 +4158,10 @@ class CanvasView(QGraphicsView):
+@@ -3750,6 +4160,10 @@ class CanvasView(QGraphicsView):
          if self._inline_editor is not None:
              super().keyPressEvent(event)
              return
@@ -1594,7 +1714,7 @@ index 18815fc..02a0911 100644
          if event.key() in (Qt.Key_Delete, Qt.Key_Backspace):
              selected_marks = [item for item in self._watermark_items if item.isSelected()]
              if selected_marks:
-@@ -3848,6 +4260,22 @@ class CanvasView(QGraphicsView):
+@@ -3848,6 +4262,22 @@ class CanvasView(QGraphicsView):
                  self._begin_retouch(scene_position, QPointF(event.position()))
              event.accept()
              return
@@ -1617,7 +1737,7 @@ index 18815fc..02a0911 100644
          if event.button() == Qt.LeftButton and not (event.modifiers() & Qt.ControlModifier) and not self._region_at(scene_position):
              # A new box is independent from the previously active layer. Keep
              # Qt from carrying that selection into the creation gesture.
-@@ -3958,6 +4386,11 @@ class CanvasView(QGraphicsView):
+@@ -3958,6 +4388,11 @@ class CanvasView(QGraphicsView):
              self._stroke_last_scroll = scroll_position
              event.accept()
              return
@@ -1629,7 +1749,7 @@ index 18815fc..02a0911 100644
          if self._drawing_item and self._draw_origin:
              current = self.mapToScene(event.position().toPoint())
              rectangle = QRectF(self._draw_origin, current).normalized()
-@@ -3979,6 +4412,17 @@ class CanvasView(QGraphicsView):
+@@ -3979,6 +4414,17 @@ class CanvasView(QGraphicsView):
              self._finish_retouch()
              event.accept()
              return
@@ -1648,10 +1768,19 @@ index 18815fc..02a0911 100644
              if self._drawing_item.rect().width() < TextRegionItem.MINIMUM_SIZE or self._drawing_item.rect().height() < TextRegionItem.MINIMUM_SIZE:
                  self._delete_region_item(self._drawing_item)
 diff --git a/ui/i18n.py b/ui/i18n.py
-index 8f9cd3c..b2af236 100644
+index 8f9cd3c..e04444a 100644
 --- a/ui/i18n.py
 +++ b/ui/i18n.py
-@@ -16,6 +16,192 @@ from PySide6.QtWidgets import (
+@@ -7,7 +7,7 @@ from __future__ import annotations
+ 
+ import re
+ 
+-from PySide6.QtCore import QEvent, QObject
++from PySide6.QtCore import QEvent, QObject, Qt
+ from PySide6.QtGui import QAction
+ from PySide6.QtWidgets import (
+     QAbstractButton, QComboBox, QGroupBox, QLabel, QLineEdit, QPlainTextEdit,
+@@ -16,6 +16,213 @@ from PySide6.QtWidgets import (
  
  
  ES_TO_EN = {
@@ -1661,6 +1790,27 @@ index 8f9cd3c..b2af236 100644
 +    "3  Traducir": "3  Translate",
 +    "4  Limpiar": "4  Clean",
 +    "Alcance": "Scope",
++    "1  Abrir": "1  Open",
++    "2  Detectar": "2  Detect",
++    "3  Leer": "3  Read",
++    "4  Traducir": "4  Translate",
++    "5  Limpiar": "5  Clean",
++    "6  Rotular": "6  Typeset",
++    "7  Exportar": "7  Export",
++    "Detectar": "Detect",
++    "Leer": "Read",
++    "Limpiar": "Clean",
++    "Rotular": "Typeset",
++    "Exportar": "Export",
++    "Ningún capítulo abierto": "No chapter open",
++    "Abrir capítulo": "Open chapter",
++    "{done}/5 etapas hechas en esta página": "{done}/5 stages done on this page",
++    "Traducir página": "Translate page",
++    "Limpiar página": "Clean the page",
++    "Rotular el texto": "Typeset the text",
++    "Exportar página": "Export page",
++    "Detectar cajas de la página": "Detect page boxes",
++    "Leer texto (OCR)": "Read text (OCR)",
 +    "Alcance de la etapa": "Stage scope",
 +    "Detectar cajas del capítulo": "Detect chapter boxes",
 +    # Composed at runtime, so they are keys with placeholders.
@@ -1844,7 +1994,7 @@ index 8f9cd3c..b2af236 100644
      "Eliminar última": "Delete last",
      "Eliminar todas": "Delete all",
      "Caja seleccionada": "Selected box",
-@@ -670,6 +856,28 @@ ES_TO_EN = {
+@@ -670,6 +877,28 @@ ES_TO_EN = {
  # Short-lived operation names, warnings and progress copy also pass through
  # the same presentation layer when a toast, menu or task bar is shown.
  ES_TO_EN.update({
@@ -1873,16 +2023,59 @@ index 8f9cd3c..b2af236 100644
      "Color tomado": "Color picked",
      "Retoque eliminado": "Retouch removed",
      "Tiras eliminadas": "Strips removed",
-@@ -962,17 +1170,54 @@ PATTERNS = (
+@@ -962,17 +1191,97 @@ PATTERNS = (
  
  EN_TO_ES = {english: spanish for spanish, english in ES_TO_EN.items()}
  
 +# A language is a table of exact strings plus a table of patterns. Adding a third
 +# language means adding its code here and two entries below; no widget, panel or
 +# call site names a language.
-+LANGUAGES = ("es", "en")
++LANGUAGES = ("es", "en", "ar")
 +TABLES: dict[str, dict[str, str]] = {"en": ES_TO_EN}
 +PATTERN_TABLES: dict[str, tuple] = {"en": PATTERNS}
++
++try:  # Arabic ships as its own table so the Spanish/English file stays readable.
++    from ui.i18n_ar import AR, AR_PATTERNS
++except Exception:  # pragma: no cover - a missing table must not break the app
++    AR, AR_PATTERNS = {}, ()
++if AR:
++    TABLES["ar"] = AR
++    PATTERN_TABLES["ar"] = AR_PATTERNS
++
++# Languages written right to left. The canvas opts out: the pages themselves
++# are not Arabic, so the page content keeps its own direction.
++RTL_LANGUAGES = frozenset({"ar"})
++_UI_FONT_FAMILY = ""
++# First family that exists wins; the rest are fallbacks, so a machine without
++# Noto (Windows, for example) still renders Arabic instead of empty boxes.
++_ARABIC_FONT_FAMILIES = ("Noto Sans Arabic", "Segoe UI", "Tahoma", "Arial", "DejaVu Sans")
++
++
++def is_rtl(language: str) -> bool:
++    return language in RTL_LANGUAGES
++
++
++def apply_language_style(language: str) -> None:
++    """Mirror the interface and pick a font that can draw the language."""
++    global _UI_FONT_FAMILY
++    from PySide6.QtGui import QFont
++    from PySide6.QtWidgets import QApplication
++    app = QApplication.instance()
++    if app is None:
++        return
++    if not _UI_FONT_FAMILY:
++        _UI_FONT_FAMILY = app.font().family()
++    rtl = is_rtl(language)
++    app.setLayoutDirection(Qt.RightToLeft if rtl else Qt.LeftToRight)
++    font = QFont(app.font())
++    if rtl:
++        from PySide6.QtGui import QFontDatabase
++        installed = set(QFontDatabase.families())
++        families = [name for name in _ARABIC_FONT_FAMILIES if name in installed]
++        font.setFamilies(families or list(_ARABIC_FONT_FAMILIES))
++    else:
++        font.setFamilies([_UI_FONT_FAMILY])
++    app.setFont(font)
 +
 +_current_language = "es"
 +
@@ -1931,7 +2124,7 @@ index 8f9cd3c..b2af236 100644
          match = re.fullmatch(expression, source)
          if match:
              if replacement is None:  # folder name is user data
-@@ -987,12 +1232,14 @@ class UiTranslator(QObject):
+@@ -987,17 +1296,20 @@ class UiTranslator(QObject):
      def __init__(self, app, language: str = "es") -> None:
          super().__init__(app)
          self.app = app
@@ -1945,9 +2138,1375 @@ index 8f9cd3c..b2af236 100644
 -        self.language = language if language in {"es", "en"} else "es"
 +        self.language = language if language in LANGUAGES else "es"
 +        set_current_language(self.language)
++        apply_language_style(self.language)
          for window in self.app.topLevelWidgets():
              self.refresh(window)
  
+     def eventFilter(self, watched, event):
+-        if self._busy or self.language != "en":
++        if self._busy or self.language == "es":
+             return False
+         if event.type() == QEvent.Show and isinstance(watched, QWidget):
+             self.refresh(watched)
+diff --git a/ui/i18n_ar.py b/ui/i18n_ar.py
+new file mode 100755
+index 0000000..e17424d
+--- /dev/null
++++ b/ui/i18n_ar.py
+@@ -0,0 +1,1353 @@
++"""Arabic interface table.
++
++The Spanish text is the key, exactly as in ``ui/i18n.py``. Values are Modern
++Standard Arabic written for an Egyptian reader: natural UI wording, with
++product names and technical identifiers (OCR, SFX, LaMa, YOLO, PSD, Ctrl+Z)
++kept in Latin so they stay recognisable.
++"""
++from __future__ import annotations
++
++AR: dict[str, str] = {}
++
++AR.update({
++    # Process panel and workflow bar
++    "1  Detectar": "1  الاكتشاف",
++    "2  Leer": "2  القراءة",
++    "3  Traducir": "3  الترجمة",
++    "4  Limpiar": "4  التنظيف",
++    "Alcance": "النطاق",
++    "Alcance de la etapa": "نطاق المرحلة",
++    "Detectar cajas del capítulo": "اكتشاف صناديق الفصل",
++    "{n} imágenes disponibles": "{n} صورة متاحة",
++    "Capítulo actual: {n} imágenes": "الفصل الحالي: {n} صورة",
++    "Capítulo actual: {n} imágenes · {m} rotuladas": "الفصل الحالي: {n} صورة · {m} مُنَجَّزة بالكتابة",
++    "Carpeta: {name} · {m} rotuladas": "المجلد: {name} · {m} مُنَجَّزة بالكتابة",
++    "YOLO completado · {n} página(s) procesadas": "اكتمل YOLO · تمت معالجة {n} صفحة",
++    "Cargando {name}…": "جارٍ تحميل {name}…",
++    "{name} completado": "اكتمل {name}",
++    "Preparando…": "جارٍ التحضير…",
++    "Finalizando…": "جارٍ الإنهاء…",
++    "Cancelando…": "جارٍ الإلغاء…",
++    "Completado": "مكتمل",
++    "Cancelado · no se aplicó ningún resultado": "أُلغي · لم تُطبَّق أي نتيجة",
++    "Detalle técnico:": "تفصيل تقني:",
++    "Cerrar": "إغلاق",
++    "Une las páginas del capítulo y las corta a la misma altura, sin cortar por las cajas de texto, con nombres 001, 002… y un .zip para subir. Las imágenes numeradas de una exportación anterior en esa carpeta se reemplazan.":
++        "يجمع صفحات الفصل ويقصّها إلى الارتفاع نفسه دون قطع صناديق النص، بأسماء 001 و002… مع ملف .zip للرفع. وتُستبدل الصور المرقّمة من تصدير سابق في المجلد نفسه.",
++    "Los términos importados reemplazan a los que tengan el mismo original; los demás se conservan. El contexto se añade a las instrucciones del proyecto y sustituye una importación anterior.":
++        "المصطلحات المستوردة تحل محل ما له الأصل نفسه، ويبقى الباقي. ويُضاف السياق إلى تعليمات المشروع ويستبدل أي استيراد سابق.",
++    "<b>2. Abre el .txt con la respuesta</b> (o pega el texto aquí).":
++        "<b>2. افتح ملف .txt الذي فيه الرد</b> (أو الصق النص هنا).",
++    "Páginas ({n})": "الصفحات ({n})",
++    "{name} conserva fuente, trazos, degradado, resplandor y sombra.":
++        "{name} يحتفظ بالخط والتحديدات والتدرّج والوهج والظل.",
++    "{type}  ›  {project}": "{type}  ›  {project}",
++    "Las fuentes siguientes pertenecen solamente a este proyecto.":
++        "الخطوط التالية تخص هذا المشروع وحده.",
++    "Tokens informados por {n} respuesta(s). Las solicitudes fallidas pueden no informar consumo. Este contador se reinicia al cerrar la aplicación y no representa el saldo ni la factura de Alibaba.":
++        "عدد الرموز المبلّغ عنها من {n} رد. الطلبات الفاشلة قد لا تبلّغ عن استهلاك. يُصفَّر هذا العدّاد عند إغلاق التطبيق ولا يمثّل الرصيد ولا فاتورة Alibaba.",
++    "Caja #{n:02} · OCR y traducción": "الصندوق #{n:02} · OCR والترجمة",
++    "#{n:02}  Sin OCR. Puedes escribir directamente el texto final.":
++        "#{n:02}  لا يوجد OCR. يمكنك كتابة النص النهائي مباشرة.",
++    "El OCR completo aparecerá numerado aquí.": "سيظهر نص OCR الكامل مرقّمًا هنا.",
++    "Traducción o texto final de esta capa…": "ترجمة هذه الطبقة أو نصها النهائي…",
++    "Caja # · OCR y traducción": "الصندوق # · OCR والترجمة",
++    "#  Sin OCR. Puedes escribir directamente el texto final.":
++        "#  لا يوجد OCR. يمكنك كتابة النص النهائي مباشرة.",
++    "pendiente(s)": "قيد الانتظار",
++    "Página": "صفحة",
++    "Cajas eliminadas": "حُذفت الصناديق",
++    "Se quitaron las cajas seleccionadas.": "أُزيلت الصناديق المحددة.",
++    "Cambios sin guardar": "تغييرات غير محفوظة",
++    "Este capítulo tiene cambios sin guardar.": "هذا الفصل فيه تغييرات غير محفوظة.",
++    "Si continúas sin guardar, se perderán al .": "إذا تابعت دون حفظ فستضيع عند .",
++    "Si lo descartas, no se podrá recuperar. «Más tarde» lo conserva para la próxima vez.":
++        "إذا تجاهلته فلا يمكن استرجاعه. «لاحقًا» يحتفظ به للمرة القادمة.",
++    "Se encontró un autoguardado de una sesión anterior.": "وُجد حفظ تلقائي من جلسة سابقة.",
++    "Eliminar cajas": "حذف الصناديق",
++    "¿Eliminar las  cajas de esta página?": "هل تريد حذف صناديق هذه الصفحة؟",
++    "Se quitan también su texto y su traducción. Puedes deshacerlo con Ctrl+Z.":
++        "سيُحذف معها نصها وترجمتها. يمكنك التراجع بـ Ctrl+Z.",
++    "Quitar página del capítulo": "إزالة الصفحة من الفصل",
++    "¿Quitar «» del capítulo?": "هل تريد إزالة «» من الفصل؟",
++    "Página quitada": "أُزيلت الصفحة",
++    "«» salió del capítulo, pero no se pudo enviar a la Papelera.":
++        "خرجت «» من الفصل، لكن تعذّر إرسالها إلى سلة المحذوفات.",
++    "Función no disponible": "الوظيفة غير متاحة",
++    "Esta acción todavía no está disponible ().": "هذا الإجراء غير متاح بعد ().",
++    "Configura el OCR": "اضبط OCR",
++    "URL de OCR no válida": "رابط OCR غير صالح",
++    "Falta la clave del proveedor de OCR para procesar el capítulo.":
++        "مفتاح مزوّد OCR مطلوب لمعالجة الفصل.",
++    "Carga las imágenes antes de procesar el capítulo.": "حمّل الصور قبل معالجة الفصل.",
++    "Proceso del capítulo detenido": "توقفت معالجة الفصل",
++    "Quedaron  paso(s) sin hacer. Corrige el problema y vuelve a pulsar «Procesar capítulo completo»: lo ya hecho no se repite.":
++        "بقيت خطوات لم تُنفّذ. أصلح المشكلة واضغط «معالجة الفصل كاملًا» مرة أخرى: ما تم لن يتكرر.",
++    ". Vuelve a ejecutarlo para completar solo lo pendiente.":
++        ". أعد تشغيله لإكمال المتبقي فقط.",
++    "Espera a que termine el proceso antes de exportar.": "انتظر انتهاء المعالجة قبل التصدير.",
++    "Espera a que termine el proceso antes de exportar la tira.":
++        "انتظر انتهاء المعالجة قبل تصدير الشريط.",
++    "Espera a que termine la tarea antes de .": "انتظر انتهاء المهمة قبل .",
++    "Espera a que termine la tarea antes de quitar páginas.":
++        "انتظر انتهاء المهمة قبل إزالة الصفحات.",
++    "No se pudo leer el texto": "تعذّرت قراءة النص",
++    "No se pudo traducir": "تعذّرت الترجمة",
++    "Escribe al menos una traducción.": "اكتب ترجمة واحدة على الأقل.",
++    "Abre un capítulo antes de preparar traducciones.":
++        "افتح فصلًا قبل تجهيز الترجمات.",
++    "Traduce o escribe el texto de las páginas primero.": "ترجم نص الصفحات أو اكتبه أولًا.",
++    "Asigna primero un proyecto de traducción al capítulo; el contexto se guarda en él.":
++        "خصّص مشروع ترجمة للفصل أولًا؛ يُحفظ السياق فيه.",
++    "Elige el proyecto de la obra": "اختر مشروع العمل",
++    "Abre Configuración → Perfiles de fuentes para crear tu primer proyecto.":
++        "افتح الإعدادات ← ملفات الخطوط لإنشاء مشروعك الأول.",
++    "Proyecto activo:  () asignado al capítulo.": "المشروع النشط:  () المخصّص للفصل.",
++    "Biblioteca activa:  · Proyecto:": "المكتبة النشطة:  · المشروع:",
++    "Cajas, textos, estilos y limpiezas:": "الصناديق والنصوص والأنماط والتنظيفات:",
++    "Primero pulsa Detectar cajas o dibuja una a mano.":
++        "اضغط اكتشاف الصناديق أولًا أو ارسم صندوقًا بيدك.",
++    "Haz clic en una caja del lienzo y elige Caja seleccionada.":
++        "اضغط على صندوق في اللوحة واختر الصندوق المحدد.",
++    "Sin texto colocado": "لا يوجد نص موضوع",
++    "Globo cortado entre páginas": "فقاعة مقطوعة بين صفحتين",
++    "Se leerá junto con su otra mitad, en la página contigua.":
++        "ستُقرأ مع نصفها الآخر في الصفحة المجاورة.",
++    "Pocos globos de diálogo": "فقاعات حوار قليلة",
++    "Hacen falta al menos 3 globos de diálogo con texto.":
++        "تحتاج إلى 3 فقاعات حوار على الأقل فيها نص.",
++    "Rótulos repetidos sin leer": "كتابات مكرّرة لم تُقرأ",
++    "caja(s) iguales que se repiten (marca de agua) no se enviarán a OCR ni a traducción. Para leer una, selecciónala y usa «Releer caja».":
++        "صندوق متطابق متكرر (علامة مائية) لن يُرسل إلى OCR أو الترجمة. لقراءته، حدّده واستخدم «إعادة قراءة الصندوق».",
++    "caja(s) copiadas con su número.": "صندوق منسوخ مع رقمه.",
++    "archivo(s) actualizado(s) sin mover cajas, textos ni zoom.":
++        "ملف محدّث دون تحريك الصناديق أو النصوص أو التكبير.",
++    "Se actualizaron  capa(s).": "تم تحديث طبقة.",
++    "Se actualizó la capa .": "تم تحديث الطبقة .",
++    "Capa : fuente, ajuste y composición actualizados.":
++        "الطبقة : تم تحديث الخط والملاءمة والتكوين.",
++    "Se aplicó a las  páginas del capítulo.": "طُبِّق على صفحات الفصل.",
++    "Se copiaron  página(s) con numeración y encabezados.":
++        "نُسخت صفحات مع الترقيم والعناوين.",
++    "Se copió el texto de la caja .": "نُسخ نص الصندوق .",
++    "Se retiraron  parche(s) defectuoso(s).": "أُزيلت رقعة معيبة.",
++    "parches se combinaron en uno solo.": "دُمجت الرقع في رقعة واحدة.",
++    "Se volvió a «», donde se inició el proceso.": "عُدنا إلى «»، حيث بدأت المعالجة.",
++    "Resultado en su página": "النتيجة في صفحتها",
++    "Ya tienes la versión .": "لديك النسخة .",
++    "KuroPanel Studio  está disponible.": "KuroPanel Studio  متاح.",
++    "Versión actual: .": "النسخة الحالية: .",
++    "La página  se exportará con la marca de agua.": "ستُصدَّر الصفحة مع العلامة المائية.",
++    "Desbloquea Limpieza automática en  página(s).": "افتح التنظيف التلقائي في صفحات.",
++    "Diálogo del capítulo a  pt": "حوار الفصل إلى  نقطة",
++    "El diálogo del capítulo ya usa  pt como máximo.":
++        "حوار الفصل يستخدم  نقطة كحد أقصى بالفعل.",
++    "Editando  capas · los cambios de estilo se aplican en lote":
++        "تعديل طبقات · تغييرات النمط تُطبَّق دفعة واحدة",
++    "Tamaño ya igualado": "الحجم متساوٍ بالفعل",
++    "globo(s) ajustado(s). Los que no tienen espacio usan un tamaño menor.":
++        "فقاعة تم ضبطها. ما لا يتسع يستخدم حجمًا أصغر.",
++    "traducción(es) listas. Dibuja una caja por cada texto.":
++        "ترجمة جاهزة. ارسم صندوقًا لكل نص.",
++    "término(s) revisados ·  guardados en .": "مصطلح تمت مراجعته · محفوظ في .",
++    "término(s) y el contexto de la obra se usarán en cada traducción de .":
++        "مصطلح وسياق العمل سيُستخدمان في كل ترجمة لـ .",
++    "ya puede reutilizarse en cualquier capa del capítulo.":
++        "يمكن إعادة استخدامه في أي طبقة من الفصل الآن.",
++    "Listo para subir": "جاهز للرفع",
++    "No se encontraron más coincidencias.": "لا توجد نتائج أخرى.",
++    "Selecciona o arrastra primero un archivo PNG.": "اختر ملف PNG أو اسحبه أولًا.",
++    "Arrastra para pintar. Shift + mover ↔ cambia el grosor. Alt + clic toma color.":
++        "اسحب للرسم. Shift + تحريك ↔ يغيّر السماكة. Alt + نقر يأخذ اللون.",
++    "Alt + clic fija el origen de textura. Arrastra para clonar.":
++        "Alt + نقر يثبّت مصدر النسيج. اسحب للاستنساخ.",
++    "Tampón de clonar · S": "أداة الاستنساخ · S",
++    "Ver uso de recursos y tiempos de procesamiento": "عرض استخدام الموارد وأزمنة المعالجة",
++    "Páginas (": "الصفحات (",
++    "Opciones de": "خيارات",
++    "0 diálogos": "0 حوار",
++    "diálogos ·  traducidos": "حوار ·  مترجم",
++    "Formato de página:": "صيغة الصفحة:",
++    "Cerrar aviso": "إغلاق التنبيه",
++    "Calcula una vez el mayor tamaño que cabe y vuelve inmediatamente al modo manual.":
++        "يحسب مرة واحدة أكبر حجم يتّسع ثم يعود إلى الوضع اليدوي فورًا.",
++    "Despliega el menú o escribe parte del nombre para filtrar las fuentes":
++        "افتح القائمة أو اكتب جزءًا من الاسم لتصفية الخطوط",
++    "Editando capa  · los cambios se ven en tiempo real":
++        "تعديل الطبقة  · التغييرات تظهر فورًا",
++    "Estilo cursiva suave con resplandor para pensamientos":
++        "نمط مائل هادئ مع وهج للأفكار",
++    "Estilo enérgico con mayúsculas y doble trazo para acción o gritos":
++        "نمط قوي بحروف كبيرة وتحديد مزدوج للحركة أو الصراخ",
++    "Estilo estándar para globos de diálogo (centrado, seminegrita, contorno)":
++        "النمط القياسي لفقاعات الحوار (توسيط، نصف عريض، تحديد)",
++    "Estilo ligero y suave para susurros o voces bajas":
++        "نمط خفيف هادئ للهمس أو الأصوات المنخفضة",
++    "Estilo para cuadros de narración y carteles":
++        "نمط مربعات السرد واللوحات",
++    "Fuente manual  ·": "خط يدوي  ·",
++    "Abre el menú o escribe parte del nombre para buscar entre todas las fuentes":
++        "افتح القائمة أو اكتب جزءًا من الاسم للبحث بين كل الخطوط",
++    "Buscar fuente por nombre…": "ابحث عن خط بالاسم…",
++    "Máscara de texto con IA": "قناع النص بالذكاء الاصطناعي",
++    "Proyecto:  ·  término(s) del glosario activos":
++        "المشروع:  ·  مصطلح نشط من المصطلحات",
++    "Selecciona un modelo o escribe el identificador exacto disponible en tu cuenta":
++        "اختر نموذجًا أو اكتب المعرّف المتاح في حسابك",
++    "Usa comictextdetector_seg.onnx para encontrar cada letra, con su contorno y brillo, y no pintar nunca el borde del globo":
++        "يستخدم comictextdetector_seg.onnx للعثور على كل حرف بحدوده ووهجه، فلا يُطلى حد الفقاعة أبدًا",
++    "páginas en el capítulo. El lote conserva las páginas con cajas.":
++        "صفحة في الفصل. المعالجة الجماعية تحتفظ بالصفحات التي فيها صناديق.",
++    "Consolidar los parches de la capa seleccionada": "دمج رقع الطبقة المحددة",
++    "Eliminar los parches de la capa seleccionada": "حذف رقع الطبقة المحددة",
++    "Mostrar u ocultar las capas no destructivas de limpieza y restauración":
++        "إظهار أو إخفاء طبقات التنظيف والاستعادة غير المدمّرة",
++    "Opacidad de": "شفافية",
++    "Activa SFX vectorial; el texto sigue siendo editable desde la capa":
++        "يُفعّل SFX المتجهي، ويبقى النص قابلًا للتعديل من الطبقة",
++    "Añade cinco nodos naranjas para deformar zonas concretas sin bloquear ancho ni alto.":
++        "يضيف خمس نقاط برتقالية لتشويه مناطق محددة دون تقييد العرض أو الارتفاع.",
++    "Conserva saltos manuales; si no existen, equilibra las líneas según la forma de la caja.":
++        "يحتفظ بفواصل الأسطر اليدوية، وإن لم توجد يوازن الأسطر حسب شكل الصندوق.",
++    "Muestra dos controles morados para modificar el recorrido y su tangente.":
++        "يُظهر مقبضين بنفسجيين لتعديل المسار ومماسّه.",
++    "Grosor adicional que se extiende fuera del primer trazo":
++        "سماكة إضافية تمتد خارج التحديد الأول",
++    "Aceptar caja": "قبول الصندوق",
++    "Aceptar todas sin residuos": "قبول الكل دون بقايا",
++    "Control de calidad de limpieza": "فحص جودة التنظيف",
++    "Control de calidad por caja": "فحص الجودة لكل صندوق",
++    "Corregir máscara": "تصحيح القناع",
++    "No hay cajas automáticas que revisar.": "لا توجد صناديق تلقائية للمراجعة.",
++    "Repetir limpieza": "إعادة التنظيف",
++    "Arrastra un PNG aquí": "اسحب ملف PNG هنا",
++    "o pulsa para seleccionarlo": "أو اضغط لاختياره",
++    "En el lienzo: arrastra una marca para moverla · Ctrl + clic o Supr para borrarla.":
++        "في اللوحة: اسحب العلامة لتحريكها · Ctrl + نقر أو Delete لحذفها.",
++    "Las páginas forman una tira continua: la separación se mantiene entre archivos. La cantidad es para todo el capítulo, no para cada página.":
++        "الصفحات تشكّل شريطًا متصلًا: المسافة تبقى بين الملفات. العدد للفصل كله لا لكل صفحة.",
++    "Marca  ·  de  página(s) configuradas.": "علامة  ·  من  صفحة مضبوطة.",
++    "Reemplaza las posiciones manuales de esta página por el reparto automático.":
++        "يستبدل المواضع اليدوية في هذه الصفحة بالتوزيع التلقائي.",
++    "Reemplaza las posiciones manuales por un reparto continuo del capítulo.":
++        "يستبدل المواضع اليدوية بتوزيع متصل على الفصل.",
++    "Tamaño final:  ×  px · página  ×  px": "الحجم النهائي:  ×  بكسل · الصفحة  ×  بكسل",
++    "No se encontró glosario ni contexto. Revisa que la respuesta tenga las secciones.":
++        "لم يُعثر على مصطلحات أو سياق. تحقق من أن الرد يحتوي الأقسام المطلوبة.",
++    "No se pudo guardar el prompt:": "تعذّر حفظ التعليمات:",
++    "No se pudo leer el archivo:": "تعذّرت قراءة الملف:",
++    "Abrir contexto (.txt)": "فتح السياق (.txt)",
++    "Importa el glosario, el contexto y las reglas de estilo de la obra desde un .txt":
++        "يستورد المصطلحات وسياق العمل وقواعد الأسلوب من ملف .txt",
++    "Diálogo · GRITOS · Aa 123": "حوار · صراخ · Aa 123",
++    "Asignación guardada:   ·  . Lista para agregar otra.":
++        "تم حفظ التعيين:   ·  . جاهز لإضافة آخر.",
++    "Editando el rol . Guarda para conservar los cambios.":
++        "تعديل الدور . اضغط حفظ للإبقاء على التغييرات.",
++    "Fuente seleccionada: . Pulsa Guardar para asignarla.":
++        "الخط المحدد: . اضغط حفظ لتعيينه.",
++    "Guardado ·  término(s) activos para la API.":
++        "تم الحفظ ·  مصطلح نشط للـ API.",
++    "Contexto importado ·  término(s) y el contexto de la obra.":
++        "تم استيراد السياق ·  مصطلح وسياق العمل.",
++    "Rellenar campos con estilo para": "ملء الحقول بنمط لـ",
++    "término(s) · se aplicarán automáticamente a .":
++        "مصطلح · ستُطبَّق تلقائيًا على .",
++    "Organiza tus perfiles por Manhua, Manhwa, Manga u otra categoría. La selección quedará fija mientras editas el capítulo.":
++        "رتّب ملفاتك حسب Manhua أو Manhwa أو Manga أو فئة أخرى. ويبقى الاختيار ثابتًا أثناء تعديل الفصل.",
++    "·   perfil(es) de fuente  ·   término(s) en el glosario":
++        "·   ملف خط  ·   مصطلح في القائمة",
++    "Detectado:  GB RAM ·  núcleos físicos · perfil recomendado .":
++        "المكتشف:  غيغابايت RAM ·  نواة فعلية · الملف الموصى به .",
++    "Altura de cada imagen; el corte se mueve hasta un 20 % para caer en una zona lisa":
++        "ارتفاع كل صورة؛ يتحرك القص حتى 20 % للوقوع في منطقة ملساء",
++    "Elige una carpeta para la exportación": "اختر مجلدًا للتصدير",
++    "Última:  ·": "الأخيرة:  ·",
++    "Sesión OCR: {n} solicitud(es)": "جلسة OCR: {n} طلب",
++    "Control de calidad · {n} por revisar": "فحص الجودة · {n} للمراجعة",
++    "Procesar capítulo completo": "معالجة الفصل كاملًا",
++    "Limpiar capítulo": "تنظيف الفصل",
++    "Eliminar última": "حذف الأخيرة",
++    "Eliminar todas": "حذف الكل",
++    "Caja seleccionada": "الصندوق المحدد",
++    "Abrir proyecto editable": "فتح مشروع قابل للتعديل",
++    "Abrir proyecto editable…": "فتح مشروع قابل للتعديل…",
++    "Arrastra una carpeta de imágenes o abre un proyecto guardado.":
++        "اسحب مجلد صور أو افتح مشروعًا محفوظًا.",
++    "Detecta las cajas en Procesar, revisa el texto y exporta desde la cabecera.":
++        "اكتشف الصناديق في «المعالجة»، راجع النص، ثم صدّر من الشريط العلوي.",
++    "Detectar cajas · YOLO": "اكتشاف الصناديق · YOLO",
++    "Detección local de texto, sin usar la API.": "اكتشاف محلي للنص دون استخدام API.",
++    "Alcance de detección YOLO": "نطاق اكتشاف YOLO",
++    "Detectar cajas de la página": "اكتشاف صناديق الصفحة",
++    "En lote se conservan las páginas que ya tienen cajas.":
++        "في المعالجة الجماعية تُحفظ الصفحات التي فيها صناديق بالفعل.",
++    "Reconocer texto · OCR": "التعرّف على النص · OCR",
++    "Lee las cajas detectadas y reutiliza el OCR guardado.":
++        "يقرأ الصناديق المكتشفة ويعيد استخدام OCR المحفوظ.",
++    "Exportar página, capítulo o tira continua": "تصدير صفحة أو فصل أو شريط متصل",
++    "Página actual…": "الصفحة الحالية…",
++    "Capítulo en páginas…": "الفصل كصفحات…",
++    "Tira continua en PNG…": "شريط متصل بصيغة PNG…",
++    "Formato de página: PNG": "صيغة الصفحة: PNG",
++    "Formato de página: JPG": "صيغة الصفحة: JPG",
++    "Formato de página: WEBP": "صيغة الصفحة: WEBP",
++    "Formato de página: PSD": "صيغة الصفحة: PSD",
++    "Abre un capítulo": "افتح فصلًا",
++    "Cajas ya disponibles": "الصناديق متاحة بالفعل",
++    "Todas las páginas ya tienen cajas. Puedes volver a detectar en una página desde Página actual.":
++        "كل الصفحات فيها صناديق بالفعل. يمكنك إعادة الاكتشاف في صفحة واحدة من «الصفحة الحالية».",
++    "Carga imágenes antes de detectar cajas en todo el capítulo.":
++        "حمّل الصور قبل اكتشاف الصناديق في الفصل كله.",
++    "Detectando cajas del capítulo…": "جارٍ اكتشاف صناديق الفصل…",
++    "Detección YOLO del capítulo": "اكتشاف YOLO للفصل",
++    "Usar ajuste equilibrado": "استخدام الملاءمة المتوازنة",
++    "LÍMITE AUTOMÁTICO POR CAPÍTULO": "حدّ تلقائي لكل فصل",
++    "22 % de ancho · 55 % de opacidad · alternar lados · unos 7.000 px entre centros · máximo 24 por capítulo. Reemplaza las posiciones manuales de todo el capítulo.":
++        "22 % من العرض · 55 % شفافية · تبديل الجهات · نحو 7.000 بكسل بين المراكز · 24 كحد أقصى للفصل. يستبدل المواضع اليدوية في الفصل كله.",
++    "Reduce la cantidad en capítulos largos. No limita las posiciones manuales ni la cantidad fija.":
++        "يقلّل العدد في الفصول الطويلة. ولا يقيّد المواضع اليدوية ولا العدد الثابت.",
++    "Tira continua": "شريط متصل",
++    "Exportar tira": "تصدير الشريط",
++    "Ver y editar el capítulo como una tira continua · la página del centro se edita igual que una página normal":
++        "اعرض الفصل وعدّله كشريط متصل · الصفحة في المنتصف تُعدّل كأي صفحة عادية",
++    "Guardar todo el capítulo en un solo PNG a resolución original":
++        "حفظ الفصل كله في ملف PNG واحد بالدقة الأصلية",
++    "Exportar capítulo como tira": "تصدير الفصل كشريط",
++    "Desplázate o haz clic en otra página para editarla aquí mismo: OCR, cajas, texto y limpieza funcionan igual que en una página.":
++        "مرّر أو اضغط على صفحة أخرى لتعديلها هنا: OCR والصناديق والنص والتنظيف تعمل كما في الصفحة العادية.",
++    "Abre un capítulo para ver sus páginas en tira.": "افتح فصلًا لعرض صفحاته كشريط.",
++    "●  El modelo se cargará al primer uso": "●  يُحمّل النموذج عند أول استخدام",
++    "Primero revisa la máscara roja. Puedes borrar falsos positivos antes de aplicar la limpieza.":
++        "راجع القناع الأحمر أولًا. يمكنك حذف النتائج الخاطئة قبل تطبيق التنظيف.",
++    "Pincel de máscara (M). Dibuja, revisa en rojo y luego aplica la limpieza":
++        "فرشاة القناع (M). ارسم، راجع بالأحمر، ثم طبّق التنظيف",
++    "Parches de limpieza · no destructivo": "رقع التنظيف · غير مدمّرة",
++    "Pinta sobre las zonas rojas que la limpieza no debe modificar.":
++        "ارسم فوق المناطق الحمراء التي يجب ألا يغيّرها التنظيف.",
++    "Ejecuta la detección antes de limpiar.": "شغّل الاكتشاف قبل التنظيف.",
++    "⚠ El texto no cabe en el globo": "⚠ النص لا يتّسع في الفقاعة",
++    "Espacio de edición de manhuas": "مساحة تحرير المانهوا",
++    "Abrir": "فتح",
++    "Guardar": "حفظ",
++    "Exportar": "تصدير",
++    "Editar": "تعديل",
++    "Páginas": "الصفحات",
++    "Capas": "الطبقات",
++    "Procesar": "المعالجة",
++    "Guión": "السرد",
++    "Texto": "النص",
++    "Efectos": "المؤثرات",
++    "Herramientas": "الأدوات",
++    "Documento": "المستند",
++    "Abrir capítulo": "فتح فصل",
++    "Abrir proyecto": "فتح مشروع",
++    "Guardar proyecto": "حفظ المشروع",
++    "Exportar página": "تصدير صفحة",
++    "Exportar capítulo": "تصدير الفصل",
++    "Comparar": "مقارنة",
++    "Abrir carpeta del capítulo…": "فتح مجلد الفصل…",
++    "Abrir archivo PSD/PSB…": "فتح ملف PSD/PSB…",
++    "Abrir capítulo (Ctrl+O) o archivo PSD/PSB": "فتح فصل (Ctrl+O) أو ملف PSD/PSB",
++    "Guardar proyecto (Ctrl+S)": "حفظ المشروع (Ctrl+S)",
++    "Exportar la página actual": "تصدير الصفحة الحالية",
++    "Deshacer": "تراجع",
++    "Rehacer": "إعادة",
++    "Deshacer (Ctrl+Z)": "تراجع (Ctrl+Z)",
++    "Rehacer (Ctrl+Y)": "إعادة (Ctrl+Y)",
++    "Cambiar proyecto…": "تغيير المشروع…",
++    "Configuración…": "الإعدادات…",
++    "Buscar actualizaciones…": "البحث عن تحديثات…",
++    "Buscar actualizaciones automáticamente al iniciar": "البحث عن تحديثات تلقائيًا عند البدء",
++    "Actualizaciones": "التحديثات",
++    "Instala la aplicación de Windows para recibir actualizaciones automáticas.":
++        "ثبّت تطبيق Windows لتلقّي التحديثات تلقائيًا.",
++    "Sin actualizaciones": "لا تحديثات",
++    "No se pudo buscar actualizaciones": "تعذّر البحث عن التحديثات",
++    "Actualización disponible": "يوجد تحديث متاح",
++    "Se descargará y verificará el instalador antes de cerrar la aplicación.":
++        "سيُنزَّل المثبّت ويُتحقّق منه قبل إغلاق التطبيق.",
++    "El instalador local ya está verificado. Se abrirá al cerrar la aplicación.":
++        "المثبّت المحلي موثّق بالفعل. سيُفتح عند إغلاق التطبيق.",
++    "Actualizar ahora": "التحديث الآن",
++    "Más tarde": "لاحقًا",
++    "Proceso en curso": "عملية جارية",
++    "Espera a que termine antes de actualizar.": "انتظر انتهاءها قبل التحديث.",
++    "Descargando actualización…": "جارٍ تنزيل التحديث…",
++    "Actualizando KuroPanel Studio": "جارٍ تحديث KuroPanel Studio",
++    "No se pudo actualizar": "تعذّر التحديث",
++    "No se pudo abrir el instalador": "تعذّر فتح المثبّت",
++    "Marca de agua…": "العلامة المائية…",
++    "Menú de aplicación": "قائمة التطبيق",
++    "Proyecto, configuración y marca de agua": "المشروع والإعدادات والعلامة المائية",
++    "Ocultar o recuperar paneles": "إخفاء اللوحات أو استعادتها",
++    "Ocultar o recuperar paneles (Ctrl+Shift+F)": "إخفاء اللوحات أو استعادتها (Ctrl+Shift+F)",
++    "TU PRÓXIMA PÁGINA": "صفحتك القادمة",
++    "Una historia empieza aquí": "قصة تبدأ من هنا",
++    "Abre tu capítulo": "افتح فصلك",
++    "Abre un capítulo o arrastra tus imágenes para empezar a editar.":
++        "افتح فصلًا أو اسحب صورك لبدء التعديل.",
++    "Abrir una carpeta de imágenes (Ctrl+O)": "فتح مجلد صور (Ctrl+O)",
++    "Abrir PSD / PSB": "فتح PSD / PSB",
++    "01  Detectar y leer": "01  الاكتشاف والقراءة",
++    "02  Limpiar y traducir": "02  التنظيف والترجمة",
++    "03  Rotular y exportar": "03  الكتابة والتصدير",
++    "Siguiente página pendiente": "الصفحة المعلّقة التالية",
++    "Modo de enfoque": "وضع التركيز",
++    "Quitar último retoque": "إزالة آخر تعديل",
++    "Pincel de color": "فرشاة اللون",
++    "Tampón de clonar": "أداة الاستنساخ",
++    "Pincel corrector puntual": "فرشاة التصحيح الموضعي",
++    "Restaurar original": "استعادة الأصل",
++    "Pincel de máscara": "فرشاة القناع",
++    "Eliminar cuadro": "حذف الصندوق",
++    "Sin capítulo cargado": "لا فصل محمّل",
++    "Capítulo sin imágenes cargadas": "الفصل بلا صور محمّلة",
++    "Dimensiones pendientes": "الأبعاد غير معروفة",
++    "Todas": "الكل",
++    "Sin detectar": "غير مكتشفة",
++    "Pendiente OCR": "بانتظار OCR",
++    "Pendiente traducción": "بانتظار الترجمة",
++    "Pendiente limpieza": "بانتظار التنظيف",
++    "Con error": "فيها خطأ",
++    "Sin rotular": "غير مُنَجَّزة",
++    "Rotuladas": "مُنَجَّزة بالكتابة",
++    "Buscar página…": "ابحث عن صفحة…",
++    "Buscar página": "بحث عن صفحة",
++    "Filtrar páginas": "تصفية الصفحات",
++    "Vista en cuadrícula": "عرض شبكي",
++    "Vista en lista": "عرض قائمة",
++    "Invertir orden de visualización": "عكس ترتيب العرض",
++    "Ir a la siguiente página pendiente": "الانتقال إلى الصفحة المعلّقة التالية",
++    "Ir a la siguiente página pendiente del filtro (Ctrl+Alt+N)":
++        "الانتقال إلى الصفحة المعلّقة التالية في التصفية (Ctrl+Alt+N)",
++    "Opciones de imagen": "خيارات الصورة",
++    "Abrir página": "فتح الصفحة",
++    "Cajas detectadas": "صناديق مكتشفة",
++    "OCR completado": "اكتمل OCR",
++    "Imagen limpiada": "الصورة منظّفة",
++    "Traducción completada": "اكتملت الترجمة",
++    "Página rotulada": "الصفحة مُنَجَّزة",
++    "Error de proceso en esta página": "خطأ في معالجة هذه الصفحة",
++    "Estados del flujo de cada página": "حالات سير العمل لكل صفحة",
++    "D Detectada · O OCR · L Limpia · T Traducida · R Rotulada":
++        "D مكتشفة · O OCR · L منظّفة · T مترجمة · R مُنَجَّزة",
++    "Capítulo cargado": "الفصل محمّل",
++    "Ocultar aviso de capítulo": "إخفاء تنبيه الفصل",
++    "&Traducir": "&ترجمة",
++    "&Limpiar": "&تنظيف",
++    "Leer texto (OCR)": "قراءة النص (OCR)",
++    "Detecta las cajas y reconoce solo el texto pendiente.":
++        "يكتشف الصناديق ويتعرّف على النص المعلّق فقط.",
++    "Proveedor y modelo": "المزوّد والنموذج",
++    "Configura el motor de OCR": "اضبط محرّك OCR",
++    "Escribe el identificador del modelo": "اكتب معرّف النموذج",
++    "Selecciona un modelo o escribe su identificador exacto de Alibaba Cloud":
++        "اختر نموذجًا أو اكتب معرّفه الدقيق في Alibaba Cloud",
++    "Selecciona un modelo o escribe el identificador disponible en tu cuenta.":
++        "اختر نموذجًا أو اكتب المعرّف المتاح في حسابك.",
++    "Configurar proveedor OCR": "ضبط مزوّد OCR",
++    "Abrir proveedor y modelo": "فتح المزوّد والنموذج",
++    "Detectar cajas de texto": "اكتشاف صناديق النص",
++    "Leer texto": "قراءة النص",
++    "Releer caja seleccionada": "إعادة قراءة الصندوق المحدد",
++    "Realiza una nueva solicitud al proveedor, aunque haya OCR guardado":
++        "يرسل طلبًا جديدًا إلى المزوّد حتى لو كان هناك OCR محفوظ",
++    "Se reutiliza el OCR guardado. Releer caja realiza una nueva solicitud.":
++        "يُعاد استخدام OCR المحفوظ. «إعادة قراءة الصندوق» ترسل طلبًا جديدًا.",
++    "Sesión OCR: sin solicitudes": "جلسة OCR: بلا طلبات",
++    "Ajustes de detección": "إعدادات الاكتشاف",
++    "Sensibilidad, idioma y filtros": "الحساسية واللغة والمرشّحات",
++    "La detección usa el modelo local. Puedes detectar cajas antes de leer el texto.":
++        "الاكتشاف يستخدم النموذج المحلي. يمكنك اكتشاف الصناديق قبل قراءة النص.",
++    "tokens no reportados": "رموز غير مبلّغ عنها",
++    "Traducir diálogo": "ترجمة الحوار",
++    "Traduce el texto reconocido usando el glosario del proyecto.":
++        "يترجم النص المتعرَّف عليه باستخدام مصطلحات المشروع.",
++    "Configura el motor de traducción": "اضبط محرّك الترجمة",
++    "Configurar proveedor de traducción": "ضبط مزوّد الترجمة",
++    "Sin proyecto de traducción asignado": "لا مشروع ترجمة مخصّص",
++    "Traducir texto": "ترجمة النص",
++    "Limpiar página": "تنظيف الصفحة",
++    "Prepara la máscara, revisa los trazos y aplica la limpieza.":
++        "يجهّز القناع، راجع التحديدات، ثم طبّق التنظيف.",
++    "Motor de limpieza": "محرّك التنظيف",
++    "Modelo local y rendimiento": "النموذج المحلي والأداء",
++    "Configurar motor de limpieza": "ضبط محرّك التنظيف",
++})
++
++AR_PATTERNS: tuple = ()
++
++AR.update({
++    # Cleaning panel
++    "Preparar limpieza": "تجهيز التنظيف",
++    "Primero revisa la máscara roja. Puedes borrar falsos positivos antes de aplicar LaMa.":
++        "راجع القناع الأحمر أولًا. يمكنك حذف النتائج الخاطئة قبل تشغيل LaMa.",
++    "Editar máscara": "تعديل القناع",
++    "Aplicar limpieza": "تطبيق التنظيف",
++    "Control de calidad": "فحص الجودة",
++    "Comparar original, máscara protegida y resultado caja por caja":
++        "قارن الأصل والقناع المحمي والنتيجة صندوقًا صندوقًا",
++    "Retoque manual": "التعديل اليدوي",
++    "Pinceles, restauración y máscara": "الفرش والاستعادة والقناع",
++    "Pintar (P)": "الرسم (P)",
++    "Pincel de color (P). Alt + clic toma un color del lienzo":
++        "فرشاة اللون (P). Alt + نقر يأخذ لونًا من اللوحة",
++    "Tampón de clonar (S)": "أداة الاستنساخ (S)",
++    "Tampón de clonar (S). Alt + clic fija el origen de textura":
++        "أداة الاستنساخ (S). Alt + نقر يثبّت مصدر النسيج",
++    "Corrector puntual (H)": "التصحيح الموضعي (H)",
++    "Corrector puntual (H). Pinta para mezclar y fusionar la textura circundante":
++        "التصحيح الموضعي (H). ارسم لمزج النسيج المحيط ودمجه",
++    "Restaurar original (R)": "استعادة الأصل (R)",
++    "Recupera con el pincel los píxeles exactos de la imagen original, sin quitar otros retoques":
++        "يستعيد بالفرشاة بكسلات الصورة الأصلية بدقة دون إزالة تعديلات أخرى",
++    "Crear máscara (M)": "إنشاء قناع (M)",
++    "Pincel de máscara (M). Dibuja, revisa en rojo y luego aplica LaMa":
++        "فرشاة القناع (M). ارسم، راجع بالأحمر، ثم شغّل LaMa",
++    "Cuentagotas: toma un color del lienzo (también Alt + clic)":
++        "قطّارة اللون: تأخذ لونًا من اللوحة (أيضًا Alt + نقر)",
++    "Elimina el último parche del pincel, incluso si venía guardado en el proyecto":
++        "يحذف آخر رقعة رسمتها الفرشاة حتى لو كانت محفوظة في المشروع",
++    "Reparar antiguos": "إصلاح القديم",
++    "Elimina los trazos largos creados por el antiguo error de desplazamiento":
++        "يحذف التحديدات الطويلة الناتجة عن خطأ الإزاحة القديم",
++    "OPACIDAD LIMPIEZA": "شفافية التنظيف",
++    "Página actual": "الصفحة الحالية",
++    "Todo el capítulo": "الفصل كله",
++    "Configurar OCR": "ضبط OCR",
++    "Configurar traducción": "ضبط الترجمة",
++    "Lectura y portapapeles": "القراءة والحافظة",
++    "Opciones de copia y formato": "خيارات النسخ والتنسيق",
++    "FLUJO Y LECTURA": "سير العمل والقراءة",
++    "Flujo y lectura": "سير العمل والقراءة",
++    "Ajustes del pincel": "إعدادات الفرشاة",
++    "Lectura manga · derecha → izquierda": "قراءة المانغا · من اليمين إلى اليسار",
++    "Aplica la lectura de derecha a izquierda a todas las páginas del capítulo.":
++        "يطبّق القراءة من اليمين إلى اليسار على كل صفحات الفصل.",
++    "Ordena las cajas de cada fila de derecha a izquierda y mantiene el avance de arriba abajo":
++        "يرتّب صناديق كل سطر من اليمين إلى اليسار ويحافظ على التقدّم من أعلى إلى أسفل",
++    "Autodetectar cajas de texto con YOLO": "الاكتشاف التلقائي لصناديق النص بـ YOLO",
++    "Detectar cajas (YOLO)": "اكتشاف الصناديق (YOLO)",
++    "Pincel máscara": "فرشاة القناع",
++    "Dibuja manualmente la máscara de limpieza": "ارسم قناع التنظيف يدويًا",
++    "GROSOR DEL PINCEL": "سماكة الفرشاة",
++    "Página anterior": "الصفحة السابقة",
++    "Página siguiente": "الصفحة التالية",
++    "Texto de la capa": "نص الطبقة",
++    "Selecciona una caja para ver su OCR original.":
++        "اختر صندوقًا لعرض نص OCR الأصلي.",
++    "Copiar página": "نسخ الصفحة",
++    "Copiar capítulo": "نسخ الفصل",
++    "Pegar y distribuir texto": "لصق النص وتوزيعه",
++    "Aplicar texto": "تطبيق النص",
++    "Eliminar seleccionadas": "حذف المحدد",
++    "Exporta sin cajas visibles y conserva la resolución original.":
++        "يصدّر دون صناديق ظاهرة ويحافظ على الدقة الأصلية.",
++    "OCR de la página": "OCR الصفحة",
++    "Aplicar al terminar de escribir": "التطبيق بعد انتهاء الكتابة",
++    "Gestión de cajas": "إدارة الصناديق",
++    "Última": "الأخيرة",
++    "Exportación final": "التصدير النهائي",
++    "Sin OCR. Puedes escribir directamente el texto final.":
++        "لا يوجد OCR. يمكنك كتابة النص النهائي مباشرة.",
++    "Escribe la traducción...": "اكتب الترجمة...",
++    "Centrar en el lienzo": "التوسيط في اللوحة",
++    "Copiar traducción": "نسخ الترجمة",
++    "Traducir los globos de la página activa": "ترجمة فقاعات الصفحة النشطة",
++    "Copiar todo el guión al portapapeles": "نسخ السرد كله إلى الحافظة",
++    "Búsqueda y Reemplazo": "البحث والاستبدال",
++    "Texto a buscar...": "النص المطلوب البحث عنه...",
++    "Reemplazar con...": "استبداله بـ...",
++    "Coincidir mayúsculas / minúsculas": "مطابقة حالة الأحرف",
++    "Palabra completa": "كلمة كاملة",
++    "Todo el proyecto": "المشروع كله",
++    "DIÁLOGOS DE LA PÁGINA": "حوارات الصفحة",
++    "Filtrar diálogos...": "تصفية الحوارات...",
++    "Diálogo": "حوار",
++    "Guión y Traducción": "السرد والترجمة",
++    "Traducciones para cajas nuevas": "ترجمات للصناديق الجديدة",
++    "Pega una entrada por línea o separa párrafos con una línea vacía. Se omiten los números.":
++        "الصق مدخلًا في كل سطر أو افصل الفقرات بسطر فارغ. تُهمل الأرقام.",
++    "1. Primera traducción": "1. الترجمة الأولى",
++    "2. Segunda traducción": "2. الترجمة الثانية",
++    "Preparar cola": "تجهيز القائمة",
++    "Vaciar": "إفراغ",
++    "0 traducciones pendientes": "0 ترجمة معلّقة",
++    "REEMPLAZAR POR": "الاستبدال بـ",
++    "ÁMBITO": "النطاق",
++    "¡Guión copiado al portapapeles!": "تم نسخ السرد إلى الحافظة!",
++    "Arrastra para mover · Ctrl + clic o Supr para borrar":
++        "اسحب للتحريك · Ctrl + نقر أو Delete للحذف",
++    "Arrastra para mover · Esquinas para redimensionar · Ctrl + clic para borrar":
++        "اسحب للتحريك · الزوايا لتغيير الحجم · Ctrl + نقر للحذف",
++    "Arrastra para mover · Esquinas para redimensionar · Ctrl + arrastrar esquina para escalar texto · Ctrl + clic dentro para borrar":
++        "اسحب للتحريك · الزوايا لتغيير الحجم · Ctrl + سحب الزاوية لتكبير النص · Ctrl + نقر في الداخل للحذف",
++    "Arrastra para comparar limpieza y original": "اسحب للمقارنة بين المنظّف والأصل",
++    "Abre un capítulo para comenzar": "افتح فصلًا للبدء",
++    "Editando en el lienzo · Ctrl+Enter guarda · Esc cancela":
++        "التعديل في اللوحة · Ctrl+Enter يحفظ · Esc يلغي",
++    "Restablecer zoom al 100%": "إعادة التكبير إلى 100%",
++    "Original a la izquierda · limpieza a la derecha · arrastra el divisor":
++        "الأصل على اليسار · المنظّف على اليمين · اسحب الفاصل",
++    "Comparar original y limpieza": "مقارنة الأصل بالمنظّف",
++    "Ocultar o mostrar panel de herramientas": "إخفاء لوحة الأدوات أو إظهارها",
++    "Ocultar panel para ampliar el lienzo": "إخفاء اللوحة لتوسيع اللوحة الفنية",
++    "Ajustar imagen": "ملاءمة الصورة",
++    "Mostrar panel de herramientas": "إظهار لوحة الأدوات",
++    "Abrir imágenes": "فتح الصور",
++    "Ajustar": "ملاءمة",
++    "Más": "المزيد",
++    "Traducir": "ترجمة",
++    "PÁGINA": "الصفحة",
++    "Capa": "طبقة",
++    "EXPORTACIÓN FINAL": "التصدير النهائي",
++    "TEXTO DE LA CAPA": "نص الطبقة",
++    "OCR DE LA PÁGINA": "OCR الصفحة",
++    "GESTIÓN DE CAJAS": "إدارة الصناديق",
++    "FUSIÓN": "الدمج",
++    "TIPOGRAFÍA PROFESIONAL": "تنضيد احترافي",
++    "GUIÓN Y TRADUCCIÓN": "السرد والترجمة",
++    "Sin proyecto tipográfico": "لا مشروع تنضيد",
++    "Configúralo antes de comenzar el capítulo": "اضبطه قبل بدء الفصل",
++    "Selecciona primero una biblioteca y después un proyecto.":
++        "اختر مكتبة أولًا ثم مشروعًا.",
++    "Diálogo  ·  GRITOS  ·  Aa 123": "حوار  ·  صراخ  ·  Aa 123",
++    "Modelo local": "نموذج محلي",
++    "CAPAS": "الطبقات",
++    "AJUSTES DEL PINCEL": "إعدادات الفرشاة",
++    "Sin proyecto asignado · los términos nuevos no se conservarán":
++        "لا مشروع مخصّص · المصطلحات الجديدة لن تُحفظ",
++    "●  LaMa se cargará al primer uso": "●  يُحمّل LaMa عند أول استخدام",
++    "●  Agrega la API key de Alibaba Cloud en Configuración":
++        "●  أضف مفتاح API الخاص بـ Alibaba Cloud في الإعدادات",
++    "Arrastra libremente las cuatro esquinas directamente sobre el SFX en el lienzo. Los valores permanecen editables aquí.":
++        "اسحب الزوايا الأربع بحرية فوق SFX في اللوحة. وتبقى القيم قابلة للتعديل هنا.",
++    "P color · S clonar · H corrector · R restaurar · M máscara  |  Shift+mover: tamaño  |  Alt+clic: origen/color":
++        "P لون · S استنساخ · H تصحيح · R استعادة · M قناع  |  Shift+سحب: الحجم  |  Alt+نقر: المصدر/اللون",
++    "Configuración guardada": "تم حفظ الإعدادات",
++    "Credenciales cifradas y flujo de IA actualizado.":
++        "تم تشفير بيانات الدخول وتحديث مسار الذكاء الاصطناعي.",
++    "Región de texto": "منطقة النص",
++    "Esperando cambios": "بانتظار تغييرات",
++    "Imagen original": "الصورة الأصلية",
++    "Base · resolución original": "الأساس · الدقة الأصلية",
++    "Imagen limpia": "الصورة المنظّفة",
++    "Parches LaMa · no destructivo": "رقع LaMa · غير مدمّرة",
++    "Limpieza automática": "التنظيف التلقائي",
++    "Capas PSD": "طبقات PSD",
++    "Pintura manual": "الرسم اليدوي",
++    "Restauración original": "الاستعادة الأصلية",
++    "Buscar por nombre o texto…": "ابحث بالاسم أو النص…",
++    "Renombrar capa": "إعادة تسمية الطبقة",
++    "Duplicar capa": "تكرار الطبقة",
++    "Mostrar u ocultar selección": "إظهار التحديد أو إخفاؤه",
++    "Bloquear o desbloquear selección": "قفل التحديد أو فتحه",
++    "Subir en el orden": "رفع في الترتيب",
++    "Bajar en el orden": "إنزال في الترتيب",
++    "Eliminar capa": "حذف الطبقة",
++    "Más acciones de capa": "مزيد من إجراءات الطبقة",
++    "Aún no hay cajas de texto": "لا توجد صناديق نص بعد",
++    "Detectar cajas": "اكتشاف الصناديق",
++    "Buscar cajas de texto en la página actual": "البحث عن صناديق نص في الصفحة الحالية",
++    "Nombre de la capa:": "اسم الطبقة:",
++    "Sin parches": "بلا رقع",
++    "Ocultar capa": "إخفاء الطبقة",
++    "Mostrar capa": "إظهار الطبقة",
++    "Desbloquear geometría": "فتح قفل الأبعاد",
++    "Bloquear geometría": "قفل الأبعاد",
++    "Mostrar u ocultar": "إظهار أو إخفاء",
++    "Bloquear o desbloquear": "قفل أو فتح",
++    "Subir capa": "رفع الطبقة",
++    "Bajar capa": "إنزال الطبقة",
++    "Abre una página para detectar texto": "افتح صفحة لاكتشاف النص",
++    "Desbloquear capa": "فتح قفل الطبقة",
++    "Bloquear capa": "قفل الطبقة",
++    "El PSD se recarga después de guardarlo en Photoshop":
++        "يُعاد تحميل PSD بعد حفظه في Photoshop",
++    "Recargar automáticamente después de guardar en Photoshop":
++        "إعادة التحميل تلقائيًا بعد الحفظ في Photoshop",
++    "Sincronizar PSD ahora": "مزامنة PSD الآن",
++    "Selecciona una capa de texto": "اختر طبقة نص",
++    "Herramientas de texto": "أدوات النص",
++    "ESTILOS RÁPIDOS": "أنماط سريعة",
++    "Grito": "صراخ",
++    "Pensamiento": "فكرة",
++    "Susurro": "همس",
++    "Narración": "سرد",
++    "Proyecto y roles": "المشروع والأدوار",
++    "Fuente y color": "الخط واللون",
++    "Ajuste al globo": "الملاءمة داخل الفقاعة",
++    "Opciones avanzadas": "خيارات متقدمة",
++    "Estilos guardados": "الأنماط المحفوظة",
++    "FUENTE": "الخط",
++    "TAMAÑO MÁXIMO": "أقصى حجم",
++    "TAMAÑO FIJO": "حجم ثابت",
++    "Ajustar fuente automáticamente": "ضبط حجم الخط تلقائيًا",
++    "El texto se centra y mantiene distancia del borde detectado.":
++        "يُوسَّط النص ويبقى بعيدًا عن الحد المكتشف.",
++    "El texto usa la caja rectangular y su margen interior.":
++        "يستخدم النص الصندوق المستطيل وهامشه الداخلي.",
++    "El texto vertical usa la caja; el ajuste al globo queda en pausa.":
++        "النص العمودي يستخدم الصندوق، وملاءمة الفقاعة متوقفة مؤقتًا.",
++    "COMPRESIÓN MÁXIMA": "أقصى ضغط",
++    "MARGEN INTERIOR DE CAJA": "الهامش الداخلي للصندوق",
++    "Comprimir antes de reducir": "الضغط قبل التصغير",
++    "Tipografía profesional": "تنضيد احترافي",
++    "ESTILOS RÁPIDOS (1 CLIC)": "أنماط سريعة (بنقرة واحدة)",
++    "💬 Diálogo": "💬 حوار",
++    "⚡ Grito": "⚡ صراخ",
++    "💭 Pensar": "💭 تفكير",
++    "🤫 Susurro": "🤫 همس",
++    "📜 Narrar": "📜 سرد",
++    "💥 SFX": "💥 SFX",
++    "1 · Proyecto y rol": "1 · المشروع والدور",
++    "2 · Fuente de capa": "2 · خط الطبقة",
++    "3 · Composición": "3 · التكوين",
++    "4 · Apariencia": "4 · المظهر",
++    "5 · Estilos": "5 · الأنماط",
++    "Elige la biblioteca, el proyecto y luego el rol que usará esta capa.":
++        "اختر المكتبة ثم المشروع ثم الدور الذي ستستخدمه هذه الطبقة.",
++    "Puedes reemplazar la fuente aunque la capa tenga un perfil asignado.":
++        "يمكنك استبدال الخط حتى لو كانت للطبقة ملف مخصّص.",
++    "Fuente manual · Segoe UI": "خط يدوي · Segoe UI",
++    "Negrita (Bold)": "عريض (Bold)",
++    "Extra negrita": "عريض جدًا",
++    "Seminegrita": "نصف عريض",
++    "Como fue escrito": "كما كُتب",
++    "TODO MAYÚSCULAS": "أحرف كبيرة كلها",
++    "todo minúsculas": "أحرف صغيرة كلها",
++    "VISTA PREVIA DE LA FUENTE": "معاينة الخط",
++    "Ajustar tamaño de fuente automáticamente": "ضبط حجم الخط تلقائيًا",
++    "Ajustar texto ahora": "ضبط النص الآن",
++    "Seguir contorno del globo": "اتّباع حدود الفقاعة",
++    "Centra el texto dentro del área detectada y adapta cada línea al ancho seguro del globo.":
++        "يوسّط النص داخل المساحة المكتشفة ويضبط كل سطر على العرض الآمن للفقاعة.",
++    "FORMA DE ADAPTACIÓN": "شكل الملاءمة",
++    "TIPO DE GLOBO": "نوع الفقاعة",
++    "Tipo de globo": "نوع الفقاعة",
++    "Automático": "تلقائي",
++    "Cuadro": "مربع",
++    "Diálogo · ovalado": "حوار · بيضاوي",
++    "Grito · puntiagudo": "صراخ · مسنّن",
++    "Cuadro · rectangular": "مربع · مستطيل",
++    "Pensamiento · nube": "فكرة · سحابة",
++    "Cuadro · narración": "مربع · سرد",
++    "SFX · onomatopeya": "SFX · محاكاة صوتية",
++    "Detectado: Pensamiento · puedes corregirlo aquí.":
++        "مكتشف: فكرة · يمكنك تصحيحه هنا.",
++    "Detectado: SFX · puedes corregirlo aquí.": "مكتشف: SFX · يمكنك تصحيحه هنا.",
++    "Elige el tipo de esta caja. Automático analiza el contorno; una elección manual tiene prioridad.":
++        "اختر نوع هذا الصندوق. «تلقائي» يحلّل الحدود، والاختيار اليدوي له الأولوية.",
++    "Usa la fuente asignada a ese tipo en el proyecto.":
++        "يستخدم الخط المخصّص لهذا النوع في المشروع.",
++    "Detectado: Diálogo · puedes corregirlo aquí.": "مكتشف: حوار · يمكنك تصحيحه هنا.",
++    "Detectado: Grito · puedes corregirlo aquí.": "مكتشف: صراخ · يمكنك تصحيحه هنا.",
++    "Detectado: Cuadro · puedes corregirlo aquí.": "مكتشف: مربع · يمكنك تصحيحه هنا.",
++    "Automático (según el globo)": "تلقائي (حسب الفقاعة)",
++    "Ovalado / Elipse (Diálogo)": "بيضاوي / قطع ناقص (حوار)",
++    "Diamante / Puntiagudo (Gritos)": "معيّن / مسنّن (صراخ)",
++    "Rectangular (Cuadros)": "مستطيل (مربعات)",
++    "MARGEN MÍNIMO DEL GLOBO": "أدنى هامش للفقاعة",
++    "El programa aumenta este margen en globos grandes o con contornos gruesos para que las letras no toquen el borde.":
++        "يزيد البرنامج هذا الهامش في الفقاعات الكبيرة أو ذات الحدود السميكة حتى لا تلمس الحروف الحد.",
++    "Centrado óptico": "توسيط بصري",
++    "Detectar automáticamente": "اكتشاف تلقائي",
++    "Chino": "الصينية",
++    "Japonés": "اليابانية",
++    "Coreano": "الكورية",
++    "Izquierda": "يسار",
++    "Centro": "وسط",
++    "Derecha": "يمين",
++    "Arriba": "أعلى",
++    "Abajo": "أسفل",
++    "Separación silábica en español": "تقسيم المقاطع في الإسبانية",
++    "Separar palabras largas con guion": "فصل الكلمات الطويلة بشرطة",
++    "Evitar palabras huérfanas": "تجنّب الكلمات اليتيمة",
++    "Puntuación colgante": "علامات الترقيم المعلّقة",
++    "Comprimir antes de reducir la fuente": "الضغط قبل تصغير الخط",
++    "Texto vertical": "نص عمودي",
++    "Componer el texto verticalmente": "تكوين النص عموديًا",
++    "⚠ El texto no cabe dentro del globo": "⚠ النص لا يتّسع داخل الفقاعة",
++    "Color del texto": "لون النص",
++    "Personaje o narrador": "شخصية أو راوٍ",
++    "Selecciona una biblioteca…": "اختر مكتبة…",
++    "Selecciona un proyecto…": "اختر مشروعًا…",
++    "Usar fuente manual": "استخدام خط يدوي",
++    "PROYECTO ACTIVO": "المشروع النشط",
++    "ROL PARA ESTA CAPA": "دور هذه الطبقة",
++    "ESTILO DE LA FUENTE": "نمط الخط",
++    "FORMATO DE TEXTO": "تنسيق النص",
++    "TAMAÑO": "الحجم",
++    "REGLAS DEL IDIOMA": "قواعد اللغة",
++    "ESCALA MANUAL": "تحجيم يدوي",
++    "ESCALA HORIZONTAL": "التحجيم الأفقي",
++    "ESCALA VERTICAL": "التحجيم الرأسي",
++    "ALINEACIÓN HORIZONTAL": "المحاذاة الأفقية",
++    "POSICIÓN VERTICAL": "الموضع الرأسي",
++    "ROTACIÓN": "الدوران",
++    "MARGEN INTERIOR": "الهامش الداخلي",
++    "Fijo para este capítulo": "ثابت لهذا الفصل",
++    "Listo para usar": "جاهز للاستخدام",
++    "Nombre del preset": "اسم النمط",
++    "Activar trazo exterior": "تفعيل التحديد الخارجي",
++    "Segundo trazo exterior": "تحديد خارجي ثانٍ",
++    "Relleno degradado": "تعبئة متدرّجة",
++    "Activar resplandor": "تفعيل الوهج",
++    "Activar sombra": "تفعيل الظل",
++    "Restablecer efectos": "إعادة ضبط المؤثرات",
++    "Efectos de texto": "مؤثرات النص",
++    "Preset profesional": "نمط احترافي",
++    "Color del trazo": "لون التحديد",
++    "Color del segundo trazo": "لون التحديد الثاني",
++    "Color inicial": "اللون الأول",
++    "Color final": "اللون الأخير",
++    "ÁNGULO": "الزاوية",
++    "Color del resplandor": "لون الوهج",
++    "Sombra paralela": "ظل متوازٍ",
++    "Color de la sombra": "لون الظل",
++    "DESPLAZAMIENTO X": "الإزاحة الأفقية",
++    "DESPLAZAMIENTO Y": "الإزاحة الرأسية",
++    "OPACIDAD DE SOMBRA": "شفافية الظل",
++    "Fusión": "الدمج",
++    "Trazo exterior": "التحديد الخارجي",
++    "Convertir esta capa en SFX vectorial": "تحويل هذه الطبقة إلى SFX متجهي",
++    "Organizar automáticamente dentro de la caja": "الترتيب تلقائيًا داخل الصندوق",
++    "Curva Bézier editable en el lienzo": "منحنى Bézier قابل للتعديل في اللوحة",
++    "ARCO / CURVA": "القوس / المنحنى",
++    "INCLINACIÓN": "الميل",
++    "EXPANSIÓN": "التمدد",
++    "IMPACTO / ROTACIÓN": "الصدمة / الدوران",
++    "Activar malla de deformación 3 × 3": "تفعيل شبكة التشويه 3 × 3",
++    "Restablecer perspectiva": "إعادة ضبط المنظور",
++    "Conservar como forma editable": "الاحتفاظ كشكل قابل للتعديل",
++    "Convertir texto a forma": "تحويل النص إلى شكل",
++    "SFX y texto especial": "SFX والنص الخاص",
++    "Perspectiva por nodos": "المنظور بالنقاط",
++    "Idioma de la interfaz": "لغة الواجهة",
++    "Interfaz": "الواجهة",
++    "Cambia los menús y controles de KuroPanel Studio. No modifica los idiomas de OCR ni de traducción.":
++        "يغيّر قوائم KuroPanel Studio وعناصر التحكم فيه، ولا يمسّ لغات OCR أو الترجمة.",
++    "Configuración · Proveedores y seguridad": "الإعدادات · المزوّدون والأمان",
++    "Credenciales": "بيانات الدخول",
++    "Mostrar claves": "إظهار المفاتيح",
++    "Clave guardada y cifrada para este usuario": "مفتاح محفوظ ومشفّر لهذا المستخدم",
++    "Pega aquí la clave del proveedor": "الصق مفتاح المزوّد هنا",
++    "Sin configurar": "غير مضبوط",
++    "Los campos con puntos ya están guardados. Al pulsar Guardar se cifran con Windows DPAPI; si vacías un campo, esa clave se elimina.":
++        "الحقول المنقّطة محفوظة بالفعل. عند الضغط على حفظ تُشفّر بـ Windows DPAPI؛ وإذا أفرغت حقلًا يُحذف مفتاحه.",
++    "Modelo OCR": "نموذج OCR",
++    "URL de Alibaba OCR": "رابط Alibaba OCR",
++    "Copia la URL base de tu región y espacio de trabajo desde Model Studio. La clave y el modelo deben estar disponibles allí. Vacío usa el servidor internacional.":
++        "انسخ الرابط الأساسي لمنطقتك ومساحة عملك من Model Studio. ويجب أن يكون المفتاح والنموذج متاحين هناك. تركه فارغًا يستخدم الخادم الدولي.",
++    "Proveedor de traducción": "مزوّد الترجمة",
++    "Modelo": "النموذج",
++    "Idioma origen": "لغة المصدر",
++    "Idioma destino": "لغة الهدف",
++    "OCR y traducción": "OCR والترجمة",
++    "Autoguardado (minutos)": "الحفظ التلقائي (دقائق)",
++    "Recargar PSD automáticamente al guardarlo en Photoshop":
++        "إعادة تحميل PSD تلقائيًا عند حفظه في Photoshop",
++    "Conserva el zoom, las cajas y los ajustes de capa al detectar Ctrl+S en Photoshop":
++        "يحافظ على التكبير والصناديق وإعدادات الطبقة عند اكتشاف Ctrl+S في Photoshop",
++    "Sincronización PSD": "مزامنة PSD",
++    "Recuperación": "الاستعادة",
++    "Las limpiezas permanecen como parches no destructivos; nunca se sobrescriben los originales.":
++        "تبقى التنظيفات رقعًا غير مدمّرة، ولا تُستبدل الأصول أبدًا.",
++    "Automático según el equipo": "تلقائي حسب الجهاز",
++    "Bajo consumo": "استهلاك منخفض",
++    "Equilibrado": "متوازن",
++    "Máximo rendimiento": "أقصى أداء",
++    "Automático (recomendado)": "تلقائي (موصى به)",
++    "No descargar": "عدم التنزيل",
++    "Perfil de recursos": "ملف الموارد",
++    "Procesador de modelos": "معالج النماذج",
++    "Liberar GPU sin uso": "تحرير GPU غير المستخدمة",
++    "Caché de imágenes": "ذاكرة الصور المؤقتة",
++    "Comportamiento": "السلوك",
++    "Rendimiento": "الأداء",
++    "1 página en RAM · texto solo en el área visible · sin precarga · 1 tarea de modelo.":
++        "صفحة واحدة في RAM · النص في المنطقة الظاهرة فقط · بلا تحميل مسبق · مهمة نموذج واحدة.",
++    "Página actual y vecinas · composición visible progresiva · 2 tareas de E/S.":
++        "الصفحة الحالية والمجاورة · تكوين تدريجي ظاهر · مهمتا إدخال/إخراج.",
++    "Hasta 2 páginas vecinas por lado · cachés amplias · precarga y mayor paralelismo.":
++        "حتى صفحتين مجاورتين من كل جهة · ذاكرة واسعة · تحميل مسبق وتوازٍ أعلى.",
++    "Automático usa CUDA cuando está disponible. Los lotes se ajustan a la VRAM libre y los modelos inactivos se descargan sin borrar OCR ni máscaras.":
++        "«تلقائي» يستخدم CUDA عند توفّرها. وتُضبط الدفعات حسب VRAM المتاحة، وتُنزَّل النماذج الخاملة دون حذف OCR أو الأقنعة.",
++    "Perfiles de fuentes": "ملفات الخطوط",
++    "Escribe el identificador del modelo OCR.": "اكتب معرّف نموذج OCR.",
++    "Configuración OCR": "إعدادات OCR",
++    "Guardar cambios": "حفظ التغييرات",
++    "Cancelar": "إلغاء",
++    "Marca de agua": "العلامة المائية",
++    "Medir solo el logo visible": "قياس الشعار الظاهر فقط",
++    "Adaptar al espacio libre": "الملاءمة مع المساحة الحرة",
++    "Márgenes y apariencia": "الهوامش والمظهر",
++    "DISTANCIA ENTRE CENTROS": "المسافة بين المراكز",
++    "Automática": "تلقائية",
++    "Sin reparto calculado": "لا توزيع محسوب",
++    "Abre una página para ver el tamaño final.": "افتح صفحة لعرض الحجم النهائي.",
++    "Sin logo visible. Selecciona un PNG con contenido.":
++        "لا شعار ظاهر. اختر ملف PNG فيه محتوى.",
++    "El PNG no contiene un logo visible.": "ملف PNG لا يحتوي شعارًا ظاهرًا.",
++    "Ignora el borde transparente del PNG al calcular el tamaño y la alineación.":
++        "يتجاهل الحد الشفاف في PNG عند حساب الحجم والمحاذاة.",
++})
++
++AR.update({
++    # Watermark placement, projects and fonts
++    "Distancia aproximada entre centros de marcas. Cero calcula una distancia según el ancho del capítulo.":
++        "المسافة التقريبية بين مراكز العلامات. الصفر يحسب المسافة حسب عرض الفصل.",
++    "Adaptar busca otro lado en la misma zona si una caja de texto bloquea la posición elegida.":
++        "«الملاءمة» يبحث عن جهة أخرى في المنطقة نفسها إذا كان صندوق نص يعوق الموضع المختار.",
++    "Arriba izquierda": "أعلى اليسار",
++    "Arriba centro": "أعلى الوسط",
++    "Arriba derecha": "أعلى اليمين",
++    "Centro izquierda": "وسط اليسار",
++    "Centro derecha": "وسط اليمين",
++    "Abajo izquierda": "أسفل اليسار",
++    "Abajo centro": "أسفل الوسط",
++    "Abajo derecha": "أسفل اليمين",
++    "Seleccionar PNG…": "اختيار PNG…",
++    "Sin archivo seleccionado": "لم يُختر ملف",
++    "Repartir por el capítulo completo": "التوزيع على الفصل كله",
++    "Cantidad automática según la altura del capítulo": "عدد تلقائي حسب ارتفاع الفصل",
++    "Columna alineada": "عمود واحد",
++    "Alternar izquierda y derecha": "تبديل اليمين واليسار",
++    "Evitar cajas de texto detectadas": "تجنّب صناديق النص المكتشفة",
++    "Dejar espacio en las uniones de páginas": "ترك مساحة عند وصلات الصفحات",
++    "Mostrar previsualización durante la edición": "إظهار المعاينة أثناء التعديل",
++    "Redistribuir esta página": "إعادة توزيع هذه الصفحة",
++    "Redistribuir todo el capítulo": "إعادة توزيع الفصل كله",
++    "Tamaño, posición y apariencia": "الحجم والموضع والمظهر",
++    "Porcentaje del ancho de página": "نسبة من عرض الصفحة",
++    "Ancho exacto en píxeles": "عرض دقيق بالبكسل",
++    "Mantener dentro de la página": "الإبقاء داخل الصفحة",
++    "Quitar de página": "إزالة من الصفحة",
++    "Quitar de capítulo": "إزالة من الفصل",
++    "Carga un PNG para comenzar.": "حمّل ملف PNG للبدء.",
++    "Distribución": "التوزيع",
++    "Tamaño": "الحجم",
++    "Posición y alineación": "الموضع والمحاذاة",
++    "MARGEN HORIZONTAL": "الهامش الأفقي",
++    "MARGEN VERTICAL": "الهامش الرأسي",
++    "MODO DE FUSIÓN": "وضع الدمج",
++    "SEPARACIÓN MÍNIMA ENTRE MARCAS": "أدنى مسافة بين العلامات",
++    "CANTIDAD TOTAL EN EL CAPÍTULO": "العدد الكلي في الفصل",
++    "Seleccionar proyecto de trabajo": "اختيار مشروع العمل",
++    "Proyecto para este capítulo": "مشروع هذا الفصل",
++    "TIPO DE PROYECTO": "نوع المشروع",
++    "Buscar proyecto por nombre…": "ابحث عن مشروع بالاسم…",
++    "Selecciona un proyecto": "اختر مشروعًا",
++    "Usar este proyecto": "استخدام هذا المشروع",
++    "Todos los proyectos": "كل المشاريع",
++    "No hay proyectos que coincidan con la búsqueda.": "لا مشاريع تطابق البحث.",
++    "Aquí verás las fuentes y el glosario asociados.": "سترى هنا الخطوط والمصطلحات المرتبطة.",
++    "Este proyecto todavía no tiene fuentes asignadas.": "هذا المشروع بلا خطوط مخصّصة بعد.",
++    "Biblioteca de perfiles": "مكتبة الملفات",
++    "Selecciona una biblioteca y un proyecto": "اختر مكتبة ومشروعًا",
++    "Selecciona primero una biblioteca y un proyecto.": "اختر مكتبة ومشروعًا أولًا.",
++    "Los perfiles se guardan automáticamente dentro del programa. Sigue el orden: crea un tipo, crea un proyecto y asigna sus fuentes.":
++        "تُحفظ الملفات تلقائيًا داخل البرنامج. اتبع الترتيب: أنشئ نوعًا، ثم مشروعًا، ثم خصّص خطوطه.",
++    "Segoe UI": "Segoe UI",
++    "Aa 123  ·  DIÁLOGO  ·  漢字  ·  한글": "Aa 123  ·  حوار  ·  漢字  ·  한글",
++    "Selecciona un tipo": "اختر نوعًا",
++    "1 · Biblioteca": "1 · المكتبة",
++    "2 · Proyecto de traducción": "2 · مشروع الترجمة",
++    "+ Crear": "+ إنشاء",
++    "Renombrar": "إعادة تسمية",
++    "Eliminar": "حذف",
++    "Crear una nueva biblioteca, por ejemplo Manhwas": "إنشاء مكتبة جديدة، مثل Manhwas",
++    "Crear un proyecto dentro de la biblioteca seleccionada": "إنشاء مشروع داخل المكتبة المحددة",
++    "Fuentes y estilos del proyecto": "خطوط المشروع وأنماطه",
++    "Plantillas:": "القوالب:",
++    "Buscar rol o fuente en este proyecto…": "ابحث عن دور أو خط في هذا المشروع…",
++    "Nombre del rol (ej: Diálogo, Gritos, Narrador…)": "اسم الدور (مثل: حوار، صراخ، راوٍ…)",
++    "Buscar fuente instalada o del proyecto…": "ابحث عن خط مثبّت أو من المشروع…",
++    "Nombre del rol": "اسم الدور",
++    "Fuente tipográfica": "الخط",
++    "Tamaño base": "الحجم الأساسي",
++    "Grosor / Peso": "السماكة / الوزن",
++    "Énfasis": "التأكيد",
++    "Mayúsculas": "حالة الأحرف",
++    "Cursiva": "مائل",
++    "Subrayado": "تسطير",
++    "Tachado": "شطب",
++    "Vista previa": "معاينة",
++    "Completa el nombre de uso y selecciona una fuente.": "أكمل اسم الاستخدام واختر خطًا.",
++    "Vaciar la selección y crear una asignación independiente":
++        "إفراغ التحديد وإنشاء تعيين مستقل",
++    "+ Agregar asignación": "+ إضافة تعيين",
++    "Importar TTF/OTF…": "استيراد TTF/OTF…",
++    "Copiar una fuente externa dentro de este proyecto": "نسخ خط خارجي إلى هذا المشروع",
++    "Glosario y contexto de traducción del proyecto": "مصطلحات المشروع وسياق الترجمة",
++    "Se usa automáticamente al traducir. Puedes pegar JSON, CSV, tablas Markdown, original=traducción, original: traducción, flechas, Tab o texto libre. El sistema lo normaliza al guardar y la API mantiene esos términos.":
++        "يُستخدم تلقائيًا عند الترجمة. يمكنك لصق JSON أو CSV أو جداول Markdown أو original=translation أو original: translation أو أسهم أو Tab أو نص حر. النظام يوحّده عند الحفظ وتبقى هذه المصطلحات في الـ API.",
++    "Guardar contexto": "حفظ السياق",
++    "Copiar glosario": "نسخ المصطلحات",
++    "Pegar y combinar": "لصق ودمج",
++    "Restaurar prompt": "استعادة التعليمات",
++    "Selecciona un proyecto para editar su contexto.": "اختر مشروعًا لتعديل سياقه.",
++    "Nuevo tipo de proyecto": "نوع مشروع جديد",
++    "Nombre del tipo (ejemplo: Manhwas):": "اسم النوع (مثال: Manhwas):",
++    "Nuevo proyecto": "مشروع جديد",
++    "Nombre del proyecto (ejemplo: Valiente):": "اسم المشروع (مثال: Valiente):",
++    "Renombrar tipo": "إعادة تسمية النوع",
++    "Nuevo nombre del tipo de proyecto:": "الاسم الجديد لنوع المشروع:",
++    "Eliminar tipo de proyecto": "حذف نوع المشروع",
++    "Renombrar proyecto": "إعادة تسمية المشروع",
++    "Nuevo nombre del proyecto:": "الاسم الجديد للمشروع:",
++    "Eliminar proyecto": "حذف المشروع",
++    "Cambios pendientes · se guardarán automáticamente.":
++        "تغييرات معلّقة · ستُحفظ تلقائيًا.",
++    "Glosario copiado. Puedes pegarlo en otro proyecto o editor.":
++        "نُسخت المصطلحات. يمكنك لصقها في مشروع آخر أو محرّر آخر.",
++    "Nueva asignación: escribe un nombre y elige su fuente y estilo.":
++        "تعيين جديد: اكتب اسمًا واختر خطه ونمطه.",
++    "Importar fuente": "استيراد خط",
++    "Color de la fuente": "لون الخط",
++    "Cambios sin guardar. Revisa el nombre y pulsa Guardar.":
++        "تغييرات غير محفوظة. راجع الاسم واضغط حفظ.",
++    "Normal (400)": "عادي (400)",
++    "Seminegrita (600)": "نصف عريض (600)",
++    "Negrita / Bold (700)": "عريض / Bold (700)",
++    "Extra negrita (800)": "عريض جدًا (800)",
++    "PROMPT PERMANENTE": "التعليمات الدائمة",
++    "GLOSARIO · ORIGINAL → TRADUCCIÓN → CATEGORÍA → NOTA":
++        "المصطلحات · الأصل → الترجمة → الفئة → ملاحظة",
++    "Crea o selecciona primero un tipo de proyecto.": "أنشئ نوع مشروع أو اختره أولًا.",
++    "Como fue escrito (Original)": "كما كُتب (الأصل)",
++    "Nombre de uso": "اسم الاستخدام",
++    "Nombre que aparecerá en Texto:": "الاسم الذي سيظهر في «النص»:",
++    "Fuente seleccionada:": "الخط المحدد:",
++    "No se encontró ninguna fuente con ese nombre.": "لم يُعثر على خط بهذا الاسم.",
++    "Las fuentes siguientes pertenecen solamente a este proyecto.":
++        "الخطوط التالية تخص هذا المشروع وحده.",
++    "MAYÚSCULAS": "أحرف كبيرة",
++    "Selecciona un tipo y un proyecto antes de asignar fuentes.":
++        "اختر نوعًا ومشروعًا قبل تخصيص الخطوط.",
++    "Selecciona una fuente válida de los resultados del menú.":
++        "اختر خطًا صالحًا من نتائج القائمة.",
++    "Selecciona un tipo y un proyecto antes de importar una fuente.":
++        "اختر نوعًا ومشروعًا قبل استيراد خط.",
++    "Sin imagen": "لا صورة",
++    "Sin operaciones medidas": "لا عمليات مقيسة",
++    "●  Listo": "●  جاهز",
++    "●  Procesando": "●  جارٍ التنفيذ",
++    "Detalles": "التفاصيل",
++    "Ver detalle": "عرض التفاصيل",
++    "Cancelar operación en curso": "إلغاء العملية الجارية",
++    "Progreso de la operación": "تقدّم العملية",
++    "Error de proceso": "خطأ في المعالجة",
++    "Listo": "جاهز",
++    "Procesando…": "جارٍ التنفيذ…",
++    "Sin imagen · 0 × 0 px": "لا صورة · 0 × 0 بكسل",
++    # Magic wand
++    "Varita mágica": "العصا السحرية",
++    "Varita mágica desactivada.": "تم إيقاف العصا السحرية.",
++    "TOLERANCIA DE LA VARITA": "تفاوت العصا السحرية",
++    "Varita: haz clic dentro de un globo. Shift+clic añade otro. Esc borra la selección.":
++        "العصا: اضغط داخل فقاعة. Shift+نقر يضيف أخرى. Esc يمسح التحديد.",
++    "Varita mágica: haz clic dentro de un globo para seleccionarlo entero. Shift+clic añade otro globo; ajusta la tolerancia en el panel. Esc para salir.":
++        "العصا السحرية: اضغط داخل فقاعة لتحديدها كاملة. Shift+نقر يضيف فقاعة أخرى؛ اضبط التفاوت من اللوحة. Esc للخروج.",
++    "Selección de la varita borrada.": "تم مسح تحديد العصا.",
++    "Globo seleccionado con la varita: el texto se ajusta a esa forma.":
++        "تم تحديد الفقاعة بالعصا: النص يتّبع هذا الشكل.",
++    "Sin región cerrada: el relleno se sale del globo. Baja la tolerancia o usa B.":
++        "لا توجد منطقة مغلقة: التعبئة تخرج من الفقاعة. قلّل التفاوت أو استخدم B.",
++    "Ahí no hay ninguna caja: la varita ajusta una caja existente. Dibuja la caja primero.":
++        "لا يوجد صندوق هناك: العصا تضبط صندوقًا موجودًا. ارسم الصندوق أولًا.",
++    "Cuánto color puede separar un píxel del punto donde hiciste clic. Bájalo si la varita se sale del globo; súbelo si el borde es muy claro.":
++        "مقدار اختلاف اللون المسموح للبكسل عن نقطة الضغط. قلّله إذا خرجت العصا من الفقاعة، وزده إذا كان الحد فاتحًا جدًا.",
++    # Short status messages
++    "Color tomado": "تم أخذ اللون",
++    "Retoque eliminado": "أُزيل التعديل",
++    "Tiras eliminadas": "أُزيلت الشرائط",
++    "Página copiada": "نُسخت الصفحة",
++    "Capítulo copiado": "نُسخ الفصل",
++    "Caja copiada": "نُسخ الصندوق",
++    "Texto distribuido": "وُزّع النص",
++    "Capa eliminada": "حُذفت الطبقة",
++    "Capa consolidada": "دُمجت الطبقة",
++    "No se pudo sincronizar el PSD": "تعذّرت مزامنة PSD",
++    "Proyecto asignado": "تم تعيين المشروع",
++    "Proyecto cambiado": "تم تغيير المشروع",
++    "Preset guardado": "حُفظ النمط",
++    "Efectos copiados": "نُسخت المؤثرات",
++    "Efectos pegados": "لُصقت المؤثرات",
++    "Estilo guardado": "حُفظ النمط",
++    "Falta la marca": "العلامة ناقصة",
++    "Marca aplicada": "طُبّقت العلامة",
++    "Tipografía aplicada": "طُبّق التنضيد",
++    "Detección YOLO": "اكتشاف YOLO",
++    "OCR del capítulo": "OCR الفصل",
++    "Traducción": "الترجمة",
++    "Traducción del capítulo": "ترجمة الفصل",
++    "Máscara de texto": "قناع النص",
++    "Limpieza": "التنظيف",
++    "Limpieza de capítulo": "تنظيف الفصل",
++    "Texto aplicado": "طُبّق النص",
++    "Exportación": "التصدير",
++    "Exportación del capítulo": "تصدير الفصل",
++    "Proyecto guardado": "حُفظ المشروع",
++    "Proyecto abierto": "فُتح المشروع",
++    "Pincel de color · P": "فرشاة اللون · P",
++    "Trazo descartado": "أُلغي التحديد",
++    "Capa bloqueada": "الطبقة مقفلة",
++    "Sin retoques": "لا تعديلات",
++    "Sin tiras": "لا شرائط",
++    "Sin página": "لا صفحة",
++    "Sin texto": "لا نص",
++    "Caja sin texto": "صندوق بلا نص",
++    "Sin capítulo": "لا فصل",
++    "Portapapeles vacío": "الحافظة فارغة",
++    "Nada que consolidar": "لا شيء للدمج",
++    "Sin PSD activo": "لا PSD نشط",
++    "Imagen sincronizada": "الصورة متزامنة",
++    "Biblioteca cambiada": "تغيّرت المكتبة",
++    "Selecciona una capa": "اختر طبقة",
++    "Sin efectos copiados": "لا مؤثرات منسوخة",
++    "Sin proyectos": "لا مشاريع",
++    "Proceso cancelado": "أُلغيت المعالجة",
++    "No se pudo cargar la imagen": "تعذّر تحميل الصورة",
++    "Carpeta no válida": "مجلد غير صالح",
++    "Cargar capítulo": "تحميل فصل",
++    "No se pudo cargar el capítulo": "تعذّر تحميل الفصل",
++    "Sin imágenes": "لا صور",
++    "Selecciona una caja": "اختر صندوقًا",
++    "Sin cajas de texto": "لا صناديق نص",
++    "Sin OCR": "لا OCR",
++    "Glosario actualizado": "حُدّثت المصطلحات",
++    "No hay regiones": "لا مناطق",
++    "Limpieza bloqueada": "التنظيف مقفل",
++    "No hay cajas": "لا صناديق",
++    "Sin máscara": "لا قناع",
++    "Máscara cancelada": "أُلغي القناع",
++    "Capas bloqueadas": "طبقات مقفلة",
++    "No hay cajas en el capítulo": "لا صناديق في الفصل",
++    "Sin tinta detectada": "لم يُكتشف حبر",
++    "Sin limpieza para revisar": "لا تنظيف للمراجعة",
++    "Sin máscara editable": "لا قناع قابل للتعديل",
++    "Texto o capa faltante": "نص أو طبقة مفقودة",
++    "Sin proyecto": "لا مشروع",
++    "Proyecto incompleto": "مشروع غير مكتمل",
++    "Trabajo recuperado": "تم استرجاع العمل",
++    "Páginas no reconocidas": "صفحات غير معروفة",
++    "PSD actualizado": "تم تحديث PSD",
++    "PSD pendiente": "PSD معلّق",
++    "OCR ya disponible": "OCR متاح بالفعل",
++    "OCR mediante API": "OCR عبر API",
++    "Traducción ya disponible": "الترجمة متاحة بالفعل",
++    "No se pudo guardar": "تعذّر الحفظ",
++    "No se pudo abrir": "تعذّر الفتح",
++    "No se pudo recuperar": "تعذّر الاسترجاع",
++    "Corrector puntual · H": "التصحيح الموضعي · H",
++    "Restaurar original · R": "استعادة الأصل · R",
++    "Pincel de máscara · M": "فرشاة القناع · M",
++    "Editor de máscara": "محرّر القناع",
++    "Cuentagotas": "قطّارة اللون",
++    "Selecciones eliminadas": "حُذفت التحديدات",
++    "Función sin backend": "وظيفة بلا خدمة خلفية",
++    "Se quitó el último parche manual de esta página.":
++        "أُزيلت آخر رقعة يدوية في هذه الصفحة.",
++    "Se retiraron sus parches sin modificar la imagen original.":
++        "أُزيلت رقعها دون تعديل الصورة الأصلية.",
++    "Puedes pegarlos en una o varias capas seleccionadas.":
++        "يمكنك لصقها في طبقة أو أكثر من المحددة.",
++    "Se restauró el cambio anterior.": "أُعيد التغيير السابق.",
++    "Se volvió a aplicar el cambio.": "أُعيد تطبيق التغيير.",
++    "Las regiones reales se dibujaron sobre el canvas.": "رُسمت المناطق الفعلية على اللوحة.",
++    "El texto reconocido se insertó en las cajas y en el panel de aplicación.":
++        "أُدرج النص المتعرَّف عليه في الصناديق وفي لوحة التطبيق.",
++    "Las traducciones quedaron editables por capa.": "الترجمات قابلة للتعديل لكل طبقة.",
++    "La máscara está lista para revisión.": "القناع جاهز للمراجعة.",
++    "La máscara revisada se aplicó sin modificar las zonas borradas.":
++        "طُبّق القناع المراجَع دون تعديل المناطق الممسوحة.",
++    "Se detectó un salto fuera del lienzo; no se modificó la imagen.":
++        "رُصد قفز خارج اللوحة، ولم تُعدَّل الصورة.",
++    "Desbloquea la capa de retoque antes de modificarla.":
++        "افتح قفل طبقة التعديل قبل تغييرها.",
++    "Esta página no tiene parches manuales.": "هذه الصفحة بلا رقع يدوية.",
++    "No hay un parche manual que eliminar.": "لا رقعة يدوية للحذف.",
++    "Esta página no tiene retoques guardados.": "هذه الصفحة بلا تعديلات محفوظة.",
++    "No se encontraron parches con el patrón defectuoso.":
++        "لم تُعثر على رقع بالنمط المعيب.",
++    "La máscara contenía un salto fuera del lienzo.": "القناع احتوى قفزًا خارج اللوحة.",
++    "Espera a que termine la tarea actual.": "انتظر انتهاء المهمة الحالية.",
++    "Abre un capítulo antes de copiar texto.": "افتح فصلًا قبل نسخ النص.",
++    "La página todavía no contiene OCR ni texto pendiente.":
++        "الصفحة لا تحتوي OCR ولا نصًا معلّقًا بعد.",
++    "El capítulo todavía no contiene OCR ni texto pendiente.":
++        "الفصل لا يحتوي OCR ولا نصًا معلّقًا بعد.",
++    "La caja seleccionada todavía no contiene texto.": "الصندوق المحدد بلا نص بعد.",
++    "Abre un capítulo antes de pegar texto.": "افتح فصلًا قبل لصق النص.",
++    "Copia primero el OCR o las traducciones.": "انسخ OCR أو الترجمات أولًا.",
++    "Desbloquea la capa antes de eliminarla.": "افتح قفل الطبقة قبل حذفها.",
++    "Desbloquea la capa antes de consolidarla.": "افتح قفل الطبقة قبل دمجها.",
++    "Esta capa necesita al menos dos parches.": "تحتاج هذه الطبقة إلى رقعتين على الأقل.",
++    "Selecciona una página PSD o PSB para sincronizarla.": "اختر صفحة PSD أو PSB لمزامنتها.",
++    "El preset debe partir de una capa de texto.": "يجب أن يبدأ النمط من طبقة نص.",
++    "Copia primero los efectos de una capa.": "انسخ مؤثرات طبقة أولًا.",
++    "Abre Ajustes para crear tu primer proyecto de traducción.":
++        "افتح الإعدادات لإنشاء أول مشروع ترجمة.",
++    "Elige la caja cuyo texto deseas componer.": "اختر الصندوق الذي تريد تكوين نصه.",
++    "Espera a que termine la limpieza, OCR o traducción antes de deshacer.":
++        "انتظر انتهاء التنظيف أو OCR أو الترجمة قبل التراجع.",
++    "Espera a que termine la limpieza, OCR o traducción antes de rehacer.":
++        "انتظر انتهاء التنظيف أو OCR أو الترجمة قبل الإعادة.",
++    "No hay cambios anteriores.": "لا تغييرات سابقة.",
++    "No hay cambios posteriores.": "لا تغييرات لاحقة.",
++    "No se aplicaron resultados de la tarea.": "لم تُطبَّق نتائج المهمة.",
++    "Arrastra una carpeta local que contenga imágenes.": "اسحب مجلدًا محليًا فيه صور.",
++    "Leyendo imágenes…": "جارٍ قراءة الصور…",
++    "La carpeta no contiene imágenes compatibles.": "المجلد لا يحتوي صورًا مدعومة.",
++    "Selecciona una carpeta con imágenes antes de ejecutar YOLO.":
++        "اختر مجلدًا فيه صور قبل تشغيل YOLO.",
++    "Haz clic en una caja antes de ejecutar OCR individual.":
++        "اضغط على صندوق قبل تشغيل OCR منفردًا.",
++    "Espera a que termine la operación actual.": "انتظر انتهاء العملية الحالية.",
++    "Selecciona una carpeta con imágenes antes de ejecutar OCR.":
++        "اختر مجلدًا فيه صور قبل تشغيل OCR.",
++    "Primero ejecuta Autodetectar texto (YOLO).": "شغّل أولًا الاكتشاف التلقائي للنص (YOLO).",
++    "Carga imágenes antes de ejecutar OCR por lote.": "حمّل الصور قبل تشغيل OCR دفعة واحدة.",
++    "Detecta o dibuja cajas en las páginas primero.": "اكتشف الصناديق أو ارسمها في الصفحات أولًا.",
++    "Ejecuta OCR o escribe texto en las cajas antes de traducir.":
++        "شغّل OCR أو اكتب نصًا في الصناديق قبل الترجمة.",
++    "Ninguna capa contiene texto original para traducir.": "لا طبقة فيها نص أصلي للترجمة.",
++    "Ejecuta la detección antes de usar LaMa.": "شغّل الاكتشاف قبل استخدام LaMa.",
++    "Desbloquea la capa Limpieza automática.": "افتح قفل طبقة التنظيف التلقائي.",
++    "Detecta o dibuja una caja antes de limpiar.": "اكتشف صندوقًا أو ارسمه قبل التنظيف.",
++    "Haz clic en una caja del lienzo y pulsa Una capa.":
++        "اضغط على صندوق في اللوحة ثم اضغط «طبقة واحدة».",
++    "No se detectó tinta de texto dentro de las cajas.": "لم يُكتشف حبر نص داخل الصناديق.",
++    "El borrador salió del lienzo y no se aplicó.": "خرجت المسودة من اللوحة ولم تُطبَّق.",
++    "Primero genera y revisa la máscara OCR.": "ولّد قناع OCR وراجعه أولًا.",
++    "No se aplicó ninguna limpieza.": "لم يُطبَّق أي تنظيف.",
++    "Carga imágenes antes de limpiar el capítulo.": "حمّل الصور قبل تنظيف الفصل.",
++    "Detecta o dibuja cajas en las páginas antes de ejecutar el lote.":
++        "اكتشف الصناديق أو ارسمها قبل تشغيل المعالجة الجماعية.",
++    "Desbloquea la capa Limpieza automática para aplicar el resultado.":
++        "افتح قفل طبقة التنظيف التلقائي لتطبيق النتيجة.",
++    "Ajusta las cajas al texto antes de limpiar.": "اضبط الصناديق على النص قبل التنظيف.",
++    "Aplica primero la limpieza automática a una o más cajas.":
++        "طبّق التنظيف التلقائي على صندوق أو أكثر أولًا.",
++    "Repite la detección de esta caja para reconstruirla.": "أعد اكتشاف هذا الصندوق لإعادة بناءه.",
++    "Selecciona una capa y escribe su texto final.": "اختر طبقة واكتب نصها النهائي.",
++    "Abre un capítulo antes de guardar.": "افتح فصلًا قبل الحفظ.",
++    "Abre un capítulo antes de exportar.": "افتح فصلًا قبل التصدير.",
++    "Abre un capítulo antes de guardar el proyecto.": "افتح فصلًا قبل حفظ المشروع.",
++    "No se encontró ninguna imagen original del proyecto.": "لم تُعثر على صورة أصلية للمشروع.",
++    "Guárdalo como proyecto para conservar esta sesión.": "احفظه كمشروع للاحتفاظ بهذه الجلسة.",
++    "Desbloquea esa capa de retoque antes de pintar.": "افتح قفل طبقة التعديل قبل الرسم.",
++    "Los encabezados no coinciden con las imágenes del capítulo.":
++        "العناوين لا تطابق صور الفصل.",
++    "No se encontraron líneas para distribuir.": "لم تُعثر على أسطر للتوزيع.",
++    "El archivo activo ya coincide con Photoshop.": "الملف النشط مطابق لـ Photoshop بالفعل.",
++    "OCR ya completado · sin solicitudes nuevas": "اكتمل OCR · بلا طلبات جديدة",
++    "Todas las cajas de esta página ya contienen OCR.": "كل صناديق هذه الصفحة فيها OCR بالفعل.",
++    "OCR del capítulo ya completado": "اكتمل OCR الفصل",
++    "Todas las cajas del capítulo ya contienen OCR.": "كل صناديق الفصل فيها OCR بالفعل.",
++    "Haz clic en una caja antes de traducirla.": "اضغط على صندوق قبل ترجمته.",
++    "Página ya traducida · sin solicitudes nuevas": "الصفحة مترجمة · بلا طلبات جديدة",
++    "Todas las cajas de esta página ya están traducidas.": "كل صناديق هذه الصفحة مترجمة بالفعل.",
++    "Capítulo ya traducido": "الفصل مترجم بالفعل",
++    "Todas las cajas del capítulo ya están traducidas.": "كل صناديق الفصل مترجمة بالفعل.",
++    "Ninguna página contiene texto original para traducir.": "لا صفحة فيها نص أصلي للترجمة.",
++    "Pinta sobre manchas o imperfecciones para fusionar la textura.":
++        "ارسم فوق البقع أو العيوب لدمج النسيج.",
++    "Pinta para recuperar exactamente los píxeles de la imagen original.":
++        "ارسم لاستعادة بكسلات الصورة الأصلية بدقة.",
++    "Pinta la máscara, revísala en rojo y pulsa Aplicar limpieza.":
++        "ارسم القناع، راجعه بالأحمر، ثم اضغط تطبيق التنظيف.",
++    "Pinta sobre las zonas rojas que LaMa no debe modificar.":
++        "ارسم فوق المناطق الحمراء التي يجب ألا يغيّرها LaMa.",
++    "Haz clic sobre el color que deseas tomar.": "اضغط على اللون الذي تريد أخذه.",
++    "Se quitaron las regiones seleccionadas.": "أُزيلت المناطق المحددة.",
++    "Configuración": "الإعدادات",
++    "Detecta las cajas, lee el texto, limpia y traduce todo el capítulo, en ese orden. Se detiene en el primer problema y no repite lo que ya está hecho":
++        "يكتشف الصناديق، يقرأ النص، ينظّف، ثم يترجم الفصل كله بهذا الترتيب. يتوقف عند أول مشكلة ولا يكرر ما تم.",
++    "Eliminar caja": "حذف الصندوق",
++    "Eliminar caja (Supr)": "حذف الصندوق (Delete)",
++    "Importar contexto (.txt)": "استيراد السياق (.txt)",
++    "Importar contexto (.txt)…": "استيراد السياق (.txt)…",
++    "Importa el glosario, el contexto y el estilo de esta obra desde un .txt; incluye el prompt para obtenerlo":
++        "يستورد المصطلحات والسياق وأسلوب هذا العمل من ملف .txt، ويشمل تعليمات الحصول عليه",
++    "Igualar tamaño de letra del capítulo": "توحيد حجم خط الفصل",
++    "Usa en todos los globos de diálogo el tamaño habitual del capítulo; los globos donde el texto no cabe siguen reduciéndolo":
++        "يستخدم في كل فقاعات الحوار الحجم المعتاد للفصل، والفقاعات التي لا يتّسع فيها النص تستمر في تصغيره",
++    "Probar conexión": "اختبار الاتصال",
++    "Comprueba la clave, la región y el modelo con una sola solicitud.":
++        "يتحقق من المفتاح والمنطقة والنموذج بطلب واحد.",
++    "Envía una imagen pequeña con la clave, el modelo y la URL escritos aquí, sin guardarlos":
++        "يرسل صورة صغيرة بالمفتاح والنموذج والرابط المكتوبة هنا دون حفظها",
++    "Proveedor OCR": "مزوّد OCR",
++    "Para comprobar una clave de OCR, pégala aquí y pulsa «Probar conexión» en la pestaña «OCR y traducción»; no hace falta guardar antes.":
++        "للتحقق من مفتاح OCR، الصقه هنا واضغط «اختبار الاتصال» في تبويب «OCR والترجمة»؛ لا حاجة للحفظ أولًا.",
++    "Listo para subir (cortado y .zip)…": "جاهز للرفع (مقصوص و.zip)…",
++    "Exportar listo para subir": "تصدير جاهز للرفع",
++    "Altura de cada imagen": "ارتفاع كل صورة",
++    "Ancho": "العرض",
++    "Formato": "الصيغة",
++    "Calidad": "الجودة",
++    "Crear también un .zip con las imágenes": "إنشاء ملف .zip بالصور أيضًا",
++    "Carpeta": "المجلد",
++    "Cambiar…": "تغيير…",
++    "Copiar prompt": "نسخ التعليمات",
++    "Guardar prompt como .txt…": "حفظ التعليمات كـ .txt…",
++    "Abrir .txt…": "فتح .txt…",
++    "Importar al proyecto": "استيراد إلى المشروع",
++    "Todavía no hay nada que importar.": "لا شيء للاستيراد بعد.",
++    "Quitar del capítulo…  (Supr)": "إزالة من الفصل…  (Delete)",
++    "Automático · según el fondo": "تلقائي · حسب الخلفية",
++    "Automático usa MI-GAN, más rápido, en fondos lisos y LaMa en texturas y degradados":
++        "«تلقائي» يستخدم MI-GAN الأسرع في الخلفيات الملساء وLaMa في الأنسجة والتدرّجات",
++    "SFX": "SFX",
++})
++
++# Keys the app composes on more than one line: the whole block is one key.
++AR.update({
++    "{type}  ›  {project}\nLas fuentes siguientes pertenecen solamente a este proyecto.":
++        "{type}  ›  {project}\nالخطوط التالية تخص هذا المشروع وحده.",
++    "KuroPanel Studio  está disponible.\nVersión actual: .":
++        "KuroPanel Studio  متاح.\nالنسخة الحالية: .",
++    "Arrastra un PNG aquí\no pulsa para seleccionarlo":
++        "اسحب ملف PNG هنا\nأو اضغط لاختياره",
++    "01  Detectar y leer\n02  Limpiar y traducir\n03  Rotular y exportar":
++        "01  الاكتشاف والقراءة\n02  التنظيف والترجمة\n03  الكتابة والتصدير",
++    "1. Primera traducción\n2. Segunda traducción":
++        "1. الترجمة الأولى\n2. الترجمة الثانية",
++    "Sin proyecto tipográfico\nConfigúralo antes de comenzar el capítulo":
++        "لا مشروع تنضيد\nاضبطه قبل بدء الفصل",
++    "Segoe UI\nAa 123  ·  DIÁLOGO  ·  漢字  ·  한글":
++        "Segoe UI\nAa 123  ·  حوار  ·  漢字  ·  한글",
++})
++
++# Workflow bar and stage labels
++AR.update({
++    "Detectar": "اكتشاف",
++    "Leer": "قراءة",
++    "Limpiar": "تنظيف",
++    "Rotular": "كتابة",
++    "Exportar": "تصدير",
++    "Ningún capítulo abierto": "لا فصل مفتوح",
++    "Abrir capítulo": "فتح فصل",
++    "{done}/5 etapas hechas en esta página": "{done}/5 مراحل مكتملة في هذه الصفحة",
++    "Traducir página": "ترجمة الصفحة",
++    "Limpiar página": "تنظيف الصفحة",
++    "Rotular el texto": "كتابة النص",
++    "Exportar página": "تصدير الصفحة",
++    "Detectar cajas de la página": "اكتشاف صناديق الصفحة",
++    "Leer texto (OCR)": "قراءة النص (OCR)",
++})
++
++
++# Workflow bar chips: the numbered text is the key the bar renders.
++AR.update({
++    "1  Abrir": "1  فتح",
++    "2  Detectar": "2  اكتشاف",
++    "3  Leer": "3  قراءة",
++    "4  Traducir": "4  ترجمة",
++    "5  Limpiar": "5  تنظيف",
++    "6  Rotular": "6  كتابة",
++    "7  Exportar": "7  تصدير",
++})
 diff --git a/ui/images_panel.py b/ui/images_panel.py
 index 7b1cb13..f72b20e 100644
 --- a/ui/images_panel.py
@@ -2022,7 +3581,7 @@ index 5193677..b60ae3c 100644
          self.ocr_source.setToolTip(source)
          self.text_editor.blockSignals(True)
 diff --git a/ui/main_window.py b/ui/main_window.py
-index 6a26cf2..e1a0ec0 100644
+index 6a26cf2..5eba55b 100644
 --- a/ui/main_window.py
 +++ b/ui/main_window.py
 @@ -21,7 +21,9 @@ from PySide6.QtWidgets import QApplication, QCheckBox, QFileDialog, QLineEdit, Q
@@ -2138,8 +3697,8 @@ index 6a26cf2..e1a0ec0 100644
 +            return
 +        pages = len(self.project.pages)
 +        if not pages:
-+            self.workflow.set_state({"open": "current"}, "No chapter open")
-+            self.workflow.set_primary("open", "Open a chapter", "folder")
++            self.workflow.set_state({"open": "current"}, tr("Ningún capítulo abierto"))
++            self.workflow.set_primary("open", tr("Abrir capítulo"), "folder")
 +            return
 +        key = self._active_key()
 +        status = self._page_workflow_status(key) if key else {}
@@ -2152,17 +3711,17 @@ index 6a26cf2..e1a0ec0 100644
 +        pending = next((stage for stage in order if states[stage] != "done"), "export")
 +        states[pending] = "current"
 +        done = sum(1 for stage in order[:-1] if states[stage] == "done")
-+        self.workflow.set_state(states, f"{done}/5 stages done on this page")
++        self.workflow.set_state(states, tr("{done}/5 etapas hechas en esta página", done=done))
 +        labels = {
-+            "detect": ("Detect boxes", "scan"),
-+            "ocr": ("Read text (OCR)", "text"),
-+            "translate": ("Translate page", "sparkles"),
-+            "clean": ("Clean the page", "eraser"),
-+            "typeset": ("Typeset the text", "text"),
-+            "export": ("Export page", "download"),
++            "detect": ("Detectar cajas de la página", "scan"),
++            "ocr": ("Leer texto (OCR)", "text"),
++            "translate": ("Traducir página", "sparkles"),
++            "clean": ("Limpiar página", "eraser"),
++            "typeset": ("Rotular el texto", "text"),
++            "export": ("Exportar página", "download"),
 +        }
 +        label, icon_name = labels[pending]
-+        self.workflow.set_primary(pending, label, icon_name)
++        self.workflow.set_primary(pending, tr(label), icon_name)
 +        # The panel's own stage list shows the same marks as the bar.
 +        self.ai_panel.set_stage_states({
 +            "detect": states["detect"], "ocr": states["ocr"],
@@ -2348,7 +3907,7 @@ index 91845d7..367fe66 100644
              self.selection_summary.setProperty("active", True)
          else:
 diff --git a/ui/settings_dialog.py b/ui/settings_dialog.py
-index 3d1ae15..1f1c48b 100644
+index 3d1ae15..fea76fe 100644
 --- a/ui/settings_dialog.py
 +++ b/ui/settings_dialog.py
 @@ -23,8 +23,11 @@ class SettingsDialog(QDialog):
@@ -2364,6 +3923,14 @@ index 3d1ae15..1f1c48b 100644
          layout.addWidget(tabs)
  
          interface = QWidget(); interface_form = QFormLayout(interface)
+@@ -32,6 +35,7 @@ class SettingsDialog(QDialog):
+         self.ui_language.setProperty("kuro_i18n_choices", True)
+         self.ui_language.addItem("Español", "es")
+         self.ui_language.addItem("English", "en")
++        self.ui_language.addItem("العربية", "ar")
+         language_index = self.ui_language.findData(
+             settings.get("general", {}).get("ui_language", "es")
+         )
 diff --git a/ui/sidebar.py b/ui/sidebar.py
 index 5046517..ba27b18 100644
 --- a/ui/sidebar.py
@@ -2567,10 +4134,10 @@ index f3ba608..3993b92 100644
              self.vertical_alignment, self.stroke, self.margin, self.rotation, self.vertical,
 diff --git a/ui/workflow_bar.py b/ui/workflow_bar.py
 new file mode 100644
-index 0000000..d84d92f
+index 0000000..2cda50a
 --- /dev/null
 +++ b/ui/workflow_bar.py
-@@ -0,0 +1,98 @@
+@@ -0,0 +1,103 @@
 +"""Workflow stage bar: the chapter pipeline as one visible row.
 +
 +The editor already knows the state of every page (detected / read / translated
@@ -2585,17 +4152,20 @@ index 0000000..d84d92f
 +
 +from PySide6.QtCore import QSize
 +
++from ui.i18n import tr
 +from ui.widgets.controls import ModernButton
 +from ui.widgets.icons import icon
 +
++# The Spanish word is the translation key, so the bar follows the interface
++# language like every other control.
 +STAGES: tuple[tuple[str, str], ...] = (
-+    ("open", "Open"),
-+    ("detect", "Detect"),
-+    ("ocr", "Read"),
-+    ("translate", "Translate"),
-+    ("clean", "Clean"),
-+    ("typeset", "Typeset"),
-+    ("export", "Export"),
++    ("open", "Abrir"),
++    ("detect", "Detectar"),
++    ("ocr", "Leer"),
++    ("translate", "Traducir"),
++    ("clean", "Limpiar"),
++    ("typeset", "Rotular"),
++    ("export", "Exportar"),
 +)
 +
 +STYLE = """
@@ -2631,7 +4201,9 @@ index 0000000..d84d92f
 +                arrow = QLabel("\u203a")
 +                arrow.setObjectName("WorkflowArrow")
 +                layout.addWidget(arrow)
-+            button = QPushButton(f"{index + 1}  {label}")
++            # The numbered text is itself a translation key, so the interface
++            # translator re-labels the bar when the language changes.
++            button = QPushButton(tr(f"{index + 1}  {label}"))
 +            button.setObjectName("WorkflowStage")
 +            button.setCursor(Qt.PointingHandCursor)
 +            button.setFixedHeight(28)
@@ -2645,7 +4217,7 @@ index 0000000..d84d92f
 +        self.hint.setObjectName("WorkflowHint")
 +        layout.addWidget(self.hint)
 +        layout.addStretch(1)
-+        self.primary = ModernButton("Open a chapter", "Primary", icon_name="folder")
++        self.primary = ModernButton(tr("Abrir capítulo"), "Primary", icon_name="folder")
 +        self.primary.setMinimumWidth(210)
 +        self.primary.clicked.connect(self._primary_clicked)
 +        layout.addWidget(self.primary)
