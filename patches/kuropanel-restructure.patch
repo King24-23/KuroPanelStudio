@@ -310,6 +310,174 @@ index 0000000..6d78aa4
 +    view.set_balloon_select_mode(False)
 +    assert view._balloon_select_mode is False
 +    view.close()
+diff --git a/tests/test_bubble_editor.py b/tests/test_bubble_editor.py
+new file mode 100755
+index 0000000..11d52c8
+--- /dev/null
++++ b/tests/test_bubble_editor.py
+@@ -0,0 +1,162 @@
++"""Manual bubble editor, right-to-left ordering and the per-box engine control."""
++import os
++
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
++
++import numpy as np
++import pytest
++
++
++def _canvas(page=None, box=(120, 120, 220, 140)):
++    from PySide6.QtCore import QRectF
++    from PySide6.QtGui import QImage
++    from PySide6.QtWidgets import QApplication
++
++    from ui.canvas_view import CanvasView
++
++    app = QApplication.instance() or QApplication([])
++    if page is None:
++        page = np.full((400, 500, 3), 120, np.uint8)
++        page[100:280, 100:360] = 255
++    image = QImage(page.tobytes(), page.shape[1], page.shape[0],
++                   page.shape[1] * 3, QImage.Format_RGB888).copy()
++    view = CanvasView()
++    view.set_image(image)
++    item = view._new_region(view._pixmap_item.mapRectToScene(QRectF(*box)))
++    view._emit_regions("structural")
++    return view, item
++
++
++def test_reading_order_is_right_to_left_row_by_row():
++    from ui.canvas_view import rtl_reading_order
++
++    regions = [
++        {"id": "a", "x": 40, "y": 20, "width": 100, "height": 60},
++        {"id": "b", "x": 300, "y": 24, "width": 100, "height": 60},
++        {"id": "c", "x": 150, "y": 22, "width": 100, "height": 60},
++        {"id": "d", "x": 320, "y": 260, "width": 100, "height": 60},
++        {"id": "e", "x": 40, "y": 258, "width": 100, "height": 60},
++    ]
++    ordered = [region["id"] for region in rtl_reading_order(regions)]
++
++    assert ordered == ["b", "c", "a", "d", "e"]
++
++
++def test_a_hand_drawn_outline_becomes_the_typesetting_mask():
++    view, item = _canvas()
++    item.region["balloon_polygon"] = [[140, 140], [320, 140], [320, 240], [140, 240]]
++    geometry = view._polygon_geometry_for(item.region, view._pixmap_item.pixmap().toImage())
++
++    assert geometry is not None
++    (x, y, width, height), mask = geometry
++    assert (x, y) == (140, 140)
++    # cv2 fills the closing edges, so the box may be one pixel larger.
++    assert width in (180, 181) and height in (100, 101)
++    assert mask.any()
++    # Padding keeps the outline itself outside the usable area.
++    assert mask[0, 0] == 0 and mask[-1, -1] == 0
++    assert mask[mask.shape[0] // 2, mask.shape[1] // 2] == 255
++    view.close()
++
++
++def test_the_editor_shows_points_and_stores_the_outline():
++    view, item = _canvas()
++    view.set_bubble_edit_mode(True)
++    assert view.edit_bubble(item) is True
++    assert len(view.bubble_points()) == 4
++    assert len(view._bubble_handles) == 4
++
++    view.add_bubble_point()
++    assert len(view.bubble_points()) == 5
++    assert len(item.region["balloon_polygon"]) == 5
++    assert item.region["typeset_box_manual"] is True
++    assert item.region["style"]["balloon_fit"] is True
++
++    view.remove_bubble_point(2)
++    assert len(view.bubble_points()) == 4
++    view.close()
++
++
++def test_a_new_bubble_can_be_drawn_and_deleted():
++    from PySide6.QtCore import QRectF
++
++    view, _item = _canvas()
++    view.set_bubble_edit_mode(True)
++    created = view._new_region(view._pixmap_item.mapRectToScene(QRectF(20, 300, 120, 80)))
++    view._emit_regions("structural")
++    view.edit_bubble(created)
++    assert len(view.bubble_points()) == 4
++
++    before = len(view._regions)
++    view.delete_bubble()
++    assert len(view._regions) == before - 1
++    assert view._bubble_points == []
++    view.close()
++
++
++def test_the_engine_control_lists_the_cleaner_engines():
++    from PySide6.QtWidgets import QApplication
++
++    from ui.text_panel import TextOptionsPanel as TextPanel
++
++    app = QApplication.instance() or QApplication([])
++    panel = TextPanel()
++    panel.set_clean_engines([("lama", "LaMa"), ("migan", "MI-GAN"), ("fast", "Borrado rápido")])
++    labels = [panel.clean_engine.itemText(index) for index in range(panel.clean_engine.count())]
++    assert labels == ["LaMa", "MI-GAN", "Borrado rápido"]
++    panel.set_clean_engine("migan")
++    assert panel.clean_engine.currentData() == "migan"
++    panel.set_clean_engine("")
++    assert panel.clean_engine.currentData() in {"lama", "migan", "fast"}
++    panel.close()
++
++
++def test_the_engine_control_accepts_a_published_engine_list():
++    from PySide6.QtWidgets import QApplication
++
++    from ui.text_panel import TextOptionsPanel
++
++    app = QApplication.instance() or QApplication([])
++    panel = TextOptionsPanel()
++    panel.set_clean_engines([("lama", "LaMa"), ("typer", "Borrado rápido")])
++    assert [panel.clean_engine.itemData(i) for i in range(panel.clean_engine.count())] == ["lama", "typer"]
++    panel.close()
++
++
++def test_the_engine_parser_handles_dicts_pairs_and_names():
++    from ui.main_window import MainWindow
++
++    class FakeCleaner:
++        available_engines = [
++            {"id": "typer", "label": "Borrado rápido"},
++            ("lama", "LaMa"),
++            "migan",
++        ]
++
++    class Holder:
++        cleaner = FakeCleaner()
++
++    options = MainWindow._clean_engine_options(Holder())
++    assert options == [("typer", "Borrado rápido"), ("lama", "LaMa"), ("migan", "migan")]
++
++
++def test_the_engine_parser_falls_back_when_nothing_is_published():
++    from ui.main_window import MainWindow
++
++    class Holder:
++        cleaner = object()
++
++    options = MainWindow._clean_engine_options(Holder())
++    assert [value for value, _label in options] == ["lama", "migan", "auto"]
++
++
++def test_the_engine_parser_accepts_a_mapping():
++    from ui.main_window import MainWindow
++
++    class Holder:
++        class cleaner:
++            available_engines = {"typer": "Borrado rápido", "lama": "LaMa"}
++
++    assert MainWindow._clean_engine_options(Holder()) == [
++        ("typer", "Borrado rápido"), ("lama", "LaMa"),
++    ]
 diff --git a/tests/test_chapter_detection.py b/tests/test_chapter_detection.py
 index 627b865..3dd9817 100644
 --- a/tests/test_chapter_detection.py
@@ -1220,11 +1388,180 @@ index 4a4e2de..aa56f57 100644
          for index in range(self.pages.count()):
              self.pages.widget(index).setSizePolicy(
                  QSizePolicy.Ignored,
+diff --git a/ui/bubble_editor_bar.py b/ui/bubble_editor_bar.py
+new file mode 100755
+index 0000000..77eaaee
+--- /dev/null
++++ b/ui/bubble_editor_bar.py
+@@ -0,0 +1,146 @@
++"""TypeR-style bubble editor controls.
++
++The bar sits above the editor canvas: page selector, detect actions, the RTL
++toggle, the view tools and the two batch actions. Every control is wired to
++something the app already does; nothing here is decorative.
++"""
++from __future__ import annotations
++
++from PySide6.QtCore import Qt, Signal
++from PySide6.QtWidgets import (
++    QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout,
++)
++
++from ui.i18n import tr
++from ui.widgets.controls import ModernButton
++
++STYLE = """
++QFrame#BubbleBar { background: #17181B; border-bottom: 1px solid #3B3D42; }
++QFrame#BubbleBar QLabel { color: #93A3B0; font-size: 12px; }
++QFrame#BubbleBar QCheckBox { color: #C7D2DE; font-size: 12px; }
++QPushButton#BubbleTool {
++    background: #222326; border: 1px solid #33353A; border-radius: 6px;
++    color: #C7D2DE; padding: 0 8px; font-size: 12px;
++}
++QPushButton#BubbleTool:hover { border-color: #4A4D54; color: #FFFFFF; }
++QPushButton#BubbleTool:checked { background: #2A2416; border-color: #E7BC64; color: #FFD87A; }
++QLabel#BubbleHint { color: #7C8B98; font-size: 11px; }
++QLabel#BubbleCount { color: #8ED8A6; font-size: 12px; }
++"""
++
++
++class BubbleEditorBar(QFrame):
++    close_requested = Signal()
++    detect_requested = Signal()
++    detect_all_requested = Signal()
++    rtl_toggled = Signal(bool)
++    send_toggled = Signal(bool)
++    remove_requested = Signal()
++    earlier_requested = Signal()
++    later_requested = Signal()
++    rectangle_toggled = Signal(bool)
++    send_requested = Signal()
++    send_fill_requested = Signal()
++    page_changed = Signal(int)
++
++    def __init__(self, parent=None) -> None:
++        super().__init__(parent)
++        self.setObjectName("BubbleBar")
++        self.setStyleSheet(STYLE)
++        layout = QVBoxLayout(self)
++        layout.setContentsMargins(12, 6, 12, 6)
++        layout.setSpacing(4)
++
++        top = QHBoxLayout()
++        top.setSpacing(6)
++        self.pages = QComboBox()
++        self.pages.setMinimumWidth(220)
++        self.pages.currentIndexChanged.connect(self.page_changed.emit)
++        top.addWidget(self.pages)
++        self.send_box = QCheckBox(tr("Enviar"))
++        self.send_box.setChecked(True)
++        self.send_box.toggled.connect(self.send_toggled.emit)
++        top.addWidget(self.send_box)
++        self.detect_button = QPushButton(tr("Detectar"))
++        self.detect_button.setObjectName("BubbleTool")
++        self.detect_button.clicked.connect(self.detect_requested.emit)
++        top.addWidget(self.detect_button)
++        self.detect_all_button = QPushButton(tr("Detectar todo"))
++        self.detect_all_button.setObjectName("BubbleTool")
++        self.detect_all_button.clicked.connect(self.detect_all_requested.emit)
++        top.addWidget(self.detect_all_button)
++        self.rtl_box = QCheckBox(tr("RTL"))
++        self.rtl_box.setToolTip(tr("Ordena las cajas de la página de derecha a izquierda"))
++        self.rtl_box.toggled.connect(self.rtl_toggled.emit)
++        top.addWidget(self.rtl_box)
++        top.addStretch(1)
++        self.close_button = QPushButton("✕")
++        self.close_button.setObjectName("BubbleTool")
++        self.close_button.setToolTip(tr("Cerrar el editor de globos"))
++        self.close_button.clicked.connect(self.close_requested.emit)
++        top.addWidget(self.close_button)
++        layout.addLayout(top)
++
++        tools = QHBoxLayout()
++        tools.setSpacing(6)
++        for label, tip, signal in (
++            (tr("Quitar"), tr("Quitar el globo seleccionado"), self.remove_requested),
++            (tr("Anterior"), tr("Seleccionar el globo anterior"), self.earlier_requested),
++            (tr("Siguiente"), tr("Seleccionar el globo siguiente"), self.later_requested),
++        ):
++            button = QPushButton(label)
++            button.setObjectName("BubbleTool")
++            button.setToolTip(tip)
++            button.clicked.connect(signal.emit)
++            tools.addWidget(button)
++        self.rectangle_button = QPushButton(tr("Rectángulo"))
++        self.rectangle_button.setObjectName("BubbleTool")
++        self.rectangle_button.setCheckable(True)
++        self.rectangle_button.setToolTip(tr("Dibujar un globo nuevo con un rectángulo"))
++        self.rectangle_button.toggled.connect(self.rectangle_toggled.emit)
++        tools.addWidget(self.rectangle_button)
++        self.hint = QLabel(tr("Clic: seleccionar · arrastrar: dar forma · doble clic: añadir punto · Alt: quitar globo"))
++        self.hint.setObjectName("BubbleHint")
++        self.hint.setWordWrap(True)
++        self.hint.setMinimumWidth(220)
++        tools.addWidget(self.hint, 1)
++        layout.addLayout(tools)
++
++        bottom = QHBoxLayout()
++        bottom.setSpacing(8)
++        self.count_label = QLabel("")
++        self.count_label.setObjectName("BubbleCount")
++        bottom.addWidget(self.count_label)
++        bottom.addStretch(1)
++        self.send_button = ModernButton(tr("Aplicar a las cajas"), icon_name="check")
++        self.send_button.setToolTip(tr("Aplica los contornos editados a sus cajas para el ajuste y la limpieza"))
++        self.send_button.clicked.connect(self.send_requested.emit)
++        bottom.addWidget(self.send_button)
++        self.send_fill_button = ModernButton(tr("Aplicar y limpiar (lote)"), "Primary", icon_name="eraser")
++        self.send_fill_button.setToolTip(tr("Aplicar los contornos y limpiar todas las cajas de la página"))
++        self.send_fill_button.clicked.connect(self.send_fill_requested.emit)
++        bottom.addWidget(self.send_fill_button)
++        layout.addLayout(bottom)
++        self._zoom = 100
++
++    def set_pages(self, names: list[str], current: int) -> None:
++        self.pages.blockSignals(True)
++        try:
++            self.pages.clear()
++            for index, name in enumerate(names):
++                self.pages.addItem(name, index)
++            if 0 <= current < len(names):
++                self.pages.setCurrentIndex(current)
++        finally:
++            self.pages.blockSignals(False)
++
++    def set_counts(self, bubbles: int, sending: int, pages: int) -> None:
++        self.count_label.setText(tr(
++            "{bubbles} globos en esta página · {sending} para enviar ({pages} página(s))",
++            bubbles=bubbles, sending=sending, pages=pages,
++        ))
++
++    def set_rtl(self, enabled: bool) -> None:
++        self.rtl_box.blockSignals(True)
++        self.rtl_box.setChecked(bool(enabled))
++        self.rtl_box.blockSignals(False)
 diff --git a/ui/canvas_view.py b/ui/canvas_view.py
-index 18815fc..e429816 100644
+index 18815fc..4aaa906 100644
 --- a/ui/canvas_view.py
 +++ b/ui/canvas_view.py
-@@ -19,11 +19,12 @@ from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsPixmapItem, QGraph
+@@ -5,25 +5,27 @@ import math
+ from collections import OrderedDict
+ from time import perf_counter
+ 
++import cv2
+ import numpy as np
+ 
+ from PySide6.QtCore import QPointF, QRect, QRectF, Qt, QTimer, Signal, Slot
+-from PySide6.QtGui import (QActionGroup, QBrush, QColor, QFont, QFontMetricsF, QImage, QLinearGradient,
++from PySide6.QtGui import (QActionGroup, QBrush, QColor, QFont, QFontMetricsF, QImage, QLinearGradient, QPolygonF,
+                            QPainter, QPainterPath, QPen, QPixmap, QTextBlockFormat,
+                            QTextCharFormat, QTextCursor, QTextOption, QTransform)
+ from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsPixmapItem, QGraphicsRectItem, QGraphicsScene,
+                                QGraphicsEllipseItem, QGraphicsItem, QGraphicsLineItem, QGraphicsPathItem,
+-                               QGraphicsSimpleTextItem, QGraphicsTextItem, QGraphicsView,
++                               QGraphicsPolygonItem, QGraphicsSimpleTextItem, QGraphicsTextItem, QGraphicsView,
+                                QGraphicsBlurEffect, QGraphicsDropShadowEffect,
+                                QMenu,
                                 QStyle, QStyleOptionGraphicsItem,
                                 QHBoxLayout, QLabel, QStackedLayout, QVBoxLayout, QWidget)
  
@@ -1239,7 +1576,16 @@ index 18815fc..e429816 100644
  )
  from core.typography_manager import TypographyManager
  from core.sfx_layout import automatic_sfx_lines
-@@ -256,6 +257,52 @@ class SFXNodeHandle(QGraphicsEllipseItem):
+@@ -39,7 +41,7 @@ from core.watermark_manager import prepare_watermark, watermark_positions, water
+ from ui.widgets.controls import ModernButton
+ from ui.widgets.icons import icon
+ from ui.welcome_panel import WelcomePanel
+-from ui.i18n import translate_text
++from ui.i18n import translate_text, tr
+ 
+ 
+ class EffectsTextItem(QGraphicsTextItem):
+@@ -256,6 +258,100 @@ class SFXNodeHandle(QGraphicsEllipseItem):
          self.setFlag(QGraphicsItem.ItemIsSelectable, enabled)
  
  
@@ -1289,10 +1635,58 @@ index 18815fc..e429816 100644
 +    return (x, y, width, height), mask, "selection"
 +
 +
++def rtl_reading_order(regions: list[dict]) -> list[dict]:
++    """Right-to-left reading order: rows top to bottom, each row right to left."""
++    rows: list[list[dict]] = []
++    for region in sorted(regions, key=lambda item: (int(item.get("y", 0)), int(item.get("x", 0)))):
++        top = int(region.get("y", 0))
++        height = max(1, int(region.get("height", 1)))
++        for row in rows:
++            row_top = min(int(item.get("y", 0)) for item in row)
++            row_bottom = max(int(item.get("y", 0)) + int(item.get("height", 1)) for item in row)
++            overlap = min(row_bottom, top + height) - max(row_top, top)
++            if overlap > 0.5 * min(height, row_bottom - row_top):
++                row.append(region)
++                break
++        else:
++            rows.append([region])
++    ordered: list[dict] = []
++    for row in rows:
++        ordered.extend(sorted(row, key=lambda item: -int(item.get("x", 0))))
++    return ordered
++
++
++class BubblePointHandle(QGraphicsEllipseItem):
++    """One draggable point of a hand-edited balloon outline."""
++
++    RADIUS = 5.5
++
++    def __init__(self, position: QPointF, index: int, moved) -> None:
++        super().__init__(-self.RADIUS, -self.RADIUS, self.RADIUS * 2, self.RADIUS * 2)
++        self.index = index
++        self._moved = moved
++        self.setPos(position)
++        self.setBrush(QBrush(QColor("#FFD87A")))
++        pen = QPen(QColor("#7A5B12"), 1.2)
++        pen.setCosmetic(True)
++        self.setPen(pen)
++        self.setZValue(9)
++        self.setFlag(QGraphicsItem.ItemIsMovable, True)
++        self.setFlag(QGraphicsItem.ItemSendsGeometryChanges, True)
++        self.setFlag(QGraphicsItem.ItemIgnoresTransformations, True)
++        self.setCursor(Qt.SizeAllCursor)
++        self.setToolTip("Arrastra para mover el punto · Alt + clic sobre el globo para borrarlo")
++
++    def itemChange(self, change, value):
++        if change == QGraphicsItem.ItemPositionHasChanged and self._moved is not None:
++            self._moved(self.index, QPointF(value))
++        return super().itemChange(change, value)
++
++
  class TextRegionItem(QGraphicsRectItem):
      """Transparent, draggable region with resize handles and Ctrl-click deletion."""
  
-@@ -589,6 +636,33 @@ class TextRegionItem(QGraphicsRectItem):
+@@ -589,6 +685,33 @@ class TextRegionItem(QGraphicsRectItem):
              painter.setPen(QColor("#F5F7FA"))
              painter.setFont(QFont("Segoe UI", 8, QFont.Bold))
              painter.drawText(badge, Qt.AlignCenter, number)
@@ -1326,7 +1720,7 @@ index 18815fc..e429816 100644
  
  
  class ComparisonDividerItem(QGraphicsLineItem):
-@@ -636,6 +710,7 @@ class CanvasView(QGraphicsView):
+@@ -636,6 +759,7 @@ class CanvasView(QGraphicsView):
      region_hyphenation_requested = Signal(str, bool)
      inline_text_committed = Signal(int, str)
      performance_measured = Signal(str, float)
@@ -1334,7 +1728,7 @@ index 18815fc..e429816 100644
      # Continuous strip: the active page stays fully editable while its
      # neighbours are shown above and below as composed previews.
      strip_page_requested = Signal(int)
-@@ -647,6 +722,8 @@ class CanvasView(QGraphicsView):
+@@ -647,6 +771,8 @@ class CanvasView(QGraphicsView):
      def __init__(self, parent: QWidget | None = None) -> None:
          self.scene = QGraphicsScene()
          super().__init__(self.scene, parent)
@@ -1343,7 +1737,7 @@ index 18815fc..e429816 100644
          self._pixmap_item = QGraphicsPixmapItem()
          # Long webtoon pages can exceed 60,000 px.  The default alpha-mask
          # shape makes Qt inspect that complete raster while zooming even though
-@@ -738,6 +815,20 @@ class CanvasView(QGraphicsView):
+@@ -738,6 +864,29 @@ class CanvasView(QGraphicsView):
          self._manga_mode = False
          self._drawing_item: TextRegionItem | None = None
          self._draw_origin = None
@@ -1361,10 +1755,19 @@ index 18815fc..e429816 100644
 +        self._wand_ants_timer = QTimer(self)
 +        self._wand_ants_timer.setInterval(120)
 +        self._wand_ants_timer.timeout.connect(self._advance_wand_ants)
++        # Bubble editor: the outline of the selected balloon, point by point.
++        self._bubble_mode = False
++        self._bubble_region_id = ""
++        self._bubble_points: list[QPointF] = []
++        self._bubble_handles: list = []
++        self._bubble_outline = None
++        self._bubble_band: QGraphicsRectItem | None = None
++        self._bubble_dirty = False
++        self._bubble_overlays: list = []
          self._brush_mode: str | None = None
          self._picker_once = False
          self._brush_size = 15
-@@ -2199,6 +2290,295 @@ class CanvasView(QGraphicsView):
+@@ -2199,6 +2348,526 @@ class CanvasView(QGraphicsView):
                  self.scene.blockSignals(False)
              self._emit_regions()
  
@@ -1562,6 +1965,237 @@ index 18815fc..e429816 100644
 +        pen.setDashOffset(float(pen.dashOffset()) + 1.0)
 +        band.setPen(pen)
 +
++    # Bubble editor
++    # ------------------------------------------------------------------ #
++    def set_bubble_edit_mode(self, enabled: bool) -> None:
++        """Edit a balloon outline point by point, or draw a new one."""
++        self._bubble_mode = bool(enabled)
++        if not self._bubble_mode:
++            self._clear_bubble_handles()
++            for overlay in self._bubble_overlays:
++                self.scene.removeItem(overlay)
++            self._bubble_overlays = []
++            self.viewport().unsetCursor()
++            return
++        if self._wand_mode:
++            self.set_wand_mode(False)
++        if self._balloon_select_mode:
++            self.set_balloon_select_mode(False)
++        self.viewport().setCursor(Qt.PointingHandCursor)
++        self._refresh_bubble_overlays()
++        self.balloon_selection_status.emit(tr(
++            "Editor de globos: pulsa un globo para mover sus puntos. "
++            "Doble clic añade un punto, Alt + clic borra el globo, arrastra en vacío para crear uno."
++        ))
++
++    def bubble_points(self) -> list[list[int]]:
++        return [[int(round(point.x())), int(round(point.y()))] for point in self._bubble_points]
++
++    def edit_bubble(self, region_item) -> bool:
++        region = region_item.region
++        points = region.get("balloon_polygon")
++        if not points:
++            x, y = int(region.get("x", 0)), int(region.get("y", 0))
++            width, height = int(region.get("width", 1)), int(region.get("height", 1))
++            points = [[x, y], [x + width, y], [x + width, y + height], [x, y + height]]
++        self._bubble_region_id = str(region.get("id", ""))
++        self._bubble_points = [QPointF(float(point[0]), float(point[1])) for point in points]
++        self._refresh_bubble_handles()
++        return True
++
++    def add_bubble_point(self, scene_position: QPointF | None = None) -> None:
++        if len(self._bubble_points) < 3:
++            return
++        if scene_position is None:
++            # Insert at the middle of the longest edge.
++            best, best_length = 0, -1.0
++            for index in range(len(self._bubble_points)):
++                first = self._bubble_points[index]
++                second = self._bubble_points[(index + 1) % len(self._bubble_points)]
++                length = math.hypot(second.x() - first.x(), second.y() - first.y())
++                if length > best_length:
++                    best, best_length = index, length
++            first = self._bubble_points[best]
++            second = self._bubble_points[(best + 1) % len(self._bubble_points)]
++            point = QPointF((first.x() + second.x()) / 2.0, (first.y() + second.y()) / 2.0)
++            position = best + 1
++        else:
++            point = self._pixmap_item.mapFromScene(scene_position)
++            position = len(self._bubble_points)
++        self._bubble_points.insert(position, QPointF(point))
++        self._refresh_bubble_handles()
++        self._commit_bubble_polygon()
++
++    def remove_bubble_point(self, index: int) -> None:
++        if not (0 <= index < len(self._bubble_points)) or len(self._bubble_points) <= 3:
++            return
++        self._bubble_points.pop(index)
++        self._refresh_bubble_handles()
++        self._commit_bubble_polygon()
++
++    def delete_bubble(self) -> None:
++        region_item = self._bubble_region_item()
++        if region_item is not None:
++            self._delete_region_item(region_item)
++        self._clear_bubble_handles()
++
++    def _bubble_region_item(self):
++        region_id = str(self._bubble_region_id)
++        return next(
++            (item for item in self._regions if str(item.region.get("id", "")) == region_id),
++            None,
++        )
++
++    def _refresh_bubble_overlays(self) -> None:
++        """Green outline and number badge on every bubble, as TypeR shows them."""
++        for overlay in self._bubble_overlays:
++            self.scene.removeItem(overlay)
++        self._bubble_overlays = []
++        if not self._bubble_mode:
++            return
++        for item in self._regions:
++            region = item.region
++            points = region.get("balloon_polygon")
++            if points:
++                polygon = QPolygonF([
++                    self._pixmap_item.mapToScene(QPointF(float(point[0]), float(point[1])))
++                    for point in points
++                ])
++                shape = QGraphicsPolygonItem(polygon)
++            else:
++                shape = QGraphicsRectItem(item.mapRectToScene(item.boundingRect()))
++            pen = QPen(QColor("#37D67A"), 1.6)
++            pen.setCosmetic(True)
++            shape.setPen(pen)
++            shape.setBrush(Qt.NoBrush)
++            shape.setZValue(7)
++            shape.setAcceptedMouseButtons(Qt.NoButton)
++            self.scene.addItem(shape)
++            self._bubble_overlays.append(shape)
++            number = QGraphicsSimpleTextItem(str(region.get("number", "")))
++            number.setBrush(QBrush(QColor("#0B2016")))
++            number.setFont(QFont("Segoe UI", 8, QFont.Bold))
++            corner = self._pixmap_item.mapToScene(
++                QPointF(float(region.get("x", 0)), float(region.get("y", 0)))
++            )
++            badge = QGraphicsRectItem(QRectF(corner.x() - 3, corner.y() - 15, 18, 15))
++            badge.setBrush(QBrush(QColor("#37D67A")))
++            badge.setPen(Qt.NoPen)
++            badge.setZValue(7)
++            badge.setAcceptedMouseButtons(Qt.NoButton)
++            number.setPos(corner.x() + 2, corner.y() - 15)
++            number.setZValue(8)
++            self.scene.addItem(badge)
++            self.scene.addItem(number)
++            self._bubble_overlays.extend([badge, number])
++
++    def _clear_bubble_handles(self) -> None:
++        for handle in self._bubble_handles:
++            self.scene.removeItem(handle)
++        self._bubble_handles = []
++        if self._bubble_outline is not None:
++            self.scene.removeItem(self._bubble_outline)
++            self._bubble_outline = None
++        self._bubble_points = []
++        self._bubble_region_id = ""
++
++    def _refresh_bubble_handles(self) -> None:
++        for handle in self._bubble_handles:
++            self.scene.removeItem(handle)
++        self._bubble_handles = []
++        if self._bubble_outline is not None:
++            self.scene.removeItem(self._bubble_outline)
++            self._bubble_outline = None
++        if not self._bubble_points:
++            return
++        polygon = QPolygonF([self._pixmap_item.mapToScene(point) for point in self._bubble_points])
++        outline = QGraphicsPolygonItem(polygon)
++        pen = QPen(QColor("#FFD87A"), 1.6, Qt.DashLine)
++        pen.setCosmetic(True)
++        outline.setPen(pen)
++        outline.setBrush(Qt.NoBrush)
++        outline.setZValue(8)
++        outline.setAcceptedMouseButtons(Qt.NoButton)
++        self.scene.addItem(outline)
++        self._bubble_outline = outline
++        for index, point in enumerate(self._bubble_points):
++            handle = BubblePointHandle(self._pixmap_item.mapToScene(point), index, self._bubble_point_moved)
++            self.scene.addItem(handle)
++            self._bubble_handles.append(handle)
++
++    def _bubble_point_moved(self, index: int, scene_position: QPointF) -> None:
++        if not (0 <= index < len(self._bubble_points)):
++            return
++        self._bubble_points[index] = self._pixmap_item.mapFromScene(scene_position)
++        self._bubble_dirty = True
++        if self._bubble_outline is not None:
++            self._bubble_outline.setPolygon(
++                QPolygonF([self._pixmap_item.mapToScene(point) for point in self._bubble_points])
++            )
++
++    def _commit_bubble_polygon(self) -> None:
++        region_item = self._bubble_region_item()
++        if region_item is None or len(self._bubble_points) < 3:
++            return
++        points = [[int(round(point.x())), int(round(point.y()))] for point in self._bubble_points]
++        region = region_item.region
++        region["balloon_polygon"] = points
++        region["balloon_mask_source"] = "polygon"
++        region["typeset_box_manual"] = True
++        region.setdefault("style", {})["balloon_fit"] = True
++        region.pop("balloon_layout_snapshot", None)
++        self._balloon_mask_cache.clear()
++        self._text_layout_cache.clear()
++        self._emit_regions("geometry")
++        self._refresh_bubble_overlays()
++
++    def _polygon_geometry_for(self, region: dict, image) -> tuple[tuple[int, int, int, int], np.ndarray] | None:
++        """Turn the edited outline into the mask the typesetter already uses."""
++        points = region.get("balloon_polygon") or []
++        if len(points) < 3:
++            return None
++        style = region.get("style", {})
++        box = (
++            int(region.get("x", 0)), int(region.get("y", 0)),
++            int(region.get("width", 1)), int(region.get("height", 1)),
++        )
++        outline = int(style.get("stroke_width", 0)) + (
++            int(style.get("stroke2_width", 0)) if style.get("stroke2_enabled", False) else 0
++        )
++        padding = effective_balloon_padding(box[2], box[3], int(style.get("balloon_padding", 10)), outline)
++        rgb = self._qimage_rgb_array(image)
++        height, width = rgb.shape[:2]
++        mask = np.zeros((height, width), np.uint8)
++        polygon = np.array(
++            [[int(round(point[0])), int(round(point[1]))] for point in points], dtype=np.int32,
++        )
++        cv2.fillPoly(mask, [polygon], 255)
++        rows = np.flatnonzero(np.any(mask, axis=1))
++        columns = np.flatnonzero(np.any(mask, axis=0))
++        if not len(rows) or not len(columns):
++            return None
++        left, top = int(columns[0]), int(rows[0])
++        right, bottom = int(columns[-1]) + 1, int(rows[-1]) + 1
++        if right - left < 12 or bottom - top < 12:
++            return None
++        crop = np.ascontiguousarray(mask[top:bottom, left:right])
++        inset = max(1, int(padding))
++        crop = cv2.erode(
++            crop, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (inset * 2 + 1, inset * 2 + 1)),
++            borderType=cv2.BORDER_CONSTANT, borderValue=0,
++        )
++        if not np.any(crop):
++            return None
++        return (left, top, right - left, bottom - top), crop
++
++    def reorder_regions_rtl(self) -> int:
++        """Put the page's boxes in right-to-left reading order."""
++        ordered = rtl_reading_order([item.region for item in self._regions])
++        position = {id(region): index for index, region in enumerate(ordered)}
++        self._regions.sort(key=lambda item: position.get(id(item.region), 0))
++        self._emit_regions("structural")
++        return len(self._regions)
++
 +    def _wand_geometry_for(self, region: dict, image) -> tuple[tuple[int, int, int, int], np.ndarray] | None:
 +        """Recompute the wand mask from the stored clicks, so it survives reload."""
 +        wand = region.get("balloon_wand") or {}
@@ -1660,7 +2294,7 @@ index 18815fc..e429816 100644
      def _emit_regions(self, change_kind: str = "structural") -> None:
          self._last_region_change_kind = str(change_kind or "structural")
          regions = [item.region for item in self._regions]
-@@ -3305,11 +3685,41 @@ class CanvasView(QGraphicsView):
+@@ -3305,11 +3974,53 @@ class CanvasView(QGraphicsView):
          )
          padding = effective_balloon_padding(width, height, requested_padding, outline)
          manual_box = bool(region.get("typeset_box_manual", False))
@@ -1672,6 +2306,18 @@ index 18815fc..e429816 100644
 +            repr(region.get("balloon_wand") or ""),
          )
          cached_geometry = self._balloon_mask_cache.get(mask_key)
++        if cached_geometry is None and region.get("balloon_polygon"):
++            # A hand-edited balloon outline is the exact shape the text fits.
++            polygon_geometry = self._polygon_geometry_for(region, base)
++            if polygon_geometry is not None:
++                self._balloon_masks[str(region.get("id", ""))] = (
++                    polygon_geometry[0], polygon_geometry[1], "polygon",
++                )
++                self._balloon_mask_cache[mask_key] = polygon_geometry
++                self._balloon_mask_cache_bytes += int(polygon_geometry[1].nbytes)
++                self._balloon_mask_cache.move_to_end(mask_key)
++                self._trim_typesetting_caches()
++                cached_geometry = polygon_geometry
 +        if cached_geometry is None and region.get("balloon_wand"):
 +            # A magic-wand click already knows the exact balloon interior: use
 +            # it instead of growing a new outline from the OCR box.
@@ -1703,7 +2349,18 @@ index 18815fc..e429816 100644
          if cached_geometry is None:
              search_x, search_y, search_width, search_height = balloon_search_rect(
                  base.width(), base.height(), (x, y, width, height),
-@@ -3750,6 +4160,10 @@ class CanvasView(QGraphicsView):
+@@ -3654,6 +4365,10 @@ class CanvasView(QGraphicsView):
+             if clicked_item is self._inline_editor:
+                 super().mouseDoubleClickEvent(event)
+                 return
++        if self._bubble_mode and self._bubble_points:
++            self.add_bubble_point(self.mapToScene(event.position().toPoint()))
++            event.accept()
++            return
+         if self._brush_mode is None and not self._comparison_enabled:
+             scene_position = self.mapToScene(event.position().toPoint())
+             region_item = self._region_at(scene_position)
+@@ -3750,6 +4465,10 @@ class CanvasView(QGraphicsView):
          if self._inline_editor is not None:
              super().keyPressEvent(event)
              return
@@ -1714,10 +2371,44 @@ index 18815fc..e429816 100644
          if event.key() in (Qt.Key_Delete, Qt.Key_Backspace):
              selected_marks = [item for item in self._watermark_items if item.isSelected()]
              if selected_marks:
-@@ -3848,6 +4262,22 @@ class CanvasView(QGraphicsView):
+@@ -3848,6 +4567,56 @@ class CanvasView(QGraphicsView):
                  self._begin_retouch(scene_position, QPointF(event.position()))
              event.accept()
              return
++        if self._bubble_mode and event.button() == Qt.LeftButton and not self._pixmap_item.pixmap().isNull():
++            if isinstance(self.itemAt(event.position().toPoint()), BubblePointHandle):
++                super().mousePressEvent(event)  # let Qt drag the point
++                return
++            scene_position = self.mapToScene(event.position().toPoint())
++            region_item = self._region_at(scene_position)
++            if region_item is not None:
++                if event.modifiers() & Qt.AltModifier:
++                    self.scene.clearSelection()
++                    region_item.setSelected(True)
++                    self.delete_selected_regions()
++                    event.accept()
++                    return
++                try:
++                    index = self._regions.index(region_item)
++                except ValueError:
++                    index = -1
++                if index >= 0:
++                    self.select_regions([index], index)
++                self.edit_bubble(region_item)
++                event.accept()
++                return
++            # Empty page: draw a new balloon to edit.
++            self._bubble_origin = scene_position
++            band = QGraphicsRectItem(QRectF(scene_position, scene_position))
++            pen = QPen(QColor("#FFD87A"), 1.5, Qt.DashLine)
++            pen.setCosmetic(True)
++            band.setPen(pen)
++            band.setBrush(Qt.NoBrush)
++            band.setZValue(6)
++            self.scene.addItem(band)
++            self._bubble_band = band
++            event.accept()
++            return
 +        if self._wand_mode and event.button() == Qt.LeftButton and not self._pixmap_item.pixmap().isNull():
 +            self.wand_select_at(scene_position, additive=bool(event.modifiers() & Qt.ShiftModifier))
 +            event.accept()
@@ -1737,7 +2428,7 @@ index 18815fc..e429816 100644
          if event.button() == Qt.LeftButton and not (event.modifiers() & Qt.ControlModifier) and not self._region_at(scene_position):
              # A new box is independent from the previously active layer. Keep
              # Qt from carrying that selection into the creation gesture.
-@@ -3958,6 +4388,11 @@ class CanvasView(QGraphicsView):
+@@ -3958,6 +4727,11 @@ class CanvasView(QGraphicsView):
              self._stroke_last_scroll = scroll_position
              event.accept()
              return
@@ -1749,10 +2440,25 @@ index 18815fc..e429816 100644
          if self._drawing_item and self._draw_origin:
              current = self.mapToScene(event.position().toPoint())
              rectangle = QRectF(self._draw_origin, current).normalized()
-@@ -3979,6 +4414,17 @@ class CanvasView(QGraphicsView):
+@@ -3979,6 +4753,32 @@ class CanvasView(QGraphicsView):
              self._finish_retouch()
              event.accept()
              return
++        if self._bubble_dirty and event.button() == Qt.LeftButton:
++            self._bubble_dirty = False
++            self._commit_bubble_polygon()
++            event.accept()
++            return
++        if self._bubble_band is not None and event.button() == Qt.LeftButton:
++            rectangle = self._bubble_band.rect()
++            self.scene.removeItem(self._bubble_band)
++            self._bubble_band = None
++            if rectangle.width() >= TextRegionItem.MINIMUM_SIZE and rectangle.height() >= TextRegionItem.MINIMUM_SIZE:
++                item = self._new_region(rectangle)
++                self._emit_regions("structural")
++                self.edit_bubble(item)
++            event.accept()
++            return
 +        if self._balloon_band is not None and event.button() == Qt.LeftButton:
 +            rectangle = self._balloon_band.rect()
 +            self.scene.removeItem(self._balloon_band)
@@ -1768,7 +2474,7 @@ index 18815fc..e429816 100644
              if self._drawing_item.rect().width() < TextRegionItem.MINIMUM_SIZE or self._drawing_item.rect().height() < TextRegionItem.MINIMUM_SIZE:
                  self._delete_region_item(self._drawing_item)
 diff --git a/ui/i18n.py b/ui/i18n.py
-index 8f9cd3c..e04444a 100644
+index 8f9cd3c..f9d9188 100644
 --- a/ui/i18n.py
 +++ b/ui/i18n.py
 @@ -7,7 +7,7 @@ from __future__ import annotations
@@ -1994,12 +2700,53 @@ index 8f9cd3c..e04444a 100644
      "Eliminar última": "Delete last",
      "Eliminar todas": "Delete all",
      "Caja seleccionada": "Selected box",
-@@ -670,6 +877,28 @@ ES_TO_EN = {
+@@ -670,6 +877,69 @@ ES_TO_EN = {
  # Short-lived operation names, warnings and progress copy also pass through
  # the same presentation layer when a toast, menu or task bar is shown.
  ES_TO_EN.update({
 +    # Magic wand balloon selection
 +    "Varita mágica": "Magic wand",
++    "Editor de globos": "Bubble editor",
++    "Enviar": "Send",
++    "Detectar todo": "Detect all",
++    "RTL": "RTL",
++    "Ordena las cajas de la página de derecha a izquierda":
++        "Orders the page's boxes right to left",
++    "Cerrar el editor de globos": "Close the bubble editor",
++    "Quitar": "Remove",
++    "Quitar el globo seleccionado": "Remove the selected balloon",
++    "Anterior": "Earlier",
++    "Seleccionar el globo anterior": "Select the previous balloon",
++    "Siguiente": "Later",
++    "Seleccionar el globo siguiente": "Select the next balloon",
++    "Rectángulo": "Rectangle",
++    "Dibujar un globo nuevo con un rectángulo": "Draw a new balloon with a rectangle",
++    "Clic: seleccionar · arrastrar: dar forma · doble clic: añadir punto · Alt: quitar globo": "Click: select · drag: reshape · double-click: add point · Alt: remove balloon",
++    "Aplicar a las cajas": "Apply to boxes",
++    "Aplica los contornos editados a sus cajas para el ajuste y la limpieza":
++        "Applies the edited outlines to their boxes for fitting and cleaning",
++    "Aplicar y limpiar (lote)": "Apply + Clean (batch)",
++    "Aplicar los contornos y limpiar todas las cajas de la página":
++        "Apply the outlines and clean every box on the page",
++    "{bubbles} globos en esta página · {sending} para enviar ({pages} página(s))":
++        "{bubbles} bubbles on this page · {sending} to send ({pages} page(s))",
++    "{n} contornos aplicados a sus cajas.": "{n} outlines applied to their boxes.",
++    "Dibuja un rectángulo en una zona vacía para crear un globo editable.":
++        "Draw a rectangle on an empty area to create an editable balloon.",
++    "Editor de globos activo.": "Bubble editor active.",
++    "Editor de globos desactivado.": "Bubble editor off.",
++    "Orden de lectura de derecha a izquierda": "Right-to-left reading order",
++    "MOTOR DE LIMPIEZA DE ESTA CAJA": "CLEANING ENGINE FOR THIS BOX",
++    "Previsualizar y comparar": "Preview and compare",
++    "Abre un capítulo para ordenar las cajas.": "Open a chapter to reorder the boxes.",
++    "Selecciona una caja para previsualizar su limpieza.":
++        "Select a box to preview its cleaning.",
++    "Vista previa: revisa la máscara roja y pulsa «Aplicar limpieza» para confirmarla.":
++        "Preview: check the red mask and press “Apply cleaning” to confirm it.",
++    "{n} cajas ordenadas de derecha a izquierda.": "{n} boxes ordered right to left.",
++    "Motor de limpieza de la caja: {engine}": "Cleaning engine for the box: {engine}",
++    "Editor de globos: pulsa un globo para mover sus puntos. Doble clic añade un punto, Alt + clic borra el globo, arrastra en vacío para crear uno. E para salir.":
++        "Bubble editor: click a balloon to move its points. Double-click adds a point, Alt+click deletes the balloon, drag on empty page to create one. E to exit.",
 +    # Balloon kind chips on the canvas boxes
 +    "Diálogo": "Dialogue",
 +    "Grito": "Shout",
@@ -2023,7 +2770,7 @@ index 8f9cd3c..e04444a 100644
      "Color tomado": "Color picked",
      "Retoque eliminado": "Retouch removed",
      "Tiras eliminadas": "Strips removed",
-@@ -962,17 +1191,97 @@ PATTERNS = (
+@@ -962,17 +1232,97 @@ PATTERNS = (
  
  EN_TO_ES = {english: spanish for spanish, english in ES_TO_EN.items()}
  
@@ -2124,7 +2871,7 @@ index 8f9cd3c..e04444a 100644
          match = re.fullmatch(expression, source)
          if match:
              if replacement is None:  # folder name is user data
-@@ -987,17 +1296,20 @@ class UiTranslator(QObject):
+@@ -987,17 +1337,20 @@ class UiTranslator(QObject):
      def __init__(self, app, language: str = "es") -> None:
          super().__init__(app)
          self.app = app
@@ -2150,10 +2897,10 @@ index 8f9cd3c..e04444a 100644
              self.refresh(watched)
 diff --git a/ui/i18n_ar.py b/ui/i18n_ar.py
 new file mode 100755
-index 0000000..e17424d
+index 0000000..e06ac42
 --- /dev/null
 +++ b/ui/i18n_ar.py
-@@ -0,0 +1,1353 @@
+@@ -0,0 +1,1417 @@
 +"""Arabic interface table.
 +
 +The Spanish text is the key, exactly as in ``ui/i18n.py``. Values are Modern
@@ -3507,6 +4254,70 @@ index 0000000..e17424d
 +    "6  Rotular": "6  كتابة",
 +    "7  Exportar": "7  تصدير",
 +})
++
++# Bubble editor, RTL order and per-box cleaning engine
++AR.update({
++    "Editor de globos": "محرر الفقاعات",
++    "Editor de globos desactivado.": "تم إيقاف محرر الفقاعات.",
++    "Orden de lectura de derecha a izquierda": "ترتيب القراءة من اليمين إلى اليسار",
++    "MOTOR DE LIMPIEZA DE ESTA CAJA": "محرك التنظيف لهذا الصندوق",
++    "Previsualizar y comparar": "معاينة ومقارنة",
++    "Abre un capítulo para ordenar las cajas.": "افتح فصلًا لترتيب الصناديق.",
++    "Selecciona una caja para previsualizar su limpieza.": "اختر صندوقًا لمعاينة تنظيفه.",
++    "Vista previa: revisa la máscara roja y pulsa «Aplicar limpieza» para confirmarla.":
++        "معاينة: راجع القناع الأحمر واضغط «تطبيق التنظيف» لتأكيده.",
++    "{n} cajas ordenadas de derecha a izquierda.": "{n} صندوقًا رُتّبت من اليمين إلى اليسار.",
++    "Motor de limpieza de la caja: {engine}": "محرك تنظيف الصندوق: {engine}",
++    "Editor de globos: pulsa un globo para mover sus puntos. Doble clic añade un punto, Alt + clic borra el globo, arrastra en vacío para crear uno. E para salir.":
++        "محرر الفقاعات: اضغط فقاعة لتحريك نقاطها. النقر المزدوج يضيف نقطة، Alt + نقر يحذف الفقاعة، والسحب على مساحة فارغة ينشئ واحدة. E للخروج.",
++    "Elige con qué motor se limpia esta caja. El resto de la página sigue el motor general.":
++        "اختر محرك تنظيف هذا الصندوق. وباقي الصفحة يتبع المحرك العام.",
++    "Muestra la máscara o el resultado de la limpieza de esta caja antes de confirmarlo.":
++        "يعرض قناع تنظيف هذا الصندوق أو نتيجته قبل التأكيد.",
++})
++
++# TypeR-style bubble editor bar
++AR.update({
++    "Enviar": "إرسال",
++    "Detectar todo": "اكتشاف الكل",
++    "RTL": "من اليمين إلى اليسار",
++    "Ordena las cajas de la página de derecha a izquierda":
++        "يرتّب صناديق الصفحة من اليمين إلى اليسار",
++    "Cerrar el editor de globos": "إغلاق محرر الفقاعات",
++    "Reducir el zoom": "تصغير التكبير",
++    "Volver al 50 %": "العودة إلى 50%",
++    "Aumentar el zoom": "تكبير",
++    "Ajustar la página a la ventana": "ملاءمة الصفحة مع النافذة",
++    "Quitar": "إزالة",
++    "Quitar el globo seleccionado": "إزالة الفقاعة المحددة",
++    "Anterior": "السابق",
++    "Seleccionar el globo anterior": "تحديد الفقاعة السابقة",
++    "Siguiente": "التالي",
++    "Seleccionar el globo siguiente": "تحديد الفقاعة التالية",
++    "Rectángulo": "مستطيل",
++    "Dibujar un globo nuevo con un rectángulo": "رسم فقاعة جديدة بمستطيل",
++    "Clic: seleccionar · arrastrar: dar forma · doble clic: añadir punto · Alt: quitar globo": "نقر: تحديد · سحب: تشكيل · نقر مزدوج: إضافة نقطة · Alt: إزالة الفقاعة",
++    "Enviar a TypeR": "إرسال إلى TypeR",
++    "Aplicar los contornos editados a sus cajas": "تطبيق الحدود المعدّلة على صناديقها",
++    "Enviar y rellenar (lote)": "إرسال وتعبئة (دفعة)",
++    "Aplicar los contornos y limpiar todas las cajas de la página":
++        "تطبيق الحدود وتنظيف كل صناديق الصفحة",
++    "{bubbles} globos en esta página · {sending} para enviar ({pages} página(s))":
++        "{bubbles} فقاعة في هذه الصفحة · {sending} للإرسال ({pages} صفحة)",
++    "{n} contornos aplicados a sus cajas.": "{n} حدًّا طُبّق على صناديقه.",
++    "Dibuja un rectángulo en una zona vacía para crear un globo editable.":
++        "ارسم مستطيلًا في مساحة فارغة لإنشاء فقاعة قابلة للتعديل.",
++    "Editor de globos activo.": "محرر الفقاعات نشط.",
++})
++
++
++# Renamed batch actions (TypeR wording removed)
++AR.update({
++    "Aplicar a las cajas": "تطبيق على الصناديق",
++    "Aplica los contornos editados a sus cajas para el ajuste y la limpieza":
++        "يطبّق الحدود المعدّلة على صناديقها للملاءمة والتنظيف",
++    "Aplicar y limpiar (lote)": "تطبيق وتنظيف (دفعة)",
++})
 diff --git a/ui/images_panel.py b/ui/images_panel.py
 index 7b1cb13..f72b20e 100644
 --- a/ui/images_panel.py
@@ -3581,7 +4392,7 @@ index 5193677..b60ae3c 100644
          self.ocr_source.setToolTip(source)
          self.text_editor.blockSignals(True)
 diff --git a/ui/main_window.py b/ui/main_window.py
-index 6a26cf2..5eba55b 100644
+index 6a26cf2..d147d46 100644
 --- a/ui/main_window.py
 +++ b/ui/main_window.py
 @@ -21,7 +21,9 @@ from PySide6.QtWidgets import QApplication, QCheckBox, QFileDialog, QLineEdit, Q
@@ -3604,15 +4415,25 @@ index 6a26cf2..5eba55b 100644
  from ui.font_utils import configure_searchable_font_combo, register_profile_fonts
  from ui.inspector_panel import InspectorPanel
  from ui.layers_panel import LayersPanel
-@@ -75,6 +77,7 @@ from ui.settings_dialog import SettingsDialog
+@@ -75,6 +77,8 @@ from ui.settings_dialog import SettingsDialog
  from ui.sfx_panel import SFXPanel
  from ui.text_panel import TextOptionsPanel
  from ui.topbar import TopBar
++from ui.bubble_editor_bar import BubbleEditorBar
 +from ui.workflow_bar import WorkflowBar
  from ui.workspace import EditorWorkspace
  from ui.task_progress import TaskProgress
  from ui.typography_dialog import TypographyDialog
-@@ -430,6 +433,10 @@ class MainWindow(QMainWindow):
+@@ -423,6 +427,8 @@ class MainWindow(QMainWindow):
+         stylesheet = Path(__file__).parent.parent / "assets" / "styles" / "dark_theme.qss"
+         self.setStyleSheet(stylesheet.read_text(encoding="utf-8"))
+ 
++    _rtl_order_active = False
++
+     def _build_ui(self) -> None:
+         root = QWidget()
+         root_layout = QVBoxLayout(root)
+@@ -430,6 +436,10 @@ class MainWindow(QMainWindow):
          root_layout.setSpacing(0)
          self.topbar = TopBar()
          root_layout.addWidget(self.topbar)
@@ -3623,7 +4444,40 @@ index 6a26cf2..5eba55b 100644
          self.task_progress = TaskProgress()
          self.task_progress.cancel_requested.connect(self._cancel_current_task)
          root_layout.addWidget(self.task_progress)
-@@ -501,6 +508,7 @@ class MainWindow(QMainWindow):
+@@ -479,8 +489,31 @@ class MainWindow(QMainWindow):
+         self.inspector_scroll.setMinimumWidth(270)
+         self.inspector_scroll.setMaximumWidth(370)
+         self.inspector_scroll.setWidget(self.inspector)
++        self.bubble_bar = BubbleEditorBar()
++        self.bubble_bar.hide()
++        self.bubble_bar.close_requested.connect(self._toggle_bubble_editor)
++        self.bubble_bar.detect_requested.connect(self.run_detection)
++        self.bubble_bar.detect_all_requested.connect(self.run_detection_chapter)
++        self.bubble_bar.rtl_toggled.connect(self._bubble_bar_rtl)
++        self.bubble_bar.remove_requested.connect(
++            lambda: self.canvas_shell.canvas.delete_selected_regions()
++        )
++        self.bubble_bar.earlier_requested.connect(lambda: self._bubble_bar_step(-1))
++        self.bubble_bar.later_requested.connect(lambda: self._bubble_bar_step(1))
++        self.bubble_bar.rectangle_toggled.connect(self._bubble_bar_rectangle)
++        self.bubble_bar.page_changed.connect(self._bubble_bar_page)
++        self.bubble_bar.send_requested.connect(self._bubble_bar_send)
++        self.bubble_bar.send_fill_requested.connect(self._bubble_bar_send_fill)
++        # The bubble editor bar belongs above the canvas only, not across the
++        # whole editor: it is the canvas' own tool row.
++        self.canvas_column = QWidget()
++        canvas_column_layout = QVBoxLayout(self.canvas_column)
++        canvas_column_layout.setContentsMargins(0, 0, 0, 0)
++        canvas_column_layout.setSpacing(0)
++        canvas_column_layout.addWidget(self.bubble_bar, 0)
++        canvas_column_layout.addWidget(self.canvas_shell, 1)
+         workspace = EditorWorkspace(
+-            self.images_panel, self.layers, self.canvas_shell,
++            self.images_panel, self.layers, self.canvas_column,
+             self.tool_panel, self.inspector_scroll,
+         )
+         workspace.focus_changed.connect(self.topbar.set_focus_mode)
+@@ -501,6 +534,7 @@ class MainWindow(QMainWindow):
          self.workspace.assets.currentChanged.connect(self._sync_sidebar_from_assets)
          self.tool_panel.currentChanged.connect(self._sync_sidebar_from_dock)
          self.sidebar.set_current("Procesar")
@@ -3631,17 +4485,20 @@ index 6a26cf2..5eba55b 100644
          self.ai_panel.action_requested.connect(self._handle_action)
          self.ai_panel.mode_changed.connect(self._ai_mode_changed)
          self.ai_panel.provider_changed.connect(self._save_provider_selection)
-@@ -526,6 +534,9 @@ class MainWindow(QMainWindow):
+@@ -526,6 +560,12 @@ class MainWindow(QMainWindow):
          self.text_panel.profile_selected.connect(self._font_profile_selected)
          self.text_panel.font_role_selected.connect(self._font_role_selected)
          self.text_panel.balloon_kind_selected.connect(self._balloon_kind_selected)
 +        self.text_panel.wand_tolerance_changed.connect(
 +            lambda value: self.canvas_shell.canvas.set_wand_tolerance(value)
 +        )
++        self.text_panel.clean_engine_changed.connect(self._clean_engine_changed)
++        self.text_panel.preview_requested.connect(self._preview_selected_box)
++        self.text_panel.set_clean_engines(self._clean_engine_options())
          self.inspector.action_requested.connect(self._handle_action)
          self.inspector.text_editor.textChanged.connect(self._editor_text_changed)
          self.inspector.text_editor.editing_finished.connect(self._finish_text_editing)
-@@ -577,6 +588,7 @@ class MainWindow(QMainWindow):
+@@ -577,6 +617,7 @@ class MainWindow(QMainWindow):
          self.canvas_shell.canvas.brush_size_changed.connect(self._brush_size_changed)
          self.canvas_shell.canvas.brush_mode_toggle_requested.connect(self._toggle_brush_mode)
          self.canvas_shell.canvas.text_layout_status_changed.connect(self._text_layout_status_changed)
@@ -3649,7 +4506,7 @@ index 6a26cf2..5eba55b 100644
          self.images_panel.folder_dropped.connect(self.load_dropped_path)
          self._refresh_performance_monitor()
  
-@@ -705,6 +717,16 @@ class MainWindow(QMainWindow):
+@@ -705,6 +746,26 @@ class MainWindow(QMainWindow):
              page_action.setShortcut(keys)
              page_action.triggered.connect(handler)
              self.addAction(page_action)
@@ -3663,10 +4520,20 @@ index 6a26cf2..5eba55b 100644
 +        wand_select.triggered.connect(lambda: self._toggle_wand())
 +        self.addAction(wand_select)
 +        self.wand_select_action = wand_select
++        bubble_editor = QAction("Editor de globos", self)
++        bubble_editor.setShortcut("E")  # single keys do not fire while a text field has focus
++        bubble_editor.triggered.connect(lambda: self._toggle_bubble_editor())
++        self.addAction(bubble_editor)
++        self.bubble_editor_action = bubble_editor
++        rtl_order = QAction("Orden de lectura de derecha a izquierda", self)
++        rtl_order.setShortcut("Ctrl+Shift+R")
++        rtl_order.triggered.connect(self._apply_rtl_order)
++        self.addAction(rtl_order)
++        self.rtl_order_action = rtl_order
          delete_region = QAction("Eliminar caja", self)
          delete_region.setShortcut("Delete")
          delete_region.triggered.connect(self._delete_active_region_action)
-@@ -754,6 +776,64 @@ class MainWindow(QMainWindow):
+@@ -754,6 +815,64 @@ class MainWindow(QMainWindow):
              self._layer_selected(self.layers.current_index())
          self.sidebar.set_current(tool)
  
@@ -3731,7 +4598,7 @@ index 6a26cf2..5eba55b 100644
      def _sync_sidebar_from_assets(self, _index: int) -> None:
          if not self.workspace.compact or self.workspace.dock.currentWidget() is self.workspace.assets:
              self.sidebar.set_current("Capas" if self.workspace.assets.currentIndex() else "Páginas")
-@@ -915,6 +995,31 @@ class MainWindow(QMainWindow):
+@@ -915,6 +1034,177 @@ class MainWindow(QMainWindow):
          else:
              self._toast("Función no disponible", f"Esta acción todavía no está disponible ({action}).")
  
@@ -3760,10 +4627,156 @@ index 6a26cf2..5eba55b 100644
 +        else:
 +            self.status.set_note("Varita mágica desactivada.")
 +
++    def _toggle_bubble_editor(self) -> None:
++        """Bubble editor: drag the outline points of a balloon, or draw a new one."""
++        enabled = not self.canvas_shell.canvas._bubble_mode
++        self.canvas_shell.canvas.set_bubble_edit_mode(enabled)
++        self.bubble_bar.setVisible(enabled)
++        if enabled:
++            self._refresh_bubble_bar()
++        if enabled:
++            self.status.set_note(
++                "Editor de globos: pulsa un globo para mover sus puntos. "
++                "Doble clic añade un punto, Alt + clic borra el globo, arrastra en vacío para crear uno. "
++                "E para salir."
++            )
++        else:
++            self.status.set_note("Editor de globos desactivado.")
++
++    def _refresh_bubble_bar(self) -> None:
++        """Keep the editor bar showing the real page, counts and RTL state."""
++        if not hasattr(self, "bubble_bar"):
++            return
++        names = [Path(page.path).name for page in self.project.pages]
++        try:
++            current = self.project.pages.index(self.project.active_page) if self.project.active_page else 0
++        except ValueError:
++            current = 0
++        self.bubble_bar.set_pages(names, current)
++        sending = sum(1 for region in self.regions if region.get("send", True))
++        pages_with_boxes = sum(
++            1 for key, regions in self.page_regions.items() if regions
++        ) if getattr(self, "page_regions", None) else (1 if self.regions else 0)
++        self.bubble_bar.set_counts(len(self.regions), sending, max(1, pages_with_boxes))
++        self.bubble_bar.set_rtl(bool(self._rtl_order_active))
++
++    def _bubble_bar_page(self, index: int) -> None:
++        if 0 <= index < len(self.project.pages):
++            self._set_page(index)
++            self._refresh_bubble_bar()
++
++    def _bubble_bar_rtl(self, enabled: bool) -> None:
++        self._rtl_order_active = bool(enabled)
++        if enabled:
++            self._apply_rtl_order()
++        self._refresh_bubble_bar()
++
++    def _bubble_bar_rectangle(self, enabled: bool) -> None:
++        self.canvas_shell.canvas.set_bubble_edit_mode(True)
++        self.status.set_note(
++            "Dibuja un rectángulo en una zona vacía para crear un globo editable."
++            if enabled else "Editor de globos activo."
++        )
++
++    def _bubble_bar_step(self, step: int) -> None:
++        if not self.regions:
++            return
++        indices = self._selected_layer_indices()
++        current = indices[-1] if indices else -1
++        target = max(0, min(len(self.regions) - 1, current + step))
++        self.layers.set_selected_indices([target], target)
++        self.canvas_shell.canvas.select_regions([target], target)
++        self.canvas_shell.canvas.edit_bubble(self.canvas_shell.canvas._regions[target])
++        self._layer_selected(target)
++
++    def _bubble_bar_send(self) -> None:
++        """Apply the edited outlines to their boxes, as the mask the pipeline uses."""
++        canvas = self.canvas_shell.canvas
++        applied = 0
++        for item in canvas._regions:
++            region = item.region
++            if not region.get("balloon_polygon"):
++                continue
++            region["typeset_box_manual"] = True
++            region.setdefault("style", {})["balloon_fit"] = True
++            region["send"] = True
++            applied += 1
++        canvas._balloon_mask_cache.clear()
++        canvas._text_layout_cache.clear()
++        canvas._emit_regions("geometry")
++        self.status.set_note(tr("{n} contornos aplicados a sus cajas.", n=applied))
++
++    def _bubble_bar_send_fill(self) -> None:
++        """Batch: apply the outlines, then clean every box on the page."""
++        self._bubble_bar_send()
++        if not self.regions:
++            return
++        self.clean_chapter()
++
++    def _apply_rtl_order(self) -> None:
++        if not self.regions:
++            self.status.set_note("Abre un capítulo para ordenar las cajas.")
++            return
++        count = self.canvas_shell.canvas.reorder_regions_rtl()
++        self.status.set_note(tr("{n} cajas ordenadas de derecha a izquierda.", n=count))
++
++    def _clean_engine_options(self) -> list[tuple[str, str]]:
++        """Read the cleaner's own engine list when it publishes one."""
++        published = getattr(self.cleaner, "available_engines", None)
++        if callable(published):
++            published = published()
++        options: list[tuple[str, str]] = []
++        if isinstance(published, dict):
++            # A mapping of engine value to its label.
++            published = [(str(key), str(value)) for key, value in published.items()]
++        if isinstance(published, (list, tuple)):
++            for entry in published:
++                if isinstance(entry, dict):
++                    # Accept the shapes a cleaning engine list may publish.
++                    value = entry.get("id") or entry.get("name") or entry.get("value") or entry.get("key")
++                    label = entry.get("label") or entry.get("title") or entry.get("name") or value
++                    if value:
++                        options.append((str(value), str(label)))
++                elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
++                    options.append((str(entry[0]), str(entry[1])))
++                elif isinstance(entry, str):
++                    options.append((entry, entry))
++        if not options:
++            options = [("lama", "LaMa"), ("migan", "MI-GAN"),
++                       ("auto", "Automático · según el fondo")]
++        return options
++
++    def _clean_engine_changed(self, engine: str) -> None:
++        if self._restoring_state or not engine:
++            return
++        indices = self._selected_layer_indices()
++        if not indices:
++            return
++        for index in indices:
++            self.regions[index]["clean_engine"] = engine
++        self._store_active_regions(self.regions)
++        self.status.set_note(tr("Motor de limpieza de la caja: {engine}", engine=engine))
++
++    def _preview_selected_box(self) -> None:
++        """Show what the cleaning would do before committing it."""
++        key = self._active_key()
++        result = self.clean_results.get(key or "")
++        if result and any(patch_layer(patch) == "automatic" for patch in result.get("patches", [])):
++            self.open_clean_quality()
++            return
++        indices = self._selected_layer_indices()
++        if not indices:
++            self.status.set_note("Selecciona una caja para previsualizar su limpieza.")
++            return
++        self.clean_selected_region()
++        self.status.set_note(
++            "Vista previa: revisa la máscara roja y pulsa «Aplicar limpieza» para confirmarla."
++        )
++
      def _set_retouch_mode(self, enabled: bool) -> None:
          self._set_brush_mode("paint" if enabled else None)
  
-@@ -1335,6 +1440,7 @@ class MainWindow(QMainWindow):
+@@ -1335,6 +1625,7 @@ class MainWindow(QMainWindow):
          self.images_panel.set_statuses([
              self._page_workflow_status(page_key(page)) for page in self.project.pages
          ])
@@ -3771,7 +4784,15 @@ index 6a26cf2..5eba55b 100644
  
      def _manga_mode_for_key(self, key: str | None) -> bool:
          styles = self.page_styles.get(key, {})
-@@ -2386,7 +2492,7 @@ class MainWindow(QMainWindow):
+@@ -1575,6 +1866,7 @@ class MainWindow(QMainWindow):
+             self.sfx_panel.clear_layer()
+             return
+         region = self.regions[index]
++        self.text_panel.set_clean_engine(str(region.get("clean_engine") or ""))
+         selected = self.layers.selected_indices() or [index]
+         self.canvas_shell.canvas.select_regions(selected, index)
+         final_text = str(region.get("translation") or region.get("applied_text") or region.get("text") or "")
+@@ -2386,7 +2678,7 @@ class MainWindow(QMainWindow):
              if rgb is not None and region.get("balloon_kind_source") != "detected":
                  box = tuple(int(region.get(name, 0)) for name in ("x", "y", "width", "height"))
                  detected = classify_balloon(rgb, box)
@@ -3780,7 +4801,7 @@ index 6a26cf2..5eba55b 100644
                  region["balloon_kind_source"] = "detected"
              elif previous not in BALLOON_KINDS:
                  region["balloon_kind"] = "dialogue"
-@@ -2667,7 +2773,7 @@ class MainWindow(QMainWindow):
+@@ -2667,7 +2959,7 @@ class MainWindow(QMainWindow):
          self.effects_panel.preset.setCurrentText(name)
          self.effects_panel.preset.blockSignals(False)
          self._apply_effect_preset(name, self.effect_presets[name])
@@ -3789,7 +4810,7 @@ index 6a26cf2..5eba55b 100644
  
      def _apply_effect_preset(self, name: str, preset: dict) -> None:
          if self._restoring_state:
-@@ -2746,6 +2852,10 @@ class MainWindow(QMainWindow):
+@@ -2746,6 +3038,10 @@ class MainWindow(QMainWindow):
          if selected:
              current = selected[-1]
              self.layers.set_selected_indices(selected, current)
@@ -3800,7 +4821,7 @@ index 6a26cf2..5eba55b 100644
  
      def _update_provider_statuses(self) -> None:
          provider, model = self.ai_panel.ocr_configuration()
-@@ -3453,7 +3563,7 @@ class MainWindow(QMainWindow):
+@@ -3453,7 +3749,7 @@ class MainWindow(QMainWindow):
          if warning:
              self._toast(f"{title} incompleto", f"{warning[0]}. Vuelve a ejecutarlo para completar solo lo pendiente.", "warning")
              return
@@ -3809,7 +4830,7 @@ index 6a26cf2..5eba55b 100644
  
      @staticmethod
      def _operation_category(title: str) -> str:
-@@ -3660,7 +3770,7 @@ class MainWindow(QMainWindow):
+@@ -3660,7 +3956,7 @@ class MainWindow(QMainWindow):
              self._prefetch_task = None
          self.prefetch_pool.clear()
          self.image_pool.clear()
@@ -3818,7 +4839,7 @@ index 6a26cf2..5eba55b 100644
          view_state = (
              self.canvas_shell.canvas.view_state()
              if preserve_view
-@@ -4012,7 +4122,8 @@ class MainWindow(QMainWindow):
+@@ -4012,7 +4308,8 @@ class MainWindow(QMainWindow):
          self._refresh_font_profiles()
          psd_pages = [page for page in self.project.pages if page.source_layers]
          psd_detail = f" · {sum(len(page.source_layers) for page in psd_pages)} capas PSD" if psd_pages else ""
@@ -3828,7 +4849,7 @@ index 6a26cf2..5eba55b 100644
  
      def run_detection(self) -> None:
          if not self.project.pages or self.project.active_page.path is None:
-@@ -4069,7 +4180,8 @@ class MainWindow(QMainWindow):
+@@ -4069,7 +4366,8 @@ class MainWindow(QMainWindow):
                  self._render_page_layers(self._active_key())
              if applied:
                  self._record_history()
@@ -3838,7 +4859,16 @@ index 6a26cf2..5eba55b 100644
  
          self._start_task(
              lambda progress, cancelled: detect_chapter(self.detector, pages, states, progress, cancelled),
-@@ -5970,16 +6082,20 @@ class MainWindow(QMainWindow):
+@@ -4966,6 +5264,8 @@ class MainWindow(QMainWindow):
+         if new_regions and self.tool_panel.currentWidget() is self.script_panel:
+             self._sync_script_panel()
+         self._record_history()
++        if getattr(self, "bubble_bar", None) is not None and self.bubble_bar.isVisible():
++            self._refresh_bubble_bar()
+ 
+     @staticmethod
+     def _mark_moved_regions_ocr_stale(previous: list[dict], updated: list[dict]) -> int:
+@@ -5970,16 +6270,20 @@ class MainWindow(QMainWindow):
          # Notifications live over the right inspector, never over the page.
          # This is particularly important on long webtoons where a wide toast
          # previously hid the box being painted.
@@ -3866,7 +4896,7 @@ index 6a26cf2..5eba55b 100644
  
      def _remove_toast(self, toast: ToastNotification) -> None:
          if toast not in self._active_toasts:
-@@ -5991,6 +6107,7 @@ class MainWindow(QMainWindow):
+@@ -5991,6 +6295,7 @@ class MainWindow(QMainWindow):
  
      def _toast(self, title: str, detail: str, kind: str | None = None) -> None:
          semantic_kind = kind or self._toast_kind(title, detail)
@@ -4094,18 +5124,20 @@ index 318ef60..7aff738 100644
          self._dialog.setTextFormat(Qt.PlainText)
          self._dialog.open()
 diff --git a/ui/text_panel.py b/ui/text_panel.py
-index f3ba608..3993b92 100644
+index f3ba608..5cece40 100644
 --- a/ui/text_panel.py
 +++ b/ui/text_panel.py
-@@ -24,6 +24,7 @@ class TextOptionsPanel(QScrollArea):
+@@ -24,6 +24,9 @@ class TextOptionsPanel(QScrollArea):
      font_role_selected = Signal(str, str, str, object)
      balloon_kind_selected = Signal(str)
      fit_requested = Signal()
 +    wand_tolerance_changed = Signal(int)
++    clean_engine_changed = Signal(str)
++    preview_requested = Signal()
  
      def __init__(self, parent: QWidget | None = None) -> None:
          super().__init__(parent)
-@@ -229,6 +230,16 @@ class TextOptionsPanel(QScrollArea):
+@@ -229,6 +232,33 @@ class TextOptionsPanel(QScrollArea):
          self.balloon_padding = self._spin(2, 80, " px")
          self.balloon_padding.setToolTip("El programa aumenta este margen en globos grandes o con contornos gruesos para que las letras no toquen el borde.")
          composition_layout.addWidget(self.balloon_padding)
@@ -4119,10 +5151,27 @@ index f3ba608..3993b92 100644
 +        )
 +        self.wand_tolerance.valueChanged.connect(self.wand_tolerance_changed.emit)
 +        composition_layout.addWidget(self.wand_tolerance)
++        self.clean_engine_label = QLabel("MOTOR DE LIMPIEZA DE ESTA CAJA")
++        composition_layout.addWidget(self.clean_engine_label)
++        self.clean_engine = QComboBox()
++        self.clean_engine.setProperty("kuro_i18n_choices", True)
++        self.clean_engine.setToolTip(
++            "Elige con qué motor se limpia esta caja. El resto de la página sigue el motor general."
++        )
++        self.clean_engine.currentIndexChanged.connect(
++            lambda _index: self.clean_engine_changed.emit(str(self.clean_engine.currentData() or ""))
++        )
++        composition_layout.addWidget(self.clean_engine)
++        self.preview_button = ModernButton("Previsualizar y comparar", icon_name="eye")
++        self.preview_button.setToolTip(
++            "Muestra la máscara o el resultado de la limpieza de esta caja antes de confirmarlo."
++        )
++        self.preview_button.clicked.connect(self.preview_requested.emit)
++        composition_layout.addWidget(self.preview_button)
          self.optical_center = QCheckBox("Centrado óptico")
          composition_layout.addWidget(self.optical_center)
          composition_layout.addWidget(self.fit_now)
-@@ -329,7 +340,8 @@ class TextOptionsPanel(QScrollArea):
+@@ -329,7 +359,8 @@ class TextOptionsPanel(QScrollArea):
          for widget in (
              self.weight, self.italic, self.underline, self.strikeout, self.text_case,
              self.size, self.spacing, self.auto_fit, self.balloon_fit, self.balloon_shape,
@@ -4132,6 +5181,40 @@ index f3ba608..3993b92 100644
              self.orphan_control, self.hanging_punctuation, self.auto_scale,
              self.max_horizontal_compression, self.scale_x, self.scale_y, self.alignment,
              self.vertical_alignment, self.stroke, self.margin, self.rotation, self.vertical,
+@@ -355,6 +386,33 @@ class TextOptionsPanel(QScrollArea):
+         ]
+         self._set_editing_enabled(False)
+ 
++    def set_clean_engines(self, options: list[tuple[str, str]]) -> None:
++        """Fill the per-box engine list from whatever the cleaner offers."""
++        if not options:
++            return
++        previous = str(self.clean_engine.currentData() or "")
++        self._loading = True
++        try:
++            self.clean_engine.clear()
++            for value, label in options:
++                self.clean_engine.addItem(label, value)
++            index = self.clean_engine.findData(previous)
++            if index >= 0:
++                self.clean_engine.setCurrentIndex(index)
++        finally:
++            self._loading = False
++
++    def set_clean_engine(self, value: str) -> None:
++        index = self.clean_engine.findData(str(value or ""))
++        if index < 0:
++            index = self.clean_engine.findData("auto")
++        if index >= 0:
++            self._loading = True
++            try:
++                self.clean_engine.setCurrentIndex(index)
++            finally:
++                self._loading = False
++
+     def ensure_fonts_loaded(self) -> None:
+         if self._fonts_loaded:
+             return
 diff --git a/ui/workflow_bar.py b/ui/workflow_bar.py
 new file mode 100644
 index 0000000..2cda50a
