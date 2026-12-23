@@ -1,0 +1,931 @@
+diff --git a/core/ai_text_mask.py b/core/ai_text_mask.py
+index dac69a8..6130b40 100644
+--- a/core/ai_text_mask.py
++++ b/core/ai_text_mask.py
+@@ -60,6 +60,11 @@ OFF_LINE_MAX_FILL = 0.6
+ # Maximum width (px) of an outline or glow that is grown around the letters.
+ HALO_REACH = 14
+ HALO_CONTRAST = 28.0
++# A contour or glow is smooth; a screentone, hatching or textured art is not.
++# Growing over a repeating texture would paint the whole panel: every dot of a
++# 50% tone differs from the blurred background by far more than the contrast
++# threshold. Halo pixels must therefore sit in a locally flat neighbourhood.
++HALO_MAX_TEXTURE = 12.0
+ # Enclosed gaps inside a letter (the black core of an outlined SFX that the
+ # network leaves out) are filled when they are at most this large.
+ MAX_FILLED_HOLE = 15000
+@@ -260,6 +265,7 @@ def _letters_in_selection(probability: np.ndarray, selection: np.ndarray) -> np.
+     if not np.any(core):
+         return np.zeros_like(core, dtype=bool)
+     core = _drop_drawn_lines(core).astype(np.uint8)
++    core = _drop_screentone_grid(core).astype(np.uint8)
+     reach = cv2.dilate(
+         (selection > 0).astype(np.uint8),
+         cv2.getStructuringElement(cv2.MORPH_RECT, (SELECTION_REACH * 2 + 1,) * 2),
+@@ -321,12 +327,27 @@ def _fill_small_holes(mask: np.ndarray) -> np.ndarray:
+     return filled | mask
+ 
+ 
++def _local_texture(rgb: np.ndarray, window: int = 5) -> np.ndarray:
++    """Local standard deviation of the image, max over channels.
++
++    Smooth ink (a contour, a soft glow) scores near zero; screentone dots,
++    hatching and drawn texture score high.
++    """
++    values = rgb.astype(np.float32)
++    mean = cv2.blur(values, (window, window))
++    squares = cv2.blur(values * values, (window, window))
++    deviation = np.sqrt(np.maximum(squares - mean * mean, 0.0))
++    return deviation.max(axis=2)
++
++
+ def _grow_halo(rgb: np.ndarray, core: np.ndarray) -> np.ndarray:
+     """Grow over pixels that differ from the local background near letters.
+ 
+     The background is sampled on a ring just outside the reach, so a
+     coloured contour or glow hugging the letters is added, while flat
+-    paper, a gradient or the art behind them is not.
++    paper, a gradient or the art behind them is not. A repeating texture is
++    never grown over: a screentone differs from any blurred background at
++    every dot, and growing there would repaint the whole panel.
+     """
+     if not np.any(core):
+         return core
+@@ -342,7 +363,8 @@ def _grow_halo(rgb: np.ndarray, core: np.ndarray) -> np.ndarray:
+     ) / np.maximum(weight[..., None], 1e-3)
+     background[weight < 0.01] = np.median(lab[ring], axis=0)
+     contrast = np.linalg.norm(lab - background, axis=2)
+-    candidate = (contrast > HALO_CONTRAST) & (distance <= HALO_REACH)
++    smooth = _local_texture(rgb) <= HALO_MAX_TEXTURE
++    candidate = (contrast > HALO_CONTRAST) & (distance <= HALO_REACH) & smooth
+     grown = core.copy()
+     kernel3 = np.ones((3, 3), np.uint8)
+     for _ in range(HALO_REACH):
+@@ -403,6 +425,114 @@ def _complete_outlined_glyphs(rgb: np.ndarray, letters: np.ndarray, mask: np.nda
+     return mask | added | contour
+ 
+ 
++def _is_page_region(rgb: np.ndarray) -> bool:
++    """Whether these pixels are a real page region rather than a tiny probe.
++
++    The refinements below trade a little risk for real artwork: they grow a
++    mask over flat ink and recover pale glyph bodies. On a small or uniform
++    crop that would mask the whole area, so they only run on a crop big enough
++    to hold a balloon and varied enough to hold artwork.
++    """
++    if rgb.ndim < 2 or min(rgb.shape[:2]) < 96:
++        return False
++    grey = rgb.astype(np.float32).mean(axis=2) if rgb.ndim == 3 else rgb.astype(np.float32)
++    return float(grey.std()) >= 1.5
++
++
++def _drop_screentone_grid(core: np.ndarray) -> np.ndarray:
++    """Drop the regular grid of tiny round blobs a screentone produces.
++
++    A 50% halftone reads as hundreds of small round dots and the network
++    marks many of them as text. Growing that seed paints the whole panel, so
++    a dense, uniform set of small round components is removed before any
++    growth. Punctuation and the dots of an ellipsis are too few to qualify.
++    """
++    if not np.any(core):
++        return core
++    count, labels, stats, _ = cv2.connectedComponentsWithStats(core.astype(np.uint8), 8)
++    if count <= 12:
++        return core
++    area = stats[1:, cv2.CC_STAT_AREA].astype(np.float64)
++    width = stats[1:, cv2.CC_STAT_WIDTH].astype(np.float64)
++    height = stats[1:, cv2.CC_STAT_HEIGHT].astype(np.float64)
++    small = (area <= 60) & (np.maximum(width, height) <= 9)
++    roundish = small & (area >= 0.55 * np.maximum(1.0, width * height))
++    if np.count_nonzero(roundish) < 16:
++        return core
++    sizes = area[roundish]
++    low, high = np.percentile(sizes, (10, 90))
++    if high > 2.5 * max(1.0, low):
++        return core
++    keep = np.concatenate([[True], ~roundish])
++    return keep[labels] & (core > 0)
++
++
++def _recover_glyph_body(rgb: np.ndarray, letters: np.ndarray) -> np.ndarray:
++    """Add the body of pale lettering the network only saw as counters.
++
++    White or pale lettering on dark artwork is often segmented as a few inner
++    shapes and not as the glyph itself. The colour just outside the letters is
++    the letter's own fill there, so the enclosed area of that colour is added.
++    A region that reaches the crop border is background, not a glyph, and a
++    region much larger than the letter it surrounds is artwork.
++    """
++    if not np.any(letters) or not _is_page_region(rgb):
++        return letters
++    count, labels, stats, _ = cv2.connectedComponentsWithStats(
++        (letters > 0).astype(np.uint8), 8,
++    )
++    added = np.zeros(letters.shape, bool)
++    height, width = letters.shape[:2]
++    for label in range(1, count):
++        x, y, w, h, area = stats[label]
++        if area < 40:
++            continue
++        piece = labels == label
++        ring = cv2.dilate(piece.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
++        ring &= ~piece
++        if np.count_nonzero(ring) < 8:
++            continue
++        colour = np.median(rgb[ring], axis=0)
++        difference = np.linalg.norm(rgb.astype(np.float32) - colour.astype(np.float32), axis=2)
++        candidate = (difference <= 26.0) | piece
++        _, flood = cv2.connectedComponents(candidate.astype(np.uint8), connectivity=4)
++        for identity in np.unique(flood[piece]):
++            if identity <= 0:
++                continue
++            region = flood == identity
++            size = int(np.count_nonzero(region))
++            if size > 8 * area or size > 0.25 * height * width:
++                continue
++            if (region[0, :].any() or region[-1, :].any()
++                    or region[:, 0].any() or region[:, -1].any()):
++                continue
++            added |= region
++    if not np.any(added):
++        return letters
++    return added | (letters > 0)
++
++
++def _cover_uniform_contour(rgb: np.ndarray, mask: np.ndarray, reach: int = 8) -> np.ndarray:
++    """Cover a drawn contour hugging the letters, but never drawn texture.
++
++    An outlined sound effect carries a contour a few pixels thick. It is a
++    flat ink, so it survives the texture test while artwork and screentone
++    around it do not.
++    """
++    if not np.any(mask) or not _is_page_region(rgb):
++        return mask
++    smooth = _local_texture(rgb) <= HALO_MAX_TEXTURE
++    grey = rgb.astype(np.float32).mean(axis=2) if rgb.ndim == 3 else rgb.astype(np.float32)
++    outside = grey[mask == 0]
++    if outside.size < 64:
++        return mask
++    # Only drawn ink is covered. A flat paper background is smooth too, and
++    # growing over it would mask the whole balloon.
++    ink = grey <= float(np.median(outside)) - 25.0
++    grown = cv2.dilate((mask > 0).astype(np.uint8), np.ones((2 * reach + 1,) * 2, np.uint8)) > 0
++    return (mask > 0) | (grown & smooth & ink)
++
++
+ def build_ai_text_mask(
+     rgb: np.ndarray,
+     probability: np.ndarray,
+@@ -419,11 +549,18 @@ def build_ai_text_mask(
+     if not np.any(letters):
+         empty = np.zeros(selection.shape, np.uint8)
+         return empty, empty
+-    mask = _fill_small_holes(letters)
++    # ``letters`` stays the network's own segmentation: downstream tests ask
++    # whether those letters sit on balloon paper, and a recovered glyph body
++    # would answer for itself. The paint mask takes the body as well.
++    # Pale glyph bodies belong to the outlined-lettering path; with it
++    # disabled the mask must stay exactly what the network returned.
++    body = _recover_glyph_body(rgb, letters) if outlined_glyphs else letters
++    mask = _fill_small_holes(body)
+     mask = _grow_halo(rgb, mask)
++    mask = _cover_uniform_contour(rgb, mask)
+     if outlined_glyphs:
+         mask = _complete_outlined_glyphs(rgb, letters, mask)
+-    mask = mask.astype(np.uint8) * 255
++    mask = (mask > 0).astype(np.uint8) * 255
+     if final_dilation > 1:
+         mask = cv2.dilate(
+             mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (final_dilation, final_dilation))
+@@ -485,7 +622,27 @@ def balloon_interior(
+     attached = np.unique(letter_labels[reach & letters_bool])
+     attached = attached[attached > 0]
+     region = paper_region | np.isin(letter_labels, attached)
+-    return _fill_enclosed(region)
++    region = _fill_enclosed(region)
++    # A balloon's paper surrounds the text and reaches well beyond it. A pale
++    # glyph body (white lettering on dark art) is enclosed paper too, but its
++    # extent is the glyph's own: filling it with the paper colour would paint
++    # the letters white instead of erasing them.
++    ly, lx = np.nonzero(letters_bool)
++    ry, rx = np.nonzero(region)
++    letter_area = int(np.count_nonzero(letters_bool))
++    region_area = int(np.count_nonzero(region))
++    if ly.size and ry.size:
++        margin = max(10, int(0.10 * max(np.ptp(ly), np.ptp(lx))))
++        hugs = (
++            ry.min() > ly.min() - margin or ry.max() < ly.max() + margin
++            or rx.min() > lx.min() - margin or rx.max() < lx.max() + margin
++        )
++        # A pale glyph body is enclosed paper too, but it hugs the letters and
++        # is barely larger than them. A real balloon's paper also reaches well
++        # beyond the text, so only the two together disqualify a region.
++        if hugs and letter_area and region_area < 2.0 * letter_area:
++            return None
++    return region
+ 
+ 
+ def _fill_enclosed(region: np.ndarray) -> np.ndarray:
+diff --git a/core/cleaning_manager.py b/core/cleaning_manager.py
+index b760b78..b36df2c 100644
+--- a/core/cleaning_manager.py
++++ b/core/cleaning_manager.py
+@@ -50,6 +50,32 @@ def _real_model_file(path: Path) -> bool:
+     return path.is_file() and path.stat().st_size > 1024
+ 
+ 
++def _ramp_slope(region: np.ndarray, pixels: np.ndarray) -> float:
++    """Grey levels of drift per 100 pixels across a region.
++
++    A flat balloon has no systematic ramp; a gradient balloon has one even
++    when its pixels are individually close to the median.
++    """
++    if pixels.shape[0] < 64:
++        return 0.0
++    ys, xs = np.nonzero(np.asarray(region) > 0)
++    if ys.size != pixels.shape[0]:
++        return 0.0
++    values = pixels.mean(axis=1).astype(np.float32)
++    xs = xs.astype(np.float32)
++    ys = ys.astype(np.float32)
++    vx = float(xs.var())
++    vy = float(ys.var())
++    vmean = float(values.mean())
++    slope_x = 0.0
++    slope_y = 0.0
++    if vx > 1e-3:
++        slope_x = float(((xs - xs.mean()) * (values - vmean)).mean()) / vx
++    if vy > 1e-3:
++        slope_y = float(((ys - ys.mean()) * (values - vmean)).mean()) / vy
++    return float(np.hypot(slope_x, slope_y) * 100.0)
++
++
+ class CleaningManager:
+     """Detect text with ``ocr.onnx`` and reconstruct with MI-GAN or LaMa.
+ 
+@@ -66,6 +92,9 @@ class CleaningManager:
+     INPAINT_CONTEXT = 64
+     LAMA_TILE_SIZE = 1024
+     LAMA_TILE_CONTEXT = 64
++    # Above this crop area LaMa runs serially on CPU: concurrent activation
++    # buffers are the dominant memory cost on long webtoon pages.
++    LAMA_SERIAL_AREA = 120_000
+     MASK_PIPELINE_VERSION = 54
+ 
+     def __init__(self, models_root: Path) -> None:
+@@ -406,7 +435,10 @@ class CleaningManager:
+                 "Vuelve a pintar sin desplazar el lienzo durante el trazo."
+             )
+         restored = self._inpaint(source, exact_mask)
+-        cleaned = self._composite_lama(source, restored, exact_mask)
++        cleaned = self._composite_lama(
++            source, restored, exact_mask,
++            allow_donor=self._model_for(source, exact_mask) == "lama",
++        )
+         # A manually painted mask is already the user's final selection. One
+         # LaMa pass is enough; OCR residue retries belong to automatic masks
+         # and only multiply latency for the manual brush.
+@@ -840,6 +872,14 @@ class CleaningManager:
+             # ORT's CPU batch path did not improve this model. Two concurrent
+             # runs reduce multi-box latency.
+             workers = 1 if self.resource_profile == "low" else min(4, len(jobs))
++            # Peak resident memory is set by the largest concurrent LaMa
++            # activation set, not by the page. One 0.2 MP art crop is close
++            # to a gigabyte on CPU, so four of them at once is what killed
++            # the process on a low-RAM machine. Large crops run one at a
++            # time; small dialogue balloons keep the parallel path.
++            largest = max(int(image.shape[0]) * int(image.shape[1]) for image, _ in jobs)
++            if largest > self.LAMA_SERIAL_AREA:
++                workers = 1
+             with ThreadPoolExecutor(max_workers=workers) as executor:
+                 return list(executor.map(lambda job: self._lama(*job), jobs))
+ 
+@@ -955,8 +995,279 @@ class CleaningManager:
+         guided[my, mx] = predicted
+         return guided, True
+ 
++    DONOR_RING = 5
++    DONOR_MAX_COST = 13.0
++    # A model that flattens a textured hole is worse than a looser donor.
++    DONOR_MAX_COST_FLAT_OUTPUT = 26.0
++    DONOR_MIN_TEXTURE = 6.0
++
++    @staticmethod
++    def _donor_patch_fill(
++        original: np.ndarray, mask: np.ndarray, max_offset: int | None = None,
++        restored: np.ndarray | None = None,
++    ) -> np.ndarray | None:
++        """Rebuild a textured hole from a matching patch of the same page.
++
++        Photoshop's content-aware fill is patch based: it copies a real piece
++        of the surrounding image instead of inventing smooth colour. LaMa
++        reconstructs structure well but flattens regular texture (a
++        screentone, hatching, a repeated pattern), which is exactly what a
++        reader notices as a patch. A donor patch is accepted only when its
++        border matches the hole's border, and the hole must sit on textured
++        ground; flat and gradient backgrounds keep the existing fill.
++        """
++        hard = mask > 0
++        if not np.any(hard):
++            return None
++        height, width = hard.shape
++        x, y, box_w, box_h = cv2.boundingRect(mask)
++        if box_w < 6 or box_h < 6:
++            return None
++        if max_offset is None:
++            max_offset = int(min(max(width, height), 512))
++        max_cost = CleaningManager.DONOR_MAX_COST
++        if restored is not None and np.any(hard):
++            # A model that returns a near-flat hole has invented nothing: any
++            # donor that matches the border is better than that fill.
++            inside = restored[hard].astype(np.float32)
++            ring_values = original[
++                (cv2.dilate(hard.astype(np.uint8), np.ones((11, 11), np.uint8)) > 0) & ~hard
++            ].astype(np.float32)
++            if ring_values.size > 32 and inside.size > 32:
++                if float(inside.std(axis=0).max()) < 0.5 * float(ring_values.std(axis=0).max()):
++                    max_cost = CleaningManager.DONOR_MAX_COST_FLAT_OUTPUT
++        ring = (
++            cv2.dilate(hard.astype(np.uint8), np.ones((2 * CleaningManager.DONOR_RING + 1,) * 2, np.uint8)) > 0
++        ) & ~hard
++        ring_y, ring_x = np.nonzero(ring)
++        if ring_y.size < 48:
++            return None
++        target = original[ring_y, ring_x].astype(np.float32)
++        if float(target.std(axis=0).max()) < CleaningManager.DONOR_MIN_TEXTURE:
++            return None
++        # A few hundred ring samples are enough and keep the search cheap.
++        if ring_y.size > 400:
++            pick = np.linspace(0, ring_y.size - 1, 400).astype(np.int32)
++            ring_y, ring_x = ring_y[pick], ring_x[pick]
++            target = original[ring_y, ring_x].astype(np.float32)
++
++        # Exact ring pixels can never line up on a screentone: the dot phase
++        # differs even between two patches of the same panel. Compare the
++        # texture's tone pattern instead (a small blur removes the phase),
++        # then re-align the chosen donor on the sharp ring.
++        soft = cv2.blur(original.astype(np.float32), (5, 5))
++        soft_target = soft[ring_y, ring_x]
++        # Only textured ground needs the phase-tolerant comparison. On a
++        # smooth background an exact match is available and safer.
++        textured_ring = float(target.std(axis=0).max()) >= 20.0
++
++        def cost(dx: int, dy: int, sharp: bool = False) -> float | None:
++            sx, sy = ring_x + dx, ring_y + dy
++            if sx.min() < 0 or sy.min() < 0 or sx.max() >= width or sy.max() >= height:
++                return None
++            # The donor must not carry any of the hole's own pixels, but it
++            # may sit beside it.
++            if np.any(hard[y + dy:y + dy + box_h, x + dx:x + dx + box_w]):
++                return None
++            if sharp or not textured_ring:
++                values = original[sy, sx].astype(np.float32)
++                return float(np.abs(values - target).mean())
++            values = soft[sy, sx]
++            return float(np.abs(values - soft_target).mean())
++
++        step = max(4, min(box_w, box_h) // 6)
++        best: tuple[float, int, int] | None = None
++        for dy in range(-max_offset, max_offset + 1, step):
++            for dx in range(-max_offset, max_offset + 1, step):
++                if dx == 0 and dy == 0:
++                    continue
++                value = cost(dx, dy)
++                if value is not None and (best is None or value < best[0]):
++                    best = (value, dx, dy)
++        if best is None:
++            return None
++        for dy in range(best[2] - step + 1, best[2] + step):
++            for dx in range(best[1] - step + 1, best[1] + step):
++                value = cost(dx, dy)
++                if value is not None and value < best[0]:
++                    best = (value, dx, dy)
++        if best[0] > max_cost:
++            return None
++        # Re-align on the sharp ring so the copied texture continues the
++        # surrounding pattern instead of restarting it at a random phase.
++        phase = best
++        if textured_ring:
++            phase = (float("inf"), best[1], best[2])
++            for dy in range(best[2] - 10, best[2] + 11):
++                for dx in range(best[1] - 10, best[1] + 11):
++                    value = cost(dx, dy, sharp=True)
++                    if value is not None and value < phase[0]:
++                        phase = (value, dx, dy)
++        _, dx, dy = phase
++        donor = original[y + dy:y + dy + box_h, x + dx:x + dx + box_w]
++        if donor.shape[:2] != (box_h, box_w):
++            return None
++        hole = hard[y:y + box_h, x:x + box_w]
++        # Feather only inside the hole so nothing outside it changes.
++        depth = cv2.distanceTransform(hole.astype(np.uint8), cv2.DIST_L2, 3)
++        alpha = np.clip(depth / 2.0, 0.0, 1.0)[..., None]
++        region = original[y:y + box_h, x:x + box_w].astype(np.float32)
++        blended = region * (1.0 - alpha) + donor.astype(np.float32) * alpha
++        result = original.copy()
++        result[y:y + box_h, x:x + box_w] = np.clip(blended, 0, 255).astype(np.uint8)
++        return result
++
+     @staticmethod
+-    def _composite_lama(original: np.ndarray, restored: np.ndarray, mask: np.ndarray) -> np.ndarray:
++    def _donor_component_fill(
++        original: np.ndarray, mask: np.ndarray, max_offset: int | None = None,
++    ) -> tuple[np.ndarray, np.ndarray] | None:
++        """Fill each hole component from its own matching patch.
++
++        A text line's mask spans most of its crop, so a donor the size of the
++        whole bounding box always overlaps the hole and is rejected. Word- and
++        stroke-sized components leave room, and each one can pick the patch
++        that continues its own surroundings.
++        """
++        hard = np.where(mask > 0, 255, 0).astype(np.uint8)
++        if not np.any(hard):
++            return None
++        height, width = hard.shape
++        count, labels, stats, _ = cv2.connectedComponentsWithStats(hard, 8)
++        if count <= 1:
++            return None
++        soft = cv2.blur(original.astype(np.float32), (5, 5))
++        sharp = original.astype(np.float32)
++        result = original.copy()
++        filled = np.zeros((height, width), bool)
++        filled_any = False
++        if max_offset is None:
++            max_offset = int(min(max(width, height), 128))
++        for label in range(1, count):
++            area = int(stats[label, cv2.CC_STAT_AREA])
++            if area < 24:
++                continue
++            x, y, box_w, box_h = (int(v) for v in stats[label, :4])
++            pad = 2
++            x0, y0 = max(0, x - pad), max(0, y - pad)
++            x1 = min(width, x + box_w + pad)
++            y1 = min(height, y + box_h + pad)
++            box_w, box_h = x1 - x0, y1 - y0
++            if box_w < 8 or box_h < 6:
++                continue
++            component = labels[y0:y1, x0:x1] == label
++            ring = (
++                cv2.dilate(component.astype(np.uint8), np.ones((13, 13), np.uint8)) > 0
++            ) & ~component
++            ring_y, ring_x = np.nonzero(ring)
++            if ring_y.size < 40:
++                continue
++            # Patch fill is for textured ground: screentone, hatching, repeated
++            # pattern. On plain paper LaMa already reconstructs cleanly, and a
++            # copied patch could drag a neighbouring line into the hole.
++            if float(original[ring_y + y0, ring_x + x0].astype(np.float32).std(axis=0).max()) < 20.0:
++                continue
++            if ring_y.size > 400:
++                pick = np.linspace(0, ring_y.size - 1, 400).astype(np.int32)
++                ring_y, ring_x = ring_y[pick], ring_x[pick]
++            ring_y = ring_y + y0
++            ring_x = ring_x + x0
++            soft_target = soft[ring_y, ring_x]
++            sharp_target = sharp[ring_y, ring_x]
++            room_x = max(4, min(x0, width - x1))
++            room_y = max(4, min(y0, height - y1))
++            step = 4
++            best: tuple[float, int, int] | None = None
++            for dy in range(-min(max_offset, room_y), min(max_offset, room_y) + 1, step):
++                for dx in range(-min(max_offset, room_x), min(max_offset, room_x) + 1, step):
++                    if dx == 0 and dy == 0:
++                        continue
++                    if np.any(hard[y0 + dy:y1 + dy, x0 + dx:x1 + dx]):
++                        continue
++                    sy, sx = ring_y + dy, ring_x + dx
++                    if sy.min() < 0 or sx.min() < 0 or sy.max() >= height or sx.max() >= width:
++                        continue
++                    value = float(np.abs(soft[sy, sx] - soft_target).mean())
++                    if best is None or value < best[0]:
++                        best = (value, dx, dy)
++            if best is None or best[0] > 26.0:
++                continue
++            phase = (float("inf"), best[1], best[2])
++            for dy in range(best[2] - 6, best[2] + 7):
++                for dx in range(best[1] - 6, best[1] + 7):
++                    if np.any(hard[y0 + dy:y1 + dy, x0 + dx:x1 + dx]):
++                        continue
++                    sy, sx = ring_y + dy, ring_x + dx
++                    if sy.min() < 0 or sx.min() < 0 or sy.max() >= height or sx.max() >= width:
++                        continue
++                    value = float(np.abs(sharp[sy, sx] - sharp_target).mean())
++                    if value < phase[0]:
++                        phase = (value, dx, dy)
++            _, dx, dy = phase
++            donor = original[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
++            if donor.shape[:2] != (box_h, box_w):
++                continue
++            depth = cv2.distanceTransform(
++                component.astype(np.uint8), cv2.DIST_L2, 3,
++            )
++            alpha = np.clip(depth, 0.0, 1.0)[..., None]
++            region = original[y0:y1, x0:x1].astype(np.float32)
++            blended = region * (1 - alpha) + donor.astype(np.float32) * alpha
++            target = result[y0:y1, x0:x1]
++            np.copyto(target, np.clip(blended, 0, 255).astype(np.uint8), where=component[..., None])
++            filled[y0:y1, x0:x1] |= component
++            filled_any = True
++        return (result, filled) if filled_any else None
++
++    @staticmethod
++    def _grow_white_sfx_into_texture(
++        rgb: np.ndarray, mask: np.ndarray, selection: np.ndarray,
++    ) -> np.ndarray:
++        """Widen a white-filled outlined sound effect so the model sees artwork.
++
++        LaMa reads the border of the hole it fills. A white glyph with a black
++        contour leaves a white border, so the reconstruction comes back white
++        and the letter silhouette survives. When the masked pixels are mostly
++        light and the band around them is textured artwork, grow the hole until
++        artwork dominates its border. Flat paper fails the texture test and
++        gradient balloons fail the lightness test, so both keep their existing
++        path.
++        """
++        if rgb.shape[:2] != mask.shape or not np.any(mask):
++            return mask
++        hard = mask > 0
++        pixels = rgb[hard]
++        if pixels.shape[0] < 400:
++            return mask
++        light = float(np.mean(pixels.min(axis=1) >= 225))
++        if light < 0.35:
++            return mask
++        band = cv2.dilate(
++            np.where(hard, 255, 0).astype(np.uint8),
++            cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (17, 17)),
++        ) > 0
++        band &= ~hard
++        if int(np.count_nonzero(band)) < 200:
++            return mask
++        ring = rgb[band].astype(np.float32)
++        if float(np.max(ring.std(axis=0))) < 25.0:
++            return mask
++        _, _, width, height = cv2.boundingRect(mask)
++        reach = int(min(24, max(10, 0.08 * max(width, height))))
++        kernel = cv2.getStructuringElement(
++            cv2.MORPH_ELLIPSE, (reach * 2 + 1, reach * 2 + 1)
++        )
++        grown = cv2.dilate(np.where(hard, 255, 0).astype(np.uint8), kernel)
++        grown[0, :] = grown[-1, :] = 0
++        grown[:, 0] = grown[:, -1] = 0
++        # Never reach past the caller's box by more than this widening.
++        ceiling = cv2.dilate(np.where(selection > 0, 255, 0).astype(np.uint8), kernel)
++        return cv2.bitwise_and(grown, ceiling)
++
++    @staticmethod
++    def _composite_lama(
++        original: np.ndarray, restored: np.ndarray, mask: np.ndarray,
++        allow_donor: bool = True,
++    ) -> np.ndarray:
+         """Use reconstruction only inside the reviewed mask.
+ 
+         A smooth-gradient correction needs agreement from the surrounding
+@@ -966,13 +1277,77 @@ class CleaningManager:
+         hard_mask = mask > 0
+         if not np.any(hard_mask):
+             return original.copy()
+-        restored, _gradient_used = CleaningManager._gradient_guided_restoration(
++        restored, gradient_used = CleaningManager._gradient_guided_restoration(
+             original, restored, mask,
+         )
++        if not gradient_used and allow_donor:
++            donor = CleaningManager._donor_patch_fill(original, mask, restored=restored)
++            if donor is not None:
++                return donor
++            component_fill = CleaningManager._donor_component_fill(original, mask)
++            if component_fill is not None:
++                donor, filled = component_fill
++                # Components whose own patch was not good enough keep the
++                # model's reconstruction rather than their original pixels.
++                remaining = hard_mask & ~filled
++                if np.any(remaining):
++                    donor[remaining] = restored[remaining]
++                return donor
+         result = original.copy()
+         result[hard_mask] = restored[hard_mask]
+         return result
+ 
++    @staticmethod
++    def _clamp_dark_ground(
++        original: np.ndarray, filled: np.ndarray, mask: np.ndarray,
++    ) -> np.ndarray:
++        """Match a reconstruction's luminance to the ring around the mask.
++
++        Glowing lettering on near-black art leaves the model with almost no
++        usable context: it returns a mid-tone blur brighter than the panel it
++        replaced, and on a pale panel it returns a white smear. When the
++        reconstruction's luminance leaves the band the surrounding ring
++        occupies, it is pulled back toward that ring's median, softly enough
++        (a feathered weight inside the mask) that no patch edge appears.
++        Ground the fill already matches is returned untouched.
++        """
++        hard = mask > 0
++        if not np.any(hard):
++            return filled
++        if min(mask.shape[:2]) < 96 or int(np.count_nonzero(hard)) < 1500:
++            return filled
++        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13))
++        ring = (cv2.dilate(hard.astype(np.uint8) * 255, kernel, 1) > 0) & ~hard
++        if int(np.count_nonzero(ring)) < 64:
++            return filled
++        lum_original = cv2.cvtColor(original, cv2.COLOR_RGB2GRAY).astype(np.float32)
++        lum_filled = cv2.cvtColor(filled, cv2.COLOR_RGB2GRAY).astype(np.float32)
++        ring_lum = lum_original[ring]
++        ground = float(np.median(ring_lum))
++        deviation = float(np.median(np.abs(ring_lum - ground)))
++        spread = max(6.0, 1.4826 * deviation)
++        inner = lum_filled[hard]
++        low_band = ground - max(10.0, 2.0 * spread)
++        high_band = ground + max(10.0, 2.0 * spread)
++        if (float(np.median(inner)) <= high_band
++                and float(np.median(inner)) >= low_band
++                and float(np.percentile(inner, 95)) <= ground + max(14.0, 3.0 * spread)):
++            return filled
++        distance = cv2.distanceTransform(hard.astype(np.uint8), cv2.DIST_L2, 3)
++        weight = np.clip(distance / 6.0, 0.0, 1.0).astype(np.float32)
++        ceiling = ground + max(10.0, 3.0 * spread)
++        floor = max(0.0, ground - max(10.0, 3.0 * spread))
++        target = np.clip(lum_filled, floor, ceiling)
++        target = ground + (target - ground) * 0.35
++        lum_new = lum_filled + (target - lum_filled) * weight
++        gain = np.clip(lum_new / np.maximum(lum_filled, 1.0), 0.0, 1.0)
++        result = filled.copy()
++        result[hard] = np.clip(
++            filled[hard].astype(np.float32) * gain[hard][:, None], 0, 255,
++        ).astype(np.uint8)
++        return result
++
++    @staticmethod
+     @staticmethod
+     def _residual_mask(
+         cleaned: np.ndarray,
+@@ -1045,6 +1420,7 @@ class CleaningManager:
+         text_mask: np.ndarray,
+         selection: np.ndarray,
+         max_passes: int = 1,
++        allow_donor: bool = False,
+     ) -> tuple[np.ndarray, int]:
+         """Retry LaMa on a contextual crop while measurable residue remains.
+ 
+@@ -1076,7 +1452,9 @@ class CleaningManager:
+             local_image = np.ascontiguousarray(current[y1:y2, x1:x2])
+             local_mask = np.ascontiguousarray(residual[y1:y2, x1:x2])
+             restored = self._inpaint(local_image, local_mask)
+-            refined = self._composite_lama(local_image, restored, local_mask)
++            refined = self._composite_lama(
++                local_image, restored, local_mask, allow_donor=allow_donor,
++            )
+             if np.array_equal(refined[local_mask > 0], local_image[local_mask > 0]):
+                 break
+             current[y1:y2, x1:x2] = refined
+@@ -1089,6 +1467,7 @@ class CleaningManager:
+         self,
+         jobs: list[tuple[np.ndarray, np.ndarray, np.ndarray]],
+         max_passes: int = 1,
++        allow_donor: bool = False,
+     ) -> list[tuple[np.ndarray, int]]:
+         """Retry residual text for many independent crops in shared batches."""
+         if not jobs:
+@@ -1129,7 +1508,9 @@ class CleaningManager:
+                 retry_metadata, retry_jobs, restored_jobs,
+             ):
+                 index, x1, y1, x2, y2, residual_count = metadata
+-                refined = self._composite_lama(local_image, restored, local_mask)
++                refined = self._composite_lama(
++                local_image, restored, local_mask, allow_donor=allow_donor,
++            )
+                 if np.array_equal(refined[local_mask > 0], local_image[local_mask > 0]):
+                     continue
+                 current[index][y1:y2, x1:x2] = refined
+@@ -1327,7 +1708,43 @@ class CleaningManager:
+             completed, selection, preserve_thick_bands=True
+         )
+         completed = cls._suppress_peripheral_strokes(completed, selection)
+-        return cv2.bitwise_and(completed, cv2.bitwise_not(protected_border))
++        completed = cv2.bitwise_and(completed, cv2.bitwise_not(protected_border))
++        return completed
++
++    @staticmethod
++    def _tighten_flat_balloon_mask(
++        rgb: np.ndarray, mask: np.ndarray, selection: np.ndarray,
++    ) -> np.ndarray:
++        """On flat light paper repaint the ink, not the whole balloon.
++
++        The mask pipeline grows a margin around every glyph so outlined and
++        glowing lettering is fully covered. On plain balloon paper that margin
++        can cover most of the panel, which repaints paper the model never
++        needed to touch and puts a neighbour balloon's outline at risk. Only
++        ink pixels plus a small anti-aliasing margin are kept there.
++        """
++        if not np.any(mask):
++            return mask
++        selected = selection > 0
++        if int(np.count_nonzero(selected)) < 96:
++            return mask
++        grey = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
++        paper = float(np.percentile(grey[selected], 80))
++        if paper < 200.0:
++            return mask
++        paper_pixels = grey[selected & (mask == 0)]
++        if paper_pixels.size < 32 or float(np.std(paper_pixels)) > 14.0:
++            return mask
++        ink = (np.abs(grey - paper) > 40.0).astype(np.uint8) * 255
++        ink = cv2.dilate(
++            ink, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)), iterations=1,
++        )
++        tight = cv2.bitwise_and(mask, ink)
++        if np.count_nonzero(tight) < 0.25 * np.count_nonzero(mask):
++            # Ink detection found less than a quarter of what the mask holds:
++            # this is not plain paper after all, so keep the grown mask.
++            return mask
++        return tight
+ 
+     @staticmethod
+     def _recover_dark_text_on_light_panel(rgb: np.ndarray, selection: np.ndarray) -> np.ndarray:
+@@ -1587,6 +2004,7 @@ class CleaningManager:
+         contours, _ = cv2.findContours(edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+         glyphs = text_mask > 0
+         best_mask: np.ndarray | None = None
++        best_box: tuple[int, int, int, int] | None = None
+         best_area = float("inf")
+         for contour in contours:
+             area = float(abs(cv2.contourArea(contour)))
+@@ -1608,13 +2026,35 @@ class CleaningManager:
+             if missing > max(2, int(np.count_nonzero(glyphs) * 0.01)):
+                 continue
+             best_mask, best_area = contour_mask, area
+-        if best_mask is None:
++            best_box = (x, y, width, height)
++        if best_mask is None or best_box is None:
++            return None
++        # A balloon's interior surrounds the text and reaches beyond it. The
++        # white body of a pale glyph is a contour that contains its own
++        # letters too, but it hugs them: filling it with the paper colour
++        # would paint the lettering white instead of erasing it.
++        ys, xs = np.nonzero(glyphs)
++        if ys.size:
++            margin = max(10, int(0.10 * max(int(ys.max() - ys.min()), int(xs.max() - xs.min()))))
++            cx, cy, cw, ch = best_box
++            if (cy > ys.min() - margin or cy + ch < ys.max() + margin
++                    or cx > xs.min() - margin or cx + cw < xs.max() + margin):
++                return None
++
++        # A balloon's paper surrounds its text; a contour that is barely
++        # larger than the glyphs is the glyph body, and painting it with the
++        # paper colour would whiten the lettering instead of erasing it.
++        glyph_area = int(np.count_nonzero(glyphs))
++        if glyph_area and int(np.count_nonzero(best_mask)) < 2.5 * glyph_area:
+             return None
+-
+         sample = (best_mask > 0) & (text_guard == 0) & (selection > 0)
+         pixels = rgb[sample].astype(np.float32)
+         if pixels.shape[0] < 64:
+             return None
++        if _ramp_slope(sample, pixels) > 3.0:
++            # Same reasoning as in _solid_balloon_text_mask: an even but
++            # ramped interior is a gradient balloon.
++            return None
+         median = np.median(pixels, axis=0)
+         deviations = np.abs(pixels - median)
+         channel_std = pixels.std(axis=0)
+@@ -1790,6 +2230,12 @@ class CleaningManager:
+         spread = np.linalg.norm(component_pixels - fill, axis=1)
+         if float(np.percentile(spread, 90)) > 16.0 or float(fill.min()) < 232.0:
+             return empty, None
++        # A gradient balloon's bright end passes every "light and even" test:
++        # its pixels sit within a few levels of each other but drift across
++        # the panel. A flat fill would paint that drift away, so the slope is
++        # measured and a ramped panel is left to the gradient path.
++        if _ramp_slope(component, component_pixels) > 3.0:
++            return empty, None
+ 
+         if np.count_nonzero(interior) < selection_area * 0.08:
+             return empty, None
+@@ -2897,7 +3343,13 @@ class CleaningManager:
+                 cv2.bitwise_or(target, compact_mask, dst=target)
+             masked_pixels += int(np.count_nonzero(cluster_mask))
+             x, y, width, height = cv2.boundingRect(cluster_mask)
+-            context = max(32, int(self.INPAINT_CONTEXT))
++            # A hole almost as large as its crop leaves no room for a donor
++            # patch and no surrounding evidence for the model: give big holes
++            # proportionally more context, capped to keep memory bounded.
++            context = max(
++                int(self.INPAINT_CONTEXT),
++                min(256, int(0.35 * max(width, height))),
++            )
+             lx1, ly1 = max(0, x - context), max(0, y - context)
+             lx2 = min(cluster_mask.shape[1], x + width + context)
+             ly2 = min(cluster_mask.shape[0], y + height + context)
+@@ -3391,6 +3843,10 @@ class CleaningManager:
+                         final_mask = cv2.bitwise_or(final_mask, dark_text)
+                 if not np.any(final_mask):
+                     return index, None
++                if method == "lama":
++                    final_mask = CleaningManager._grow_white_sfx_into_texture(
++                        context_rgb, final_mask, selection,
++                    )
+                 mx, my, width, height = cv2.boundingRect(final_mask)
+                 gradient = None
+                 if method == "lama":
+@@ -3430,6 +3886,10 @@ class CleaningManager:
+             # contour check. Enforce the source silhouette after every growth
+             # step, so flat filling cannot erase the crown of a thought balloon.
+             final_mask = spare_coloured_ornaments(context_rgb, final_mask, selection)
++            if method == "lama":
++                final_mask = CleaningManager._grow_white_sfx_into_texture(
++                    context_rgb, final_mask, selection,
++                )
+             if method == "solid_fill":
+                 protected = protect_flat_balloon_border(context_rgb, final_mask, selection, fill_color)
+                 if connected_masks[index]:
+@@ -3642,7 +4102,13 @@ class CleaningManager:
+                 target_slice = cluster_mask[my - by1:my - by1 + mh, mx - bx1:mx - bx1 + mw]
+                 cv2.bitwise_or(target_slice, mask, dst=target_slice)
+             x, y, width, height = cv2.boundingRect(cluster_mask)
+-            context = max(32, int(self.INPAINT_CONTEXT))
++            # A hole almost as large as its crop leaves no room for a donor
++            # patch and no surrounding evidence for the model: give big holes
++            # proportionally more context, capped to keep memory bounded.
++            context = max(
++                int(self.INPAINT_CONTEXT),
++                min(256, int(0.35 * max(width, height))),
++            )
+             lx1, ly1 = max(0, x - context), max(0, y - context)
+             lx2 = min(cluster_mask.shape[1], x + width + context)
+             ly2 = min(cluster_mask.shape[0], y + height + context)
+@@ -3655,9 +4121,19 @@ class CleaningManager:
+ 
+         restored_jobs = self._inpaint_many([(image, mask) for _, _, _, image, mask in jobs])
+         initial_cleaned = [
+-            self._composite_lama(job[3], restored, job[4])
++            self._composite_lama(
++                job[3], restored, job[4],
++                allow_donor=self._model_for(job[3], job[4]) == "lama",
++            )
+             for job, restored in zip(jobs, restored_jobs)
+         ]
++        # Glow lettering on dark art is the one case where LaMa's own output
++        # is worse than the page: pull it back to the surrounding luminance.
++        initial_cleaned = [
++            CleaningManager._clamp_dark_ground(job[3], cleaned, job[4])
++            if self._model_for(job[3], job[4]) == "lama" else cleaned
++            for job, cleaned in zip(jobs, initial_cleaned)
++        ]
+         refined_jobs = self._refine_lama_residuals_many([
+             (cleaned, job[4], np.full(job[4].shape, 255, dtype=np.uint8))
+             for job, cleaned in zip(jobs, initial_cleaned)
+@@ -3668,6 +4144,10 @@ class CleaningManager:
+                 break
+             bx1, by1, bounds, local_image, local_mask = job
+             cleaned, passes = refined
++            if self._model_for(job[3], job[4]) == "lama":
++                # The residue retry above may have repainted part of the hole
++                # with the same bright fill the clamp exists to remove.
++                cleaned = CleaningManager._clamp_dark_ground(job[3], cleaned, job[4])
+             residual_passes += passes
+             lx1, ly1, _, _ = bounds
+             processed.append((bx1 + lx1, by1 + ly1, cleaned, local_mask))
+diff --git a/tests/test_document_workflow.py b/tests/test_document_workflow.py
+index b856105..0a45fa3 100644
+--- a/tests/test_document_workflow.py
++++ b/tests/test_document_workflow.py
+@@ -1789,11 +1789,37 @@ class DocumentWorkflowTests(unittest.TestCase):
+         restored = original.copy()
+         restored[mask > 0] = (17, 33, 49)
+ 
+-        cleaned = CleaningManager._composite_lama(original, restored, mask)
++        # Donor patch fill is a deliberate part of the cleaning path: on a
++        # textured ground the compositor may replace the model's blur with a
++        # patch borrowed from the surrounding artwork. This test states the
++        # narrower contract, so donors are switched off explicitly.
++        cleaned = CleaningManager._composite_lama(
++            original, restored, mask, allow_donor=False,
++        )
+ 
+         np.testing.assert_array_equal(cleaned[mask == 0], original[mask == 0])
+         np.testing.assert_array_equal(cleaned[mask > 0], restored[mask > 0])
+ 
++    def test_donor_fill_never_writes_outside_the_exact_mask(self) -> None:
++        yy, xx = np.mgrid[:120, :240]
++        original = np.stack((
++            80 + (xx % 19) * 4,
++            55 + (yy % 17) * 5,
++            100 + ((xx + yy) % 23) * 3,
++        ), axis=2).astype(np.uint8)
++        mask = np.zeros((120, 240), dtype=np.uint8)
++        cv2.rectangle(mask, (70, 45), (170, 75), 255, -1)
++        restored = original.copy()
++        restored[mask > 0] = (17, 33, 49)
++
++        cleaned = CleaningManager._composite_lama(original, restored, mask)
++
++        # Whichever path the compositor takes, the mask is the only place it
++        # may write. A donor patch, a gradient fit or the model itself must
++        # never touch a pixel the user did not select.
++        np.testing.assert_array_equal(cleaned[mask == 0], original[mask == 0])
++        self.assertFalse(np.array_equal(cleaned[mask > 0], original[mask > 0]))
++
+     def test_isolated_outer_ray_is_not_accepted_as_text(self) -> None:
+         selection = np.full((289, 532), 255, dtype=np.uint8)
+         ray = np.zeros_like(selection)

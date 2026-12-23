@@ -1,0 +1,2671 @@
+diff --git a/ManhuaSuiteEditor/font_families.json b/ManhuaSuiteEditor/font_families.json
+new file mode 100644
+index 0000000..ec358c2
+--- /dev/null
++++ b/ManhuaSuiteEditor/font_families.json
+@@ -0,0 +1 @@
++{"signature": [], "families": ["Bitstream Charter", "C059 [UKWN]", "C059 [urw]", "Caladea", "Carlito", "Century Schoolbook L", "Courier", "Courier 10 Pitch", "D050000L [URW ]", "D050000L [urw]", "DejaVu Math TeX Gyre", "DejaVu Sans", "DejaVu Sans Condensed", "DejaVu Sans Mono", "DejaVu Serif", "DejaVu Serif Condensed", "Dingbats", "Droid Sans Fallback", "Gentium", "Gentium Basic", "Gentium Book Basic", "GentiumAlt", "Latin Modern Math", "Latin Modern Mono", "Latin Modern Mono Caps", "Latin Modern Mono Light", "Latin Modern Mono Light Cond", "Latin Modern Mono Prop", "Latin Modern Mono Prop Light", "Latin Modern Mono Slanted", "Latin Modern Roman", "Latin Modern Roman Caps", "Latin Modern Roman Demi", "Latin Modern Roman Dunhill", "Latin Modern Roman Slanted", "Latin Modern Roman Unslanted", "Latin Modern Sans", "Latin Modern Sans Demi Cond", "Latin Modern Sans Quotation", "Liberation Mono", "Liberation Sans", "Liberation Sans Narrow", "Liberation Serif", "Linux Biolinum Keyboard O", "Linux Biolinum O", "Linux Libertine Display O", "Linux Libertine Initials O", "Linux Libertine Mono O", "Linux Libertine O", "LM Mono 10", "LM Mono 12", "LM Mono 8", "LM Mono 9", "LM Mono Caps 10", "LM Mono Light 10", "LM Mono Light Cond 10", "LM Mono Prop 10", "LM Mono Prop Light 10", "LM Mono Slanted 10", "LM Roman 10", "LM Roman 12", "LM Roman 17", "LM Roman 5", "LM Roman 6", "LM Roman 7", "LM Roman 8", "LM Roman 9", "LM Roman Caps 10", "LM Roman Demi 10", "LM Roman Dunhill 10", "LM Roman Slanted 10", "LM Roman Slanted 12", "LM Roman Slanted 17", "LM Roman Slanted 8", "LM Roman Slanted 9", "LM Roman Unslanted 10", "LM Sans 10", "LM Sans 12", "LM Sans 17", "LM Sans 8", "LM Sans 9", "LM Sans Demi Cond 10", "LM Sans Quot 8", "Monospace", "Nimbus Mono L", "Nimbus Mono PS [UKWN]", "Nimbus Mono PS [urw]", "Nimbus Roman [UKWN]", "Nimbus Roman [urw]", "Nimbus Roman No9 L", "Nimbus Sans [UKWN]", "Nimbus Sans [URW ]", "Nimbus Sans [urw]", "Nimbus Sans L", "Nimbus Sans Narrow [UKWN]", "Nimbus Sans Narrow [urw]", "Noto Kufi Arabic", "Noto Kufi Arabic Black", "Noto Kufi Arabic Extra Bold", "Noto Kufi Arabic Extra Light", "Noto Kufi Arabic Light", "Noto Kufi Arabic Medium", "Noto Kufi Arabic Semi Bold", "Noto Kufi Arabic Thin", "Noto Looped Lao", "Noto Looped Lao Black", "Noto Looped Lao Cond Blk", "Noto Looped Lao Cond Bold", "Noto Looped Lao Cond ExBd", "Noto Looped Lao Cond ExLt", "Noto Looped Lao Cond Lt", "Noto Looped Lao Cond Med", "Noto Looped Lao Cond SmBd", "Noto Looped Lao Cond Thin", "Noto Looped Lao Condensed", "Noto Looped Lao ExCd Blk", "Noto Looped Lao ExCd Bold", "Noto Looped Lao ExCd ExBd", "Noto Looped Lao ExCd ExLt", "Noto Looped Lao ExCd Lt", "Noto Looped Lao ExCd Med", "Noto Looped Lao ExCd SmBd", "Noto Looped Lao ExCd Thin", "Noto Looped Lao ExtLight", "Noto Looped Lao ExtraBold", "Noto Looped Lao ExtraCond", "Noto Looped Lao Light", "Noto Looped Lao Medium", "Noto Looped Lao SemiBold", "Noto Looped Lao SemiCond", "Noto Looped Lao SmCd Blk", "Noto Looped Lao SmCd Bold", "Noto Looped Lao SmCd ExBd", "Noto Looped Lao SmCd ExtLt", "Noto Looped Lao SmCd Lt", "Noto Looped Lao SmCd Med", "Noto Looped Lao SmCd SmBd", "Noto Looped Lao SmCd Thin", "Noto Looped Lao Thin", "Noto Looped Lao UI", "Noto Looped Thai", "Noto Looped Thai Black", "Noto Looped Thai Cond Blk", "Noto Looped Thai Cond Bold", "Noto Looped Thai Cond ExBd", "Noto Looped Thai Cond ExLt", "Noto Looped Thai Cond Lt", "Noto Looped Thai Cond Med", "Noto Looped Thai Cond SmBd", "Noto Looped Thai Cond Thin", "Noto Looped Thai Condensed", "Noto Looped Thai ExCd Blk", "Noto Looped Thai ExCd Bold", "Noto Looped Thai ExCd ExBd", "Noto Looped Thai ExCd ExLt", "Noto Looped Thai ExCd Lt", "Noto Looped Thai ExCd Med", "Noto Looped Thai ExCd SmBd", "Noto Looped Thai ExCd Thin", "Noto Looped Thai ExtLight", "Noto Looped Thai ExtraBold", "Noto Looped Thai ExtraCond", "Noto Looped Thai Light", "Noto Looped Thai Medium", "Noto Looped Thai SemiBold", "Noto Looped Thai SemiCond", "Noto Looped Thai SmCd Blk", "Noto Looped Thai SmCd Bold", "Noto Looped Thai SmCd ExBd", "Noto Looped Thai SmCd ExLt", "Noto Looped Thai SmCd Lt", "Noto Looped Thai SmCd Med", "Noto Looped Thai SmCd SmBd", "Noto Looped Thai SmCd Thin", "Noto Looped Thai Thin", "Noto Looped Thai UI", "Noto Mono", "Noto Music", "Noto Naskh Arabic", "Noto Naskh Arabic Medium", "Noto Naskh Arabic Semi Bold", "Noto Naskh Arabic UI", "Noto Nastaliq Urdu", "Noto Rashi Hebrew", "Noto Sans", "Noto Sans Adlam", "Noto Sans Adlam Unjoined", "Noto Sans Anatolian Hieroglyphs", "Noto Sans Arabic", "Noto Sans Arabic Blk", "Noto Sans Arabic Cond", "Noto Sans Arabic Cond Blk", "Noto Sans Arabic Cond ExtBd", "Noto Sans Arabic Cond ExtLt", "Noto Sans Arabic Cond Light", "Noto Sans Arabic Cond Med", "Noto Sans Arabic Cond SemBd", "Noto Sans Arabic Cond Thin", "Noto Sans Arabic ExtBd", "Noto Sans Arabic ExtCond", "Noto Sans Arabic ExtCond Blk", "Noto Sans Arabic ExtCond ExtBd", "Noto Sans Arabic ExtCond ExtLt", "Noto Sans Arabic ExtCond Light", "Noto Sans Arabic ExtCond Med", "Noto Sans Arabic ExtCond SemBd", "Noto Sans Arabic ExtCond Thin", "Noto Sans Arabic ExtLt", "Noto Sans Arabic Light", "Noto Sans Arabic Med", "Noto Sans Arabic SemBd", "Noto Sans Arabic SemCond", "Noto Sans Arabic SemCond Blk", "Noto Sans Arabic SemCond ExtBd", "Noto Sans Arabic SemCond ExtLt", "Noto Sans Arabic SemCond Light", "Noto Sans Arabic SemCond Med", "Noto Sans Arabic SemCond SemBd", "Noto Sans Arabic SemCond Thin", "Noto Sans Arabic Thin", "Noto Sans Arabic UI", "Noto Sans Armenian", "Noto Sans Armenian Black", "Noto Sans Armenian Condensed", "Noto Sans Armenian Condensed Black", "Noto Sans Armenian Condensed ExtraBold", "Noto Sans Armenian Condensed ExtraLight", "Noto Sans Armenian Condensed Light", "Noto Sans Armenian Condensed Medium", "Noto Sans Armenian Condensed SemiBold", "Noto Sans Armenian Condensed Thin", "Noto Sans Armenian ExtraBold", "Noto Sans Armenian ExtraCondensed", "Noto Sans Armenian ExtraCondensed Black", "Noto Sans Armenian ExtraCondensed ExtraBold", "Noto Sans Armenian ExtraCondensed ExtraLight", "Noto Sans Armenian ExtraCondensed Light", "Noto Sans Armenian ExtraCondensed Medium", "Noto Sans Armenian ExtraCondensed SemiBold", "Noto Sans Armenian ExtraCondensed Thin", "Noto Sans Armenian ExtraLight", "Noto Sans Armenian Light", "Noto Sans Armenian Medium", "Noto Sans Armenian SemiBold", "Noto Sans Armenian SemiCondensed", "Noto Sans Armenian SemiCondensed Black", "Noto Sans Armenian SemiCondensed ExtraBold", "Noto Sans Armenian SemiCondensed ExtraLight", "Noto Sans Armenian SemiCondensed Light", "Noto Sans Armenian SemiCondensed Medium", "Noto Sans Armenian SemiCondensed SemiBold", "Noto Sans Armenian SemiCondensed Thin", "Noto Sans Armenian Thin", "Noto Sans Avestan", "Noto Sans Balinese", "Noto Sans Balinese Medium", "Noto Sans Balinese SemiBold", "Noto Sans Bamum", "Noto Sans Bamum Medium", "Noto Sans Bamum SemiBold", "Noto Sans Bassa Vah", "Noto Sans Batak", "Noto Sans Bengali", "Noto Sans Bengali Black", "Noto Sans Bengali Condensed", "Noto Sans Bengali ExtraBold", "Noto Sans Bengali ExtraCondensed", "Noto Sans Bengali ExtraLight", "Noto Sans Bengali Light", "Noto Sans Bengali Medium", "Noto Sans Bengali SemiBold", "Noto Sans Bengali SemiCondensed", "Noto Sans Bengali Thin", "Noto Sans Bengali UI", "Noto Sans Bhaiksuki", "Noto Sans Black", "Noto Sans Brahmi", "Noto Sans Buginese", "Noto Sans Buhid", "Noto Sans CanAborig Bk", "Noto Sans CanAborig Lt", "Noto Sans CanAborig Md", "Noto Sans CanAborig SmBd", "Noto Sans CanAborig Th", "Noto Sans CanAborig XBd", "Noto Sans CanAborig XLt", "Noto Sans Canadian Aboriginal", "Noto Sans Carian", "Noto Sans Caucasian Albanian", "Noto Sans Chakma", "Noto Sans Cham", "Noto Sans Cham Blk", "Noto Sans Cham ExtBd", "Noto Sans Cham ExtLt", "Noto Sans Cham Light", "Noto Sans Cham Med", "Noto Sans Cham SemBd", "Noto Sans Cham Thin", "Noto Sans Cherokee", "Noto Sans Cherokee Blk", "Noto Sans Cherokee ExtBd", "Noto Sans Cherokee ExtLt", "Noto Sans Cherokee Light", "Noto Sans Cherokee Med", "Noto Sans Cherokee SemBd", "Noto Sans Cherokee Thin", "Noto Sans Condensed", "Noto Sans Condensed Black", "Noto Sans Condensed ExtraBold", "Noto Sans Condensed ExtraLight", "Noto Sans Condensed Light", "Noto Sans Condensed Medium", "Noto Sans Condensed SemiBold", "Noto Sans Condensed Thin", "Noto Sans Coptic", "Noto Sans Cuneiform", "Noto Sans Cypriot", "Noto Sans Deseret", "Noto Sans Devanagari", "Noto Sans Devanagari Black", "Noto Sans Devanagari Condensed", "Noto Sans Devanagari Condensed Black", "Noto Sans Devanagari Condensed ExtraBold", "Noto Sans Devanagari Condensed ExtraLight", "Noto Sans Devanagari Condensed Light", "Noto Sans Devanagari Condensed Medium", "Noto Sans Devanagari Condensed SemiBold", "Noto Sans Devanagari Condensed Thin", "Noto Sans Devanagari ExtraBold", "Noto Sans Devanagari ExtraCondensed", "Noto Sans Devanagari ExtraCondensed Black", "Noto Sans Devanagari ExtraCondensed ExtraBold", "Noto Sans Devanagari ExtraCondensed ExtraLight", "Noto Sans Devanagari ExtraCondensed Light", "Noto Sans Devanagari ExtraCondensed Medium", "Noto Sans Devanagari ExtraCondensed SemiBold", "Noto Sans Devanagari ExtraCondensed Thin", "Noto Sans Devanagari ExtraLight", "Noto Sans Devanagari Light", "Noto Sans Devanagari Medium", "Noto Sans Devanagari SemiBold", "Noto Sans Devanagari SemiCondensed", "Noto Sans Devanagari SemiCondensed Black", "Noto Sans Devanagari SemiCondensed ExtraBold", "Noto Sans Devanagari SemiCondensed ExtraLight", "Noto Sans Devanagari SemiCondensed Light", "Noto Sans Devanagari SemiCondensed Medium", "Noto Sans Devanagari SemiCondensed SemiBold", "Noto Sans Devanagari SemiCondensed Thin", "Noto Sans Devanagari Thin", "Noto Sans Devanagari UI", "Noto Sans Display", "Noto Sans Display Black", "Noto Sans Display Condensed", "Noto Sans Display Condensed Black", "Noto Sans Display Condensed ExtraBold", "Noto Sans Display Condensed ExtraLight", "Noto Sans Display Condensed Light", "Noto Sans Display Condensed Medium", "Noto Sans Display Condensed SemiBold", "Noto Sans Display Condensed Thin", "Noto Sans Display ExtraBold", "Noto Sans Display ExtraCondensed", "Noto Sans Display ExtraCondensed Black", "Noto Sans Display ExtraCondensed ExtraBold", "Noto Sans Display ExtraCondensed ExtraLight", "Noto Sans Display ExtraCondensed Light", "Noto Sans Display ExtraCondensed Medium", "Noto Sans Display ExtraCondensed SemiBold", "Noto Sans Display ExtraCondensed Thin", "Noto Sans Display ExtraLight", "Noto Sans Display Light", "Noto Sans Display Medium", "Noto Sans Display SemiBold", "Noto Sans Display SemiCondensed", "Noto Sans Display SemiCondensed Black", "Noto Sans Display SemiCondensed ExtraBold", "Noto Sans Display SemiCondensed ExtraLight", "Noto Sans Display SemiCondensed Light", "Noto Sans Display SemiCondensed Medium", "Noto Sans Display SemiCondensed SemiBold", "Noto Sans Display SemiCondensed Thin", "Noto Sans Display Thin", "Noto Sans Duployan", "Noto Sans Egyptian Hieroglyphs", "Noto Sans Elbasan", "Noto Sans Elymaic", "Noto Sans Ethiopic", "Noto Sans Ethiopic Blk", "Noto Sans Ethiopic Cond", "Noto Sans Ethiopic Cond Blk", "Noto Sans Ethiopic Cond ExtBd", "Noto Sans Ethiopic Cond ExtLt", "Noto Sans Ethiopic Cond Light", "Noto Sans Ethiopic Cond Med", "Noto Sans Ethiopic Cond SemBd", "Noto Sans Ethiopic Cond Thin", "Noto Sans Ethiopic ExtBd", "Noto Sans Ethiopic ExtCond", "Noto Sans Ethiopic ExtCond Blk", "Noto Sans Ethiopic ExtCond ExtBd", "Noto Sans Ethiopic ExtCond ExtLt", "Noto Sans Ethiopic ExtCond Light", "Noto Sans Ethiopic ExtCond Med", "Noto Sans Ethiopic ExtCond SemBd", "Noto Sans Ethiopic ExtCond Thin", "Noto Sans Ethiopic ExtLt", "Noto Sans Ethiopic Light", "Noto Sans Ethiopic Med", "Noto Sans Ethiopic SemBd", "Noto Sans Ethiopic SemCond", "Noto Sans Ethiopic SemCond Blk", "Noto Sans Ethiopic SemCond ExtBd", "Noto Sans Ethiopic SemCond ExtLt", "Noto Sans Ethiopic SemCond Light", "Noto Sans Ethiopic SemCond Med", "Noto Sans Ethiopic SemCond SemBd", "Noto Sans Ethiopic SemCond Thin", "Noto Sans Ethiopic Thin", "Noto Sans ExtraBold", "Noto Sans ExtraCondensed", "Noto Sans ExtraCondensed Black", "Noto Sans ExtraCondensed ExtraBold", "Noto Sans ExtraCondensed ExtraLight", "Noto Sans ExtraCondensed Light", "Noto Sans ExtraCondensed Medium", "Noto Sans ExtraCondensed SemiBold", "Noto Sans ExtraCondensed Thin", "Noto Sans ExtraLight", "Noto Sans Georgian", "Noto Sans Georgian Blk", "Noto Sans Georgian Cond", "Noto Sans Georgian Cond Blk", "Noto Sans Georgian Cond ExtBd", "Noto Sans Georgian Cond ExtLt", "Noto Sans Georgian Cond Light", "Noto Sans Georgian Cond Med", "Noto Sans Georgian Cond SemBd", "Noto Sans Georgian Cond Thin", "Noto Sans Georgian ExtBd", "Noto Sans Georgian ExtCond", "Noto Sans Georgian ExtCond Blk", "Noto Sans Georgian ExtCond ExtBd", "Noto Sans Georgian ExtCond ExtLt", "Noto Sans Georgian ExtCond Light", "Noto Sans Georgian ExtCond Med", "Noto Sans Georgian ExtCond SemBd", "Noto Sans Georgian ExtCond Thin", "Noto Sans Georgian ExtLt", "Noto Sans Georgian Light", "Noto Sans Georgian Med", "Noto Sans Georgian SemBd", "Noto Sans Georgian SemCond", "Noto Sans Georgian SemCond Blk", "Noto Sans Georgian SemCond ExtBd", "Noto Sans Georgian SemCond ExtLt", "Noto Sans Georgian SemCond Light", "Noto Sans Georgian SemCond Med", "Noto Sans Georgian SemCond SemBd", "Noto Sans Georgian SemCond Thin", "Noto Sans Georgian Thin", "Noto Sans Glagolitic", "Noto Sans Gothic", "Noto Sans Grantha", "Noto Sans Gujarati", "Noto Sans Gujarati Black", "Noto Sans Gujarati Condensed", "Noto Sans Gujarati Condensed Black", "Noto Sans Gujarati Condensed ExtraBold", "Noto Sans Gujarati Condensed ExtraLight", "Noto Sans Gujarati Condensed Light", "Noto Sans Gujarati Condensed Medium", "Noto Sans Gujarati Condensed SemiBold", "Noto Sans Gujarati Condensed Thin", "Noto Sans Gujarati ExtraBold", "Noto Sans Gujarati ExtraCondensed", "Noto Sans Gujarati ExtraCondensed Black", "Noto Sans Gujarati ExtraCondensed ExtraBold", "Noto Sans Gujarati ExtraCondensed ExtraLight", "Noto Sans Gujarati ExtraCondensed Light", "Noto Sans Gujarati ExtraCondensed Medium", "Noto Sans Gujarati ExtraCondensed SemiBold", "Noto Sans Gujarati ExtraCondensed Thin", "Noto Sans Gujarati ExtraLight", "Noto Sans Gujarati Light", "Noto Sans Gujarati Medium", "Noto Sans Gujarati SemiBold", "Noto Sans Gujarati SemiCondensed", "Noto Sans Gujarati SemiCondensed Black", "Noto Sans Gujarati SemiCondensed ExtraBold", "Noto Sans Gujarati SemiCondensed ExtraLight", "Noto Sans Gujarati SemiCondensed Light", "Noto Sans Gujarati SemiCondensed Medium", "Noto Sans Gujarati SemiCondensed SemiBold", "Noto Sans Gujarati SemiCondensed Thin", "Noto Sans Gujarati Thin", "Noto Sans Gujarati UI", "Noto Sans Gunjala Gondi", "Noto Sans Gurmukhi", "Noto Sans Gurmukhi Black", "Noto Sans Gurmukhi Condensed", "Noto Sans Gurmukhi Condensed Black", "Noto Sans Gurmukhi Condensed ExtraBold", "Noto Sans Gurmukhi Condensed ExtraLight", "Noto Sans Gurmukhi Condensed Light", "Noto Sans Gurmukhi Condensed Medium", "Noto Sans Gurmukhi Condensed SemiBold", "Noto Sans Gurmukhi Condensed Thin", "Noto Sans Gurmukhi ExtraBold", "Noto Sans Gurmukhi ExtraCondensed", "Noto Sans Gurmukhi ExtraCondensed Black", "Noto Sans Gurmukhi ExtraCondensed ExtraBold", "Noto Sans Gurmukhi ExtraCondensed ExtraLight", "Noto Sans Gurmukhi ExtraCondensed Light", "Noto Sans Gurmukhi ExtraCondensed Medium", "Noto Sans Gurmukhi ExtraCondensed SemiBold", "Noto Sans Gurmukhi ExtraCondensed Thin", "Noto Sans Gurmukhi ExtraLight", "Noto Sans Gurmukhi Light", "Noto Sans Gurmukhi Medium", "Noto Sans Gurmukhi SemiBold", "Noto Sans Gurmukhi SemiCondensed", "Noto Sans Gurmukhi SemiCondensed Black", "Noto Sans Gurmukhi SemiCondensed ExtraBold", "Noto Sans Gurmukhi SemiCondensed ExtraLight", "Noto Sans Gurmukhi SemiCondensed Light", "Noto Sans Gurmukhi SemiCondensed Medium", "Noto Sans Gurmukhi SemiCondensed SemiBold", "Noto Sans Gurmukhi SemiCondensed Thin", "Noto Sans Gurmukhi Thin", "Noto Sans Gurmukhi UI", "Noto Sans Hanifi Rohingya", "Noto Sans Hanifi Rohingya Medium", "Noto Sans Hanifi Rohingya SemiBold", "Noto Sans Hanunoo", "Noto Sans Hatran", "Noto Sans Hebrew", "Noto Sans Hebrew Blk", "Noto Sans Hebrew Cond", "Noto Sans Hebrew Cond Blk", "Noto Sans Hebrew Cond ExtBd", "Noto Sans Hebrew Cond ExtLt", "Noto Sans Hebrew Cond Light", "Noto Sans Hebrew Cond Med", "Noto Sans Hebrew Cond SemBd", "Noto Sans Hebrew Cond Thin", "Noto Sans Hebrew ExtBd", "Noto Sans Hebrew ExtCond", "Noto Sans Hebrew ExtCond Blk", "Noto Sans Hebrew ExtCond ExtBd", "Noto Sans Hebrew ExtCond ExtLt", "Noto Sans Hebrew ExtCond Light", "Noto Sans Hebrew ExtCond Med", "Noto Sans Hebrew ExtCond SemBd", "Noto Sans Hebrew ExtCond Thin", "Noto Sans Hebrew ExtLt", "Noto Sans Hebrew Light", "Noto Sans Hebrew Med", "Noto Sans Hebrew SemBd", "Noto Sans Hebrew SemCond", "Noto Sans Hebrew SemCond Blk", "Noto Sans Hebrew SemCond ExtBd", "Noto Sans Hebrew SemCond ExtLt", "Noto Sans Hebrew SemCond Light", "Noto Sans Hebrew SemCond Med", "Noto Sans Hebrew SemCond SemBd", "Noto Sans Hebrew SemCond Thin", "Noto Sans Hebrew Thin", "Noto Sans Imperial Aramaic", "Noto Sans Indic Siyaq Numbers", "Noto Sans Inscriptional Pahlavi", "Noto Sans Inscriptional Parthian", "Noto Sans Javanese", "Noto Sans Kaithi", "Noto Sans Kannada", "Noto Sans Kannada Black", "Noto Sans Kannada Condensed", "Noto Sans Kannada Condensed Black", "Noto Sans Kannada Condensed ExtraBold", "Noto Sans Kannada Condensed ExtraLight", "Noto Sans Kannada Condensed Light", "Noto Sans Kannada Condensed Medium", "Noto Sans Kannada Condensed SemiBold", "Noto Sans Kannada Condensed Thin", "Noto Sans Kannada ExtraBold", "Noto Sans Kannada ExtraCondensed", "Noto Sans Kannada ExtraCondensed Black", "Noto Sans Kannada ExtraCondensed ExtraBold", "Noto Sans Kannada ExtraCondensed ExtraLight", "Noto Sans Kannada ExtraCondensed Light", "Noto Sans Kannada ExtraCondensed Medium", "Noto Sans Kannada ExtraCondensed SemiBold", "Noto Sans Kannada ExtraCondensed Thin", "Noto Sans Kannada ExtraLight", "Noto Sans Kannada Light", "Noto Sans Kannada Medium", "Noto Sans Kannada SemiBold", "Noto Sans Kannada SemiCondensed", "Noto Sans Kannada SemiCondensed Black", "Noto Sans Kannada SemiCondensed ExtraBold", "Noto Sans Kannada SemiCondensed ExtraLight", "Noto Sans Kannada SemiCondensed Light", "Noto Sans Kannada SemiCondensed Medium", "Noto Sans Kannada SemiCondensed SemiBold", "Noto Sans Kannada SemiCondensed Thin", "Noto Sans Kannada Thin", "Noto Sans Kannada UI", "Noto Sans Kayah Li", "Noto Sans Kayah Li Medium", "Noto Sans Kayah Li SemiBold", "Noto Sans Kharoshthi", "Noto Sans Khmer", "Noto Sans Khmer Black", "Noto Sans Khmer Condensed", "Noto Sans Khmer Condensed Black", "Noto Sans Khmer Condensed ExtraBold", "Noto Sans Khmer Condensed ExtraLight", "Noto Sans Khmer Condensed Light", "Noto Sans Khmer Condensed Medium", "Noto Sans Khmer Condensed SemiBold", "Noto Sans Khmer Condensed Thin", "Noto Sans Khmer ExtraBold", "Noto Sans Khmer ExtraCondensed", "Noto Sans Khmer ExtraCondensed Black", "Noto Sans Khmer ExtraCondensed ExtraBold", "Noto Sans Khmer ExtraCondensed ExtraLight", "Noto Sans Khmer ExtraCondensed Light", "Noto Sans Khmer ExtraCondensed Medium", "Noto Sans Khmer ExtraCondensed SemiBold", "Noto Sans Khmer ExtraCondensed Thin", "Noto Sans Khmer ExtraLight", "Noto Sans Khmer Light", "Noto Sans Khmer Medium", "Noto Sans Khmer SemiBold", "Noto Sans Khmer SemiCondensed", "Noto Sans Khmer SemiCondensed Black", "Noto Sans Khmer SemiCondensed ExtraBold", "Noto Sans Khmer SemiCondensed ExtraLight", "Noto Sans Khmer SemiCondensed Light", "Noto Sans Khmer SemiCondensed Medium", "Noto Sans Khmer SemiCondensed SemiBold", "Noto Sans Khmer SemiCondensed Thin", "Noto Sans Khmer Thin", "Noto Sans Khmer UI", "Noto Sans Khojki", "Noto Sans Khudawadi", "Noto Sans Lao", "Noto Sans Lao Blk", "Noto Sans Lao Cond", "Noto Sans Lao Cond Blk", "Noto Sans Lao Cond ExtBd", "Noto Sans Lao Cond ExtLt", "Noto Sans Lao Cond Light", "Noto Sans Lao Cond Med", "Noto Sans Lao Cond SemBd", "Noto Sans Lao Cond Thin", "Noto Sans Lao ExtBd", "Noto Sans Lao ExtCond", "Noto Sans Lao ExtCond Blk", "Noto Sans Lao ExtCond ExtBd", "Noto Sans Lao ExtCond ExtLt", "Noto Sans Lao ExtCond Light", "Noto Sans Lao ExtCond Med", "Noto Sans Lao ExtCond SemBd", "Noto Sans Lao ExtCond Thin", "Noto Sans Lao ExtLt", "Noto Sans Lao Light", "Noto Sans Lao Med", "Noto Sans Lao SemBd", "Noto Sans Lao SemCond", "Noto Sans Lao SemCond Blk", "Noto Sans Lao SemCond ExtBd", "Noto Sans Lao SemCond ExtLt", "Noto Sans Lao SemCond Light", "Noto Sans Lao SemCond Med", "Noto Sans Lao SemCond SemBd", "Noto Sans Lao SemCond Thin", "Noto Sans Lao Thin", "Noto Sans Lao UI", "Noto Sans Lepcha", "Noto Sans Light", "Noto Sans Limbu", "Noto Sans Linear A", "Noto Sans Linear B", "Noto Sans Lisu", "Noto Sans Lisu Medium", "Noto Sans Lisu Semi Bold", "Noto Sans Lycian", "Noto Sans Lydian", "Noto Sans Mahajani", "Noto Sans Malayalam", "Noto Sans Malayalam Black", "Noto Sans Malayalam Condensed", "Noto Sans Malayalam Condensed Black", "Noto Sans Malayalam Condensed ExtraBold", "Noto Sans Malayalam Condensed ExtraLight", "Noto Sans Malayalam Condensed Light", "Noto Sans Malayalam Condensed Medium", "Noto Sans Malayalam Condensed SemiBold", "Noto Sans Malayalam Condensed Thin", "Noto Sans Malayalam ExtraBold", "Noto Sans Malayalam ExtraCondensed", "Noto Sans Malayalam ExtraCondensed Black", "Noto Sans Malayalam ExtraCondensed ExtraBold", "Noto Sans Malayalam ExtraCondensed ExtraLight", "Noto Sans Malayalam ExtraCondensed Light", "Noto Sans Malayalam ExtraCondensed Medium", "Noto Sans Malayalam ExtraCondensed SemiBold", "Noto Sans Malayalam ExtraCondensed Thin", "Noto Sans Malayalam ExtraLight", "Noto Sans Malayalam Light", "Noto Sans Malayalam Medium", "Noto Sans Malayalam SemiBold", "Noto Sans Malayalam SemiCondensed", "Noto Sans Malayalam SemiCondensed Black", "Noto Sans Malayalam SemiCondensed ExtraBold", "Noto Sans Malayalam SemiCondensed ExtraLight", "Noto Sans Malayalam SemiCondensed Light", "Noto Sans Malayalam SemiCondensed Medium", "Noto Sans Malayalam SemiCondensed SemiBold", "Noto Sans Malayalam SemiCondensed Thin", "Noto Sans Malayalam Thin", "Noto Sans Malayalam UI", "Noto Sans Mandaic", "Noto Sans Manichaean", "Noto Sans Marchen", "Noto Sans Masaram Gondi", "Noto Sans Math", "Noto Sans Mayan Numerals", "Noto Sans Medefaidrin", "Noto Sans Medefaidrin Medium", "Noto Sans Medefaidrin SemiBold", "Noto Sans Medium", "Noto Sans Meetei Mayek", "Noto Sans MeeteiMayek Black", "Noto Sans MeeteiMayek ExtraBold", "Noto Sans MeeteiMayek ExtraLight", "Noto Sans MeeteiMayek Light", "Noto Sans MeeteiMayek Medium", "Noto Sans MeeteiMayek SemiBold", "Noto Sans MeeteiMayek Thin", "Noto Sans Mende Kikakui", "Noto Sans Meroitic", "Noto Sans Miao", "Noto Sans Modi", "Noto Sans Mongolian", "Noto Sans Mono", "Noto Sans Mono Black", "Noto Sans Mono Condensed", "Noto Sans Mono Condensed Black", "Noto Sans Mono Condensed ExtraBold", "Noto Sans Mono Condensed ExtraLight", "Noto Sans Mono Condensed Light", "Noto Sans Mono Condensed Medium", "Noto Sans Mono Condensed SemiBold", "Noto Sans Mono Condensed Thin", "Noto Sans Mono ExtraBold", "Noto Sans Mono ExtraCondensed", "Noto Sans Mono ExtraCondensed Black", "Noto Sans Mono ExtraCondensed ExtraBold", "Noto Sans Mono ExtraCondensed ExtraLight", "Noto Sans Mono ExtraCondensed Light", "Noto Sans Mono ExtraCondensed Medium", "Noto Sans Mono ExtraCondensed SemiBold", "Noto Sans Mono ExtraCondensed Thin", "Noto Sans Mono ExtraLight", "Noto Sans Mono Light", "Noto Sans Mono Medium", "Noto Sans Mono SemiBold", "Noto Sans Mono SemiCondensed", "Noto Sans Mono SemiCondensed Black", "Noto Sans Mono SemiCondensed ExtraBold", "Noto Sans Mono SemiCondensed ExtraLight", "Noto Sans Mono SemiCondensed Light", "Noto Sans Mono SemiCondensed Medium", "Noto Sans Mono SemiCondensed SemiBold", "Noto Sans Mono SemiCondensed Thin", "Noto Sans Mono Thin", "Noto Sans Mro", "Noto Sans Multani", "Noto Sans Myanmar", "Noto Sans Myanmar Blk", "Noto Sans Myanmar Cond", "Noto Sans Myanmar Cond Blk", "Noto Sans Myanmar Cond ExtBd", "Noto Sans Myanmar Cond ExtLt", "Noto Sans Myanmar Cond Light", "Noto Sans Myanmar Cond Med", "Noto Sans Myanmar Cond SemBd", "Noto Sans Myanmar Cond Thin", "Noto Sans Myanmar ExtBd", "Noto Sans Myanmar ExtCond", "Noto Sans Myanmar ExtCond Blk", "Noto Sans Myanmar ExtCond ExtBd", "Noto Sans Myanmar ExtCond ExtLt", "Noto Sans Myanmar ExtCond Light", "Noto Sans Myanmar ExtCond Med", "Noto Sans Myanmar ExtCond SemBd", "Noto Sans Myanmar ExtCond Thin", "Noto Sans Myanmar ExtLt", "Noto Sans Myanmar Light", "Noto Sans Myanmar Med", "Noto Sans Myanmar SemBd", "Noto Sans Myanmar SemCond", "Noto Sans Myanmar SemCond Blk", "Noto Sans Myanmar SemCond ExtBd", "Noto Sans Myanmar SemCond ExtLt", "Noto Sans Myanmar SemCond Light", "Noto Sans Myanmar SemCond Med", "Noto Sans Myanmar SemCond SemBd", "Noto Sans Myanmar SemCond Thin", "Noto Sans Myanmar Thin", "Noto Sans Myanmar UI", "Noto Sans Nabataean", "Noto Sans New Tai Lue", "Noto Sans Newa", "Noto Sans NKo", "Noto Sans Nushu", "Noto Sans Ogham", "Noto Sans Ol Chiki", "Noto Sans Ol Chiki Medium", "Noto Sans Ol Chiki SemiBold", "Noto Sans Old Hungarian", "Noto Sans Old Italic", "Noto Sans Old North Arabian", "Noto Sans Old Permic", "Noto Sans Old Persian", "Noto Sans Old Sogdian", "Noto Sans Old South Arabian", "Noto Sans Old Turkic", "Noto Sans Oriya", "Noto Sans Oriya Blk", "Noto Sans Oriya Cond", "Noto Sans Oriya Cond Blk", "Noto Sans Oriya Cond Bold", "Noto Sans Oriya Cond Thin", "Noto Sans Oriya ExtCond", "Noto Sans Oriya ExtCond Blk", "Noto Sans Oriya ExtCond Bold", "Noto Sans Oriya ExtCond Thin", "Noto Sans Oriya Thin", "Noto Sans Oriya UI", "Noto Sans Osage", "Noto Sans Osmanya", "Noto Sans Pahawh Hmong", "Noto Sans Palmyrene", "Noto Sans Pau Cin Hau", "Noto Sans PhagsPa", "Noto Sans Phoenician", "Noto Sans Psalter Pahlavi", "Noto Sans Rejang", "Noto Sans Runic", "Noto Sans Samaritan", "Noto Sans Saurashtra", "Noto Sans SemiBold", "Noto Sans SemiCondensed", "Noto Sans SemiCondensed Black", "Noto Sans SemiCondensed ExtraBold", "Noto Sans SemiCondensed ExtraLight", "Noto Sans SemiCondensed Light", "Noto Sans SemiCondensed Medium", "Noto Sans SemiCondensed SemiBold", "Noto Sans SemiCondensed Thin", "Noto Sans Sharada", "Noto Sans Shavian", "Noto Sans Siddham", "Noto Sans SignWriting", "Noto Sans Sinhala", "Noto Sans Sinhala Black", "Noto Sans Sinhala Condensed", "Noto Sans Sinhala Condensed Black", "Noto Sans Sinhala Condensed ExtraBold", "Noto Sans Sinhala Condensed ExtraLight", "Noto Sans Sinhala Condensed Light", "Noto Sans Sinhala Condensed Medium", "Noto Sans Sinhala Condensed SemiBold", "Noto Sans Sinhala Condensed Thin", "Noto Sans Sinhala ExtraBold", "Noto Sans Sinhala ExtraCondensed", "Noto Sans Sinhala ExtraCondensed Black", "Noto Sans Sinhala ExtraCondensed ExtraBold", "Noto Sans Sinhala ExtraCondensed ExtraLight", "Noto Sans Sinhala ExtraCondensed Light", "Noto Sans Sinhala ExtraCondensed Medium", "Noto Sans Sinhala ExtraCondensed SemiBold", "Noto Sans Sinhala ExtraCondensed Thin", "Noto Sans Sinhala ExtraLight", "Noto Sans Sinhala Light", "Noto Sans Sinhala Medium", "Noto Sans Sinhala SemiBold", "Noto Sans Sinhala SemiCondensed", "Noto Sans Sinhala SemiCondensed Black", "Noto Sans Sinhala SemiCondensed ExtraBold", "Noto Sans Sinhala SemiCondensed ExtraLight", "Noto Sans Sinhala SemiCondensed Light", "Noto Sans Sinhala SemiCondensed Medium", "Noto Sans Sinhala SemiCondensed SemiBold", "Noto Sans Sinhala SemiCondensed Thin", "Noto Sans Sinhala Thin", "Noto Sans Sinhala UI", "Noto Sans Sogdian", "Noto Sans Sora Sompeng", "Noto Sans Sora Sompeng Medium", "Noto Sans Sora Sompeng Semi Bold", "Noto Sans Soyombo", "Noto Sans Sundanese", "Noto Sans Syloti Nagri", "Noto Sans Symbols", "Noto Sans Symbols Black", "Noto Sans Symbols ExtraBold", "Noto Sans Symbols ExtraLight", "Noto Sans Symbols Light", "Noto Sans Symbols Medium", "Noto Sans Symbols SemiBold", "Noto Sans Symbols Thin", "Noto Sans Symbols2", "Noto Sans Syriac", "Noto Sans Syriac Black", "Noto Sans Syriac Thin", "Noto Sans Tagalog", "Noto Sans Tagbanwa", "Noto Sans Tai Le", "Noto Sans Tai Tham", "Noto Sans Tai Tham Medium", "Noto Sans Tai Tham SemiBold", "Noto Sans Tai Viet", "Noto Sans Takri", "Noto Sans Tamil", "Noto Sans Tamil Black", "Noto Sans Tamil Condensed", "Noto Sans Tamil Condensed Black", "Noto Sans Tamil Condensed ExtraBold", "Noto Sans Tamil Condensed ExtraLight", "Noto Sans Tamil Condensed Light", "Noto Sans Tamil Condensed Medium", "Noto Sans Tamil Condensed SemiBold", "Noto Sans Tamil Condensed Thin", "Noto Sans Tamil ExtraBold", "Noto Sans Tamil ExtraCondensed", "Noto Sans Tamil ExtraCondensed Black", "Noto Sans Tamil ExtraCondensed ExtraBold", "Noto Sans Tamil ExtraCondensed ExtraLight", "Noto Sans Tamil ExtraCondensed Light", "Noto Sans Tamil ExtraCondensed Medium", "Noto Sans Tamil ExtraCondensed SemiBold", "Noto Sans Tamil ExtraCondensed Thin", "Noto Sans Tamil ExtraLight", "Noto Sans Tamil Light", "Noto Sans Tamil Medium", "Noto Sans Tamil SemiBold", "Noto Sans Tamil SemiCondensed", "Noto Sans Tamil SemiCondensed Black", "Noto Sans Tamil SemiCondensed ExtraBold", "Noto Sans Tamil SemiCondensed ExtraLight", "Noto Sans Tamil SemiCondensed Light", "Noto Sans Tamil SemiCondensed Medium", "Noto Sans Tamil SemiCondensed SemiBold", "Noto Sans Tamil SemiCondensed Thin", "Noto Sans Tamil Supplement", "Noto Sans Tamil Thin", "Noto Sans Tamil UI", "Noto Sans Telugu", "Noto Sans Telugu Black", "Noto Sans Telugu Condensed", "Noto Sans Telugu Condensed Black", "Noto Sans Telugu Condensed ExtraBold", "Noto Sans Telugu Condensed ExtraLight", "Noto Sans Telugu Condensed Light", "Noto Sans Telugu Condensed Medium", "Noto Sans Telugu Condensed SemiBold", "Noto Sans Telugu Condensed Thin", "Noto Sans Telugu ExtraBold", "Noto Sans Telugu ExtraCondensed", "Noto Sans Telugu ExtraCondensed Black", "Noto Sans Telugu ExtraCondensed ExtraBold", "Noto Sans Telugu ExtraCondensed ExtraLight", "Noto Sans Telugu ExtraCondensed Light", "Noto Sans Telugu ExtraCondensed Medium", "Noto Sans Telugu ExtraCondensed SemiBold", "Noto Sans Telugu ExtraCondensed Thin", "Noto Sans Telugu ExtraLight", "Noto Sans Telugu Light", "Noto Sans Telugu Medium", "Noto Sans Telugu SemiBold", "Noto Sans Telugu SemiCondensed", "Noto Sans Telugu SemiCondensed Black", "Noto Sans Telugu SemiCondensed ExtraBold", "Noto Sans Telugu SemiCondensed ExtraLight", "Noto Sans Telugu SemiCondensed Light", "Noto Sans Telugu SemiCondensed Medium", "Noto Sans Telugu SemiCondensed SemiBold", "Noto Sans Telugu SemiCondensed Thin", "Noto Sans Telugu Thin", "Noto Sans Telugu UI", "Noto Sans Thaana", "Noto Sans Thaana Black", "Noto Sans Thaana ExtraBold", "Noto Sans Thaana ExtraLight", "Noto Sans Thaana Light", "Noto Sans Thaana Medium", "Noto Sans Thaana SemiBold", "Noto Sans Thaana Thin", "Noto Sans Thai", "Noto Sans Thai Blk", "Noto Sans Thai Cond", "Noto Sans Thai Cond Blk", "Noto Sans Thai Cond ExtBd", "Noto Sans Thai Cond ExtLt", "Noto Sans Thai Cond Light", "Noto Sans Thai Cond Med", "Noto Sans Thai Cond SemBd", "Noto Sans Thai Cond Thin", "Noto Sans Thai ExtBd", "Noto Sans Thai ExtCond", "Noto Sans Thai ExtCond Blk", "Noto Sans Thai ExtCond ExtBd", "Noto Sans Thai ExtCond ExtLt", "Noto Sans Thai ExtCond Light", "Noto Sans Thai ExtCond Med", "Noto Sans Thai ExtCond SemBd", "Noto Sans Thai ExtCond Thin", "Noto Sans Thai ExtLt", "Noto Sans Thai Light", "Noto Sans Thai Med", "Noto Sans Thai SemBd", "Noto Sans Thai SemCond", "Noto Sans Thai SemCond Blk", "Noto Sans Thai SemCond ExtBd", "Noto Sans Thai SemCond ExtLt", "Noto Sans Thai SemCond Light", "Noto Sans Thai SemCond Med", "Noto Sans Thai SemCond SemBd", "Noto Sans Thai SemCond Thin", "Noto Sans Thai Thin", "Noto Sans Thai UI", "Noto Sans Thin", "Noto Sans Tifinagh", "Noto Sans Tifinagh Adrar", "Noto Sans Tifinagh Agraw Imazighen", "Noto Sans Tifinagh Ahaggar", "Noto Sans Tifinagh Air", "Noto Sans Tifinagh APT", "Noto Sans Tifinagh Azawagh", "Noto Sans Tifinagh Ghat", "Noto Sans Tifinagh Hawad", "Noto Sans Tifinagh Rhissa Ixa", "Noto Sans Tifinagh SIL", "Noto Sans Tifinagh Tawellemmet", "Noto Sans Tirhuta", "Noto Sans Ugaritic", "Noto Sans Vai", "Noto Sans Wancho", "Noto Sans Warang Citi", "Noto Sans Yi", "Noto Sans Zanabazar Square", "Noto Serif", "Noto Serif Ahom", "Noto Serif Armenian", "Noto Serif Armenian Black", "Noto Serif Armenian Condensed", "Noto Serif Armenian Condensed Black", "Noto Serif Armenian Condensed ExtraBold", "Noto Serif Armenian Condensed ExtraLight", "Noto Serif Armenian Condensed Light", "Noto Serif Armenian Condensed Medium", "Noto Serif Armenian Condensed SemiBold", "Noto Serif Armenian Condensed Thin", "Noto Serif Armenian ExtraBold", "Noto Serif Armenian ExtraCondensed", "Noto Serif Armenian ExtraCondensed Black", "Noto Serif Armenian ExtraCondensed ExtraBold", "Noto Serif Armenian ExtraCondensed ExtraLight", "Noto Serif Armenian ExtraCondensed Light", "Noto Serif Armenian ExtraCondensed Medium", "Noto Serif Armenian ExtraCondensed SemiBold", "Noto Serif Armenian ExtraCondensed Thin", "Noto Serif Armenian ExtraLight", "Noto Serif Armenian Light", "Noto Serif Armenian Medium", "Noto Serif Armenian SemiBold", "Noto Serif Armenian SemiCondensed", "Noto Serif Armenian SemiCondensed Black", "Noto Serif Armenian SemiCondensed ExtraBold", "Noto Serif Armenian SemiCondensed ExtraLight", "Noto Serif Armenian SemiCondensed Light", "Noto Serif Armenian SemiCondensed Medium", "Noto Serif Armenian SemiCondensed SemiBold", "Noto Serif Armenian SemiCondensed Thin", "Noto Serif Armenian Thin", "Noto Serif Balinese", "Noto Serif Bengali", "Noto Serif Bengali Black", "Noto Serif Bengali Condensed", "Noto Serif Bengali Condensed Black", "Noto Serif Bengali Condensed ExtraBold", "Noto Serif Bengali Condensed ExtraLight", "Noto Serif Bengali Condensed Light", "Noto Serif Bengali Condensed Medium", "Noto Serif Bengali Condensed SemiBold", "Noto Serif Bengali Condensed Thin", "Noto Serif Bengali ExtraBold", "Noto Serif Bengali ExtraCondensed", "Noto Serif Bengali ExtraCondensed Black", "Noto Serif Bengali ExtraCondensed ExtraBold", "Noto Serif Bengali ExtraCondensed ExtraLight", "Noto Serif Bengali ExtraCondensed Light", "Noto Serif Bengali ExtraCondensed Medium", "Noto Serif Bengali ExtraCondensed SemiBold", "Noto Serif Bengali ExtraCondensed Thin", "Noto Serif Bengali ExtraLight", "Noto Serif Bengali Light", "Noto Serif Bengali Medium", "Noto Serif Bengali SemiBold", "Noto Serif Bengali SemiCondensed", "Noto Serif Bengali SemiCondensed Black", "Noto Serif Bengali SemiCondensed ExtraBold", "Noto Serif Bengali SemiCondensed ExtraLight", "Noto Serif Bengali SemiCondensed Light", "Noto Serif Bengali SemiCondensed Medium", "Noto Serif Bengali SemiCondensed SemiBold", "Noto Serif Bengali SemiCondensed Thin", "Noto Serif Bengali Thin", "Noto Serif Black", "Noto Serif Condensed", "Noto Serif Condensed Black", "Noto Serif Condensed ExtraBold", "Noto Serif Condensed ExtraLight", "Noto Serif Condensed Light", "Noto Serif Condensed Medium", "Noto Serif Condensed SemiBold", "Noto Serif Condensed Thin", "Noto Serif Devanagari", "Noto Serif Devanagari Black", "Noto Serif Devanagari Condensed", "Noto Serif Devanagari Condensed Black", "Noto Serif Devanagari Condensed ExtraBold", "Noto Serif Devanagari Condensed ExtraLight", "Noto Serif Devanagari Condensed Light", "Noto Serif Devanagari Condensed Medium", "Noto Serif Devanagari Condensed SemiBold", "Noto Serif Devanagari Condensed Thin", "Noto Serif Devanagari ExtraBold", "Noto Serif Devanagari ExtraCondensed", "Noto Serif Devanagari ExtraCondensed Black", "Noto Serif Devanagari ExtraCondensed ExtraBold", "Noto Serif Devanagari ExtraCondensed ExtraLight", "Noto Serif Devanagari ExtraCondensed Light", "Noto Serif Devanagari ExtraCondensed Medium", "Noto Serif Devanagari ExtraCondensed SemiBold", "Noto Serif Devanagari ExtraCondensed Thin", "Noto Serif Devanagari ExtraLight", "Noto Serif Devanagari Light", "Noto Serif Devanagari Medium", "Noto Serif Devanagari SemiBold", "Noto Serif Devanagari SemiCondensed", "Noto Serif Devanagari SemiCondensed Black", "Noto Serif Devanagari SemiCondensed ExtraBold", "Noto Serif Devanagari SemiCondensed ExtraLight", "Noto Serif Devanagari SemiCondensed Light", "Noto Serif Devanagari SemiCondensed Medium", "Noto Serif Devanagari SemiCondensed SemiBold", "Noto Serif Devanagari SemiCondensed Thin", "Noto Serif Devanagari Thin", "Noto Serif Display", "Noto Serif Display Black", "Noto Serif Display Condensed", "Noto Serif Display Condensed Black", "Noto Serif Display Condensed ExtraBold", "Noto Serif Display Condensed ExtraLight", "Noto Serif Display Condensed Light", "Noto Serif Display Condensed Medium", "Noto Serif Display Condensed SemiBold", "Noto Serif Display Condensed Thin", "Noto Serif Display ExtraBold", "Noto Serif Display ExtraCondensed", "Noto Serif Display ExtraCondensed Black", "Noto Serif Display ExtraCondensed ExtraBold", "Noto Serif Display ExtraCondensed ExtraLight", "Noto Serif Display ExtraCondensed Light", "Noto Serif Display ExtraCondensed Medium", "Noto Serif Display ExtraCondensed SemiBold", "Noto Serif Display ExtraCondensed Thin", "Noto Serif Display ExtraLight", "Noto Serif Display Light", "Noto Serif Display Medium", "Noto Serif Display SemiBold", "Noto Serif Display SemiCondensed", "Noto Serif Display SemiCondensed Black", "Noto Serif Display SemiCondensed ExtraBold", "Noto Serif Display SemiCondensed ExtraLight", "Noto Serif Display SemiCondensed Light", "Noto Serif Display SemiCondensed Medium", "Noto Serif Display SemiCondensed SemiBold", "Noto Serif Display SemiCondensed Thin", "Noto Serif Display Thin", "Noto Serif Dogra", "Noto Serif Ethiopic", "Noto Serif Ethiopic Bk", "Noto Serif Ethiopic Cn", "Noto Serif Ethiopic Cn Bk", "Noto Serif Ethiopic Cn Lt", "Noto Serif Ethiopic Cn Md", "Noto Serif Ethiopic Cn SmBd", "Noto Serif Ethiopic Cn Th", "Noto Serif Ethiopic Cn XBd", "Noto Serif Ethiopic Cn XLt", "Noto Serif Ethiopic Lt", "Noto Serif Ethiopic Md", "Noto Serif Ethiopic SmBd", "Noto Serif Ethiopic SmCn", "Noto Serif Ethiopic SmCn Bk", "Noto Serif Ethiopic SmCn Lt", "Noto Serif Ethiopic SmCn Md", "Noto Serif Ethiopic SmCn SmBd", "Noto Serif Ethiopic SmCn Th", "Noto Serif Ethiopic SmCn XBd", "Noto Serif Ethiopic SmCn XLt", "Noto Serif Ethiopic Th", "Noto Serif Ethiopic XBd", "Noto Serif Ethiopic XCn", "Noto Serif Ethiopic XCn Bk", "Noto Serif Ethiopic XCn Lt", "Noto Serif Ethiopic XCn Md", "Noto Serif Ethiopic XCn SmBd", "Noto Serif Ethiopic XCn Th", "Noto Serif Ethiopic XCn XBd", "Noto Serif Ethiopic XCn XLt", "Noto Serif Ethiopic XLt", "Noto Serif ExtraBold", "Noto Serif ExtraCondensed", "Noto Serif ExtraCondensed Black", "Noto Serif ExtraCondensed ExtraBold", "Noto Serif ExtraCondensed ExtraLight", "Noto Serif ExtraCondensed Light", "Noto Serif ExtraCondensed Medium", "Noto Serif ExtraCondensed SemiBold", "Noto Serif ExtraCondensed Thin", "Noto Serif ExtraLight", "Noto Serif Georgian", "Noto Serif Georgian Bk", "Noto Serif Georgian Cn", "Noto Serif Georgian Cn Bk", "Noto Serif Georgian Cn Lt", "Noto Serif Georgian Cn Md", "Noto Serif Georgian Cn SmBd", "Noto Serif Georgian Cn Th", "Noto Serif Georgian Cn XBd", "Noto Serif Georgian Cn XLt", "Noto Serif Georgian Lt", "Noto Serif Georgian Md", "Noto Serif Georgian SmBd", "Noto Serif Georgian SmCn", "Noto Serif Georgian SmCn Bk", "Noto Serif Georgian SmCn Lt", "Noto Serif Georgian SmCn Md", "Noto Serif Georgian SmCn SmBd", "Noto Serif Georgian SmCn Th", "Noto Serif Georgian SmCn XBd", "Noto Serif Georgian SmCn XLt", "Noto Serif Georgian Th", "Noto Serif Georgian XBd", "Noto Serif Georgian XCn", "Noto Serif Georgian XCn Bk", "Noto Serif Georgian XCn Lt", "Noto Serif Georgian XCn Md", "Noto Serif Georgian XCn SmBd", "Noto Serif Georgian XCn Th", "Noto Serif Georgian XCn XBd", "Noto Serif Georgian XCn XLt", "Noto Serif Georgian XLt", "Noto Serif Grantha", "Noto Serif Gujarati", "Noto Serif Gujarati Black", "Noto Serif Gujarati ExtraBold", "Noto Serif Gujarati ExtraLight", "Noto Serif Gujarati Light", "Noto Serif Gujarati Medium", "Noto Serif Gujarati SemiBold", "Noto Serif Gujarati Thin", "Noto Serif Gurmukhi", "Noto Serif Gurmukhi Black", "Noto Serif Gurmukhi ExtraBold", "Noto Serif Gurmukhi ExtraLight", "Noto Serif Gurmukhi Light", "Noto Serif Gurmukhi Medium", "Noto Serif Gurmukhi SemiBold", "Noto Serif Gurmukhi Thin", "Noto Serif Hebrew", "Noto Serif Hebrew Blk", "Noto Serif Hebrew Cond", "Noto Serif Hebrew Cond Blk", "Noto Serif Hebrew Cond ExtBd", "Noto Serif Hebrew Cond ExtLt", "Noto Serif Hebrew Cond Light", "Noto Serif Hebrew Cond Med", "Noto Serif Hebrew Cond SemBd", "Noto Serif Hebrew Cond Thin", "Noto Serif Hebrew ExtBd", "Noto Serif Hebrew ExtCond", "Noto Serif Hebrew ExtCond Blk", "Noto Serif Hebrew ExtCond ExtBd", "Noto Serif Hebrew ExtCond ExtLt", "Noto Serif Hebrew ExtCond Light", "Noto Serif Hebrew ExtCond Med", "Noto Serif Hebrew ExtCond SemBd", "Noto Serif Hebrew ExtCond Thin", "Noto Serif Hebrew ExtLt", "Noto Serif Hebrew Light", "Noto Serif Hebrew Med", "Noto Serif Hebrew SemBd", "Noto Serif Hebrew SemCond", "Noto Serif Hebrew SemCond Blk", "Noto Serif Hebrew SemCond ExtBd", "Noto Serif Hebrew SemCond ExtLt", "Noto Serif Hebrew SemCond Light", "Noto Serif Hebrew SemCond Med", "Noto Serif Hebrew SemCond SemBd", "Noto Serif Hebrew SemCond Thin", "Noto Serif Hebrew Thin", "Noto Serif Hmong Nyiakeng", "Noto Serif Hmong Nyiakeng Medium", "Noto Serif Hmong Nyiakeng SemiBold", "Noto Serif Kannada", "Noto Serif Kannada Black", "Noto Serif Kannada ExtraBold", "Noto Serif Kannada ExtraLight", "Noto Serif Kannada Light", "Noto Serif Kannada Medium", "Noto Serif Kannada SemiBold", "Noto Serif Kannada Thin", "Noto Serif Khmer", "Noto Serif Khmer Black", "Noto Serif Khmer Condensed", "Noto Serif Khmer Condensed Black", "Noto Serif Khmer Condensed ExtraBold", "Noto Serif Khmer Condensed ExtraLight", "Noto Serif Khmer Condensed Light", "Noto Serif Khmer Condensed Medium", "Noto Serif Khmer Condensed SemiBold", "Noto Serif Khmer Condensed Thin", "Noto Serif Khmer ExtraBold", "Noto Serif Khmer ExtraCondensed", "Noto Serif Khmer ExtraCondensed Black", "Noto Serif Khmer ExtraCondensed ExtraBold", "Noto Serif Khmer ExtraCondensed ExtraLight", "Noto Serif Khmer ExtraCondensed Light", "Noto Serif Khmer ExtraCondensed Medium", "Noto Serif Khmer ExtraCondensed SemiBold", "Noto Serif Khmer ExtraCondensed Thin", "Noto Serif Khmer ExtraLight", "Noto Serif Khmer Light", "Noto Serif Khmer Medium", "Noto Serif Khmer SemiBold", "Noto Serif Khmer SemiCondensed", "Noto Serif Khmer SemiCondensed Black", "Noto Serif Khmer SemiCondensed ExtraBold", "Noto Serif Khmer SemiCondensed ExtraLight", "Noto Serif Khmer SemiCondensed Light", "Noto Serif Khmer SemiCondensed Medium", "Noto Serif Khmer SemiCondensed SemiBold", "Noto Serif Khmer SemiCondensed Thin", "Noto Serif Khmer Thin", "Noto Serif Khojki", "Noto Serif Lao", "Noto Serif Lao Blk", "Noto Serif Lao Cond", "Noto Serif Lao Cond Blk", "Noto Serif Lao Cond ExtBd", "Noto Serif Lao Cond ExtLt", "Noto Serif Lao Cond Light", "Noto Serif Lao Cond Med", "Noto Serif Lao Cond SemBd", "Noto Serif Lao Cond Thin", "Noto Serif Lao ExtBd", "Noto Serif Lao ExtCond", "Noto Serif Lao ExtCond Blk", "Noto Serif Lao ExtCond ExtBd", "Noto Serif Lao ExtCond ExtLt", "Noto Serif Lao ExtCond Light", "Noto Serif Lao ExtCond Med", "Noto Serif Lao ExtCond SemBd", "Noto Serif Lao ExtCond Thin", "Noto Serif Lao ExtLt", "Noto Serif Lao Light", "Noto Serif Lao Med", "Noto Serif Lao SemBd", "Noto Serif Lao SemCond", "Noto Serif Lao SemCond Blk", "Noto Serif Lao SemCond ExtBd", "Noto Serif Lao SemCond ExtLt", "Noto Serif Lao SemCond Light", "Noto Serif Lao SemCond Med", "Noto Serif Lao SemCond SemBd", "Noto Serif Lao SemCond Thin", "Noto Serif Lao Thin", "Noto Serif Light", "Noto Serif Malayalam", "Noto Serif Malayalam Black", "Noto Serif Malayalam ExtraBold", "Noto Serif Malayalam ExtraLight", "Noto Serif Malayalam Light", "Noto Serif Malayalam Medium", "Noto Serif Malayalam SemiBold", "Noto Serif Malayalam Thin", "Noto Serif Medium", "Noto Serif Myanmar", "Noto Serif Myanmar Blk", "Noto Serif Myanmar Cond Blk", "Noto Serif Myanmar Cond ExtBd", "Noto Serif Myanmar Cond ExtLt", "Noto Serif Myanmar Cond Med", "Noto Serif Myanmar Cond SemBd", "Noto Serif Myanmar Cond Thin", "Noto Serif Myanmar Condensed", "Noto Serif Myanmar Condensed Bold", "Noto Serif Myanmar Condensed Light", "Noto Serif Myanmar ExtBd", "Noto Serif Myanmar ExtCond", "Noto Serif Myanmar ExtCond Blk", "Noto Serif Myanmar ExtCond ExtBd", "Noto Serif Myanmar ExtCond ExtLt", "Noto Serif Myanmar ExtCond Light", "Noto Serif Myanmar ExtCond Med", "Noto Serif Myanmar ExtCond SemBd", "Noto Serif Myanmar ExtCond Thin", "Noto Serif Myanmar ExtLt", "Noto Serif Myanmar Light", "Noto Serif Myanmar Med", "Noto Serif Myanmar SemBd", "Noto Serif Myanmar SemCond", "Noto Serif Myanmar SemCond Blk", "Noto Serif Myanmar SemCond ExtBd", "Noto Serif Myanmar SemCond ExtLt", "Noto Serif Myanmar SemCond Light", "Noto Serif Myanmar SemCond Med", "Noto Serif Myanmar SemCond SemBd", "Noto Serif Myanmar SemCond Thin", "Noto Serif Myanmar Thin", "Noto Serif SemiBold", "Noto Serif SemiCondensed", "Noto Serif SemiCondensed Black", "Noto Serif SemiCondensed ExtraBold", "Noto Serif SemiCondensed ExtraLight", "Noto Serif SemiCondensed Light", "Noto Serif SemiCondensed Medium", "Noto Serif SemiCondensed SemiBold", "Noto Serif SemiCondensed Thin", "Noto Serif Sinhala", "Noto Serif Sinhala Black", "Noto Serif Sinhala Condensed", "Noto Serif Sinhala Condensed Black", "Noto Serif Sinhala Condensed ExtraBold", "Noto Serif Sinhala Condensed ExtraLight", "Noto Serif Sinhala Condensed Light", "Noto Serif Sinhala Condensed Medium", "Noto Serif Sinhala Condensed SemiBold", "Noto Serif Sinhala Condensed Thin", "Noto Serif Sinhala ExtraBold", "Noto Serif Sinhala ExtraCondensed", "Noto Serif Sinhala ExtraCondensed Black", "Noto Serif Sinhala ExtraCondensed ExtraBold", "Noto Serif Sinhala ExtraCondensed ExtraLight", "Noto Serif Sinhala ExtraCondensed Light", "Noto Serif Sinhala ExtraCondensed Medium", "Noto Serif Sinhala ExtraCondensed SemiBold", "Noto Serif Sinhala ExtraCondensed Thin", "Noto Serif Sinhala ExtraLight", "Noto Serif Sinhala Light", "Noto Serif Sinhala Medium", "Noto Serif Sinhala SemiBold", "Noto Serif Sinhala SemiCondensed", "Noto Serif Sinhala SemiCondensed Black", "Noto Serif Sinhala SemiCondensed ExtraBold", "Noto Serif Sinhala SemiCondensed ExtraLight", "Noto Serif Sinhala SemiCondensed Light", "Noto Serif Sinhala SemiCondensed Medium", "Noto Serif Sinhala SemiCondensed SemiBold", "Noto Serif Sinhala SemiCondensed Thin", "Noto Serif Sinhala Thin", "Noto Serif Tamil", "Noto Serif Tamil Black", "Noto Serif Tamil Condensed", "Noto Serif Tamil Condensed Black", "Noto Serif Tamil Condensed ExtraBold", "Noto Serif Tamil Condensed ExtraLight", "Noto Serif Tamil Condensed Light", "Noto Serif Tamil Condensed Medium", "Noto Serif Tamil Condensed SemiBold", "Noto Serif Tamil Condensed Thin", "Noto Serif Tamil ExtraBold", "Noto Serif Tamil ExtraCondensed", "Noto Serif Tamil ExtraCondensed Black", "Noto Serif Tamil ExtraCondensed ExtraBold", "Noto Serif Tamil ExtraCondensed ExtraLight", "Noto Serif Tamil ExtraCondensed Light", "Noto Serif Tamil ExtraCondensed Medium", "Noto Serif Tamil ExtraCondensed SemiBold", "Noto Serif Tamil ExtraCondensed Thin", "Noto Serif Tamil ExtraLight", "Noto Serif Tamil Light", "Noto Serif Tamil Medium", "Noto Serif Tamil SemiBold", "Noto Serif Tamil SemiCondensed", "Noto Serif Tamil SemiCondensed Black", "Noto Serif Tamil SemiCondensed ExtraBold", "Noto Serif Tamil SemiCondensed ExtraLight", "Noto Serif Tamil SemiCondensed Light", "Noto Serif Tamil SemiCondensed Medium", "Noto Serif Tamil SemiCondensed SemiBold", "Noto Serif Tamil SemiCondensed Thin", "Noto Serif Tamil Slanted", "Noto Serif Tamil Thin", "Noto Serif Tangut", "Noto Serif Telugu", "Noto Serif Telugu Black", "Noto Serif Telugu ExtraBold", "Noto Serif Telugu ExtraLight", "Noto Serif Telugu Light", "Noto Serif Telugu Medium", "Noto Serif Telugu SemiBold", "Noto Serif Telugu Thin", "Noto Serif Thai", "Noto Serif Thai Blk", "Noto Serif Thai Cond", "Noto Serif Thai Cond Blk", "Noto Serif Thai Cond ExtBd", "Noto Serif Thai Cond ExtLt", "Noto Serif Thai Cond Light", "Noto Serif Thai Cond Med", "Noto Serif Thai Cond SemBd", "Noto Serif Thai Cond Thin", "Noto Serif Thai ExtBd", "Noto Serif Thai ExtCond", "Noto Serif Thai ExtCond Blk", "Noto Serif Thai ExtCond ExtBd", "Noto Serif Thai ExtCond ExtLt", "Noto Serif Thai ExtCond Light", "Noto Serif Thai ExtCond Med", "Noto Serif Thai ExtCond SemBd", "Noto Serif Thai ExtCond Thin", "Noto Serif Thai ExtLt", "Noto Serif Thai Light", "Noto Serif Thai Med", "Noto Serif Thai SemBd", "Noto Serif Thai SemCond", "Noto Serif Thai SemCond Blk", "Noto Serif Thai SemCond ExtBd", "Noto Serif Thai SemCond ExtLt", "Noto Serif Thai SemCond Light", "Noto Serif Thai SemCond Med", "Noto Serif Thai SemCond SemBd", "Noto Serif Thai SemCond Thin", "Noto Serif Thai Thin", "Noto Serif Thin", "Noto Serif Tibetan", "Noto Serif Tibetan Black", "Noto Serif Tibetan ExtraBold", "Noto Serif Tibetan ExtraLight", "Noto Serif Tibetan Light", "Noto Serif Tibetan Medium", "Noto Serif Tibetan SemiBold", "Noto Serif Tibetan Thin", "Noto Serif Yezidi", "Noto Serif Yezidi Medium", "Noto Serif Yezidi SemiBold", "Noto Traditional Nushu", "NotoSerifTamilSlanted Black", "NotoSerifTamilSlanted Condensed", "NotoSerifTamilSlanted Condensed Black", "NotoSerifTamilSlanted Condensed ExtraBold", "NotoSerifTamilSlanted Condensed ExtraLight", "NotoSerifTamilSlanted Condensed Light", "NotoSerifTamilSlanted Condensed Medium", "NotoSerifTamilSlanted Condensed SemiBold", "NotoSerifTamilSlanted Condensed Thin", "NotoSerifTamilSlanted ExtraBold", "NotoSerifTamilSlanted ExtraCondensed", "NotoSerifTamilSlanted ExtraCondensed Black", "NotoSerifTamilSlanted ExtraCondensed ExtraBold", "NotoSerifTamilSlanted ExtraCondensed ExtraLight", "NotoSerifTamilSlanted ExtraCondensed Light", "NotoSerifTamilSlanted ExtraCondensed Medium", "NotoSerifTamilSlanted ExtraCondensed SemiBold", "NotoSerifTamilSlanted ExtraCondensed Thin", "NotoSerifTamilSlanted ExtraLight", "NotoSerifTamilSlanted Light", "NotoSerifTamilSlanted Medium", "NotoSerifTamilSlanted SemiBold", "NotoSerifTamilSlanted SemiCondensed", "NotoSerifTamilSlanted SemiCondensed Black", "NotoSerifTamilSlanted SemiCondensed ExtraBold", "NotoSerifTamilSlanted SemiCondensed ExtraLight", "NotoSerifTamilSlanted SemiCondensed Light", "NotoSerifTamilSlanted SemiCondensed Medium", "NotoSerifTamilSlanted SemiCondensed SemiBold", "NotoSerifTamilSlanted SemiCondensed Thin", "NotoSerifTamilSlanted Thin", "OpenSymbol", "P052 [UKWN]", "P052 [urw]", "Quicksand", "Quicksand Light", "Quicksand Medium", "Sans Serif", "Serif", "Standard Symbols L", "Standard Symbols PS [URW ]", "Standard Symbols PS [urw]", "TeX Gyre Adventor", "TeX Gyre Bonum", "TeX Gyre Bonum Math", "TeX Gyre Chorus", "TeX Gyre Cursor", "TeX Gyre DejaVu Math", "TeX Gyre Heros", "TeX Gyre Heros Cn", "TeX Gyre Pagella", "TeX Gyre Pagella Math", "TeX Gyre Schola", "TeX Gyre Schola Math", "TeX Gyre Termes", "TeX Gyre Termes Math", "Ubuntu", "Ubuntu Condensed", "Ubuntu Light", "Ubuntu Mono", "Ubuntu Thin", "URW Bookman [UKWN]", "URW Bookman [urw]", "URW Bookman L", "URW Chancery L", "URW Gothic [UKWN]", "URW Gothic [urw]", "URW Gothic L", "URW Palladio L", "Utopia", "Z003 [UKWN]", "Z003 [urw]"]}
+\ No newline at end of file
+diff --git a/core/balloon_classifier.py b/core/balloon_classifier.py
+index af687a2..66e6a9f 100644
+--- a/core/balloon_classifier.py
++++ b/core/balloon_classifier.py
+@@ -10,6 +10,30 @@ from core.balloon_typesetter import balloon_search_rect
+ 
+ BALLOON_KINDS = ("dialogue", "shout", "thought", "caption", "sfx")
+ 
++# What the canvas and the panel show for a kind. An abstention is its own
++# state: it must not look like a confident dialogue balloon.
++KIND_LABELS = {
++    "dialogue": "Diálogo",
++    "shout": "Grito",
++    "thought": "Pensamiento",
++    "caption": "Cuadro",
++    "sfx": "SFX",
++    "unknown": "?",
++}
++KIND_COLOURS = {
++    "dialogue": "#6F3FA8",
++    "shout": "#C0392B",
++    "thought": "#2E6FA8",
++    "caption": "#2F7F6F",
++    "sfx": "#B8860B",
++    "unknown": "#8A94A6",
++}
++
++
++def resolved_kind(detected: str | None) -> str:
++    """The kind to store: an abstention stays unknown instead of guessing."""
++    return detected if detected in BALLOON_KINDS else "unknown"
++
+ # The look of each kind when the project has no font role for it. Only these
+ # keys are reset when a box changes kind, so effects the user adds by hand
+ # to a box keep working until its kind changes again.
+diff --git a/core/balloon_typesetter.py b/core/balloon_typesetter.py
+index 6b202f9..6922164 100644
+--- a/core/balloon_typesetter.py
++++ b/core/balloon_typesetter.py
+@@ -3,7 +3,7 @@ from __future__ import annotations
+ 
+ import math
+ from functools import lru_cache
+-from typing import Callable
++from typing import Callable, Sequence
+ 
+ import cv2
+ import numpy as np
+@@ -522,3 +522,68 @@ def fit_balanced_text(
+         "scale_y": 1.0, "language": language,
+         "center_x": centre_x, "center_y": centre_y,
+     }
++
++
++def wand_balloon_mask(
++    rgb: np.ndarray,
++    points: Sequence[tuple[int, int]],
++    tolerance: int = 32,
++    padding: int = 8,
++) -> tuple[tuple[int, int, int, int], np.ndarray, str] | None:
++    """Select the balloon interior under one or more magic-wand clicks.
++
++    Grows from every click over the contiguous pixels whose colour is within
++    ``tolerance`` of that click, fills the glyph holes the outline encloses, and
++    returns None when the result leaks to the page edge or covers most of the
++    page, so a click on artwork never selects half the page.
++    """
++    image = np.asarray(rgb)
++    if image.ndim != 3 or image.shape[2] < 3 or not points:
++        return None
++    height, width = image.shape[:2]
++    if min(width, height) < 16:
++        return None
++    channels = image[:, :, :3].astype(np.int16)
++    selected = np.zeros((height, width), dtype=bool)
++    for point in points:
++        x = int(round(float(point[0])))
++        y = int(round(float(point[1])))
++        if not (0 <= x < width and 0 <= y < height):
++            continue
++        difference = np.abs(channels - channels[y, x]).max(axis=2)
++        near = (difference <= max(0, int(tolerance))).astype(np.uint8)
++        count, labels = cv2.connectedComponents(near, connectivity=4)
++        if count <= 1:
++            continue
++        label = int(labels[y, x])
++        if label <= 0:
++            continue
++        selected |= labels == label
++    area = int(np.count_nonzero(selected))
++    if area < 64 or area > int(height * width * 0.5):
++        return None
++    if selected[0].any() or selected[-1].any() or selected[:, 0].any() or selected[:, -1].any():
++        return None
++    # Glyph holes inside the outline belong to the balloon interior.
++    filled = selected.astype(np.uint8)
++    outside = filled.copy()
++    outside_mask = np.zeros((height + 2, width + 2), np.uint8)
++    cv2.floodFill(outside, outside_mask, (0, 0), 1)
++    filled = filled | (outside == 0).astype(np.uint8)
++    rows = np.flatnonzero(np.any(filled, axis=1))
++    columns = np.flatnonzero(np.any(filled, axis=0))
++    if not len(rows) or not len(columns):
++        return None
++    left, top = int(columns[0]), int(rows[0])
++    right, bottom = int(columns[-1]) + 1, int(rows[-1]) + 1
++    if right - left < 12 or bottom - top < 12:
++        return None
++    mask = filled[top:bottom, left:right] * 255
++    inset = max(1, int(padding))
++    mask = cv2.erode(
++        mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (inset * 2 + 1, inset * 2 + 1)),
++        borderType=cv2.BORDER_CONSTANT, borderValue=0,
++    )
++    if not np.any(mask):
++        return None
++    return (left, top, right - left, bottom - top), mask, "wand"
+diff --git a/tests/test_balloon_kind_visibility.py b/tests/test_balloon_kind_visibility.py
+new file mode 100644
+index 0000000..bea9fc3
+--- /dev/null
++++ b/tests/test_balloon_kind_visibility.py
+@@ -0,0 +1,69 @@
++"""The balloon kind is stored honestly and drawn on the box."""
++import os
++
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
++
++import numpy as np
++
++
++def test_an_abstention_is_stored_as_unknown_not_as_dialogue():
++    from core.balloon_classifier import resolved_kind
++
++    assert resolved_kind(None) == "unknown"
++    assert resolved_kind("") == "unknown"
++    assert resolved_kind("nonsense") == "unknown"
++    assert resolved_kind("shout") == "shout"
++    assert resolved_kind("caption") == "caption"
++
++
++def test_every_kind_has_a_label_and_a_colour():
++    from core.balloon_classifier import BALLOON_KINDS, KIND_COLOURS, KIND_LABELS
++
++    for kind in (*BALLOON_KINDS, "unknown"):
++        assert KIND_LABELS.get(kind)
++        assert KIND_COLOURS.get(kind)
++    # An abstention never borrows the dialogue colour.
++    assert KIND_COLOURS["unknown"] != KIND_COLOURS["dialogue"]
++    assert KIND_LABELS["unknown"] != KIND_LABELS["dialogue"]
++
++
++def _render_badge(kind: str) -> np.ndarray:
++    from PySide6.QtCore import QRectF
++    from PySide6.QtGui import QImage, QPainter
++    from PySide6.QtWidgets import QApplication
++
++    from ui.canvas_view import CanvasView
++
++    app = QApplication.instance() or QApplication([])
++    view = CanvasView()
++    base = QImage(400, 200, QImage.Format_RGB888)
++    base.fill(0xFFFFFF)
++    view.set_image(base)
++    item = view._new_region(view._pixmap_item.mapRectToScene(QRectF(40, 40, 260, 110)))
++    item.region["balloon_kind"] = kind
++    item.region["number"] = 3
++    image = QImage(400, 200, QImage.Format_RGB888)
++    image.fill(0xFFFFFF)
++    painter = QPainter(image)
++    painter.setRenderHint(QPainter.Antialiasing, True)
++    painter.translate(0, 0)
++    view.scene.render(painter, QRectF(0, 0, 400, 200), QRectF(0, 0, 400, 200))
++    painter.end()
++    pixels = view._qimage_rgb_array(image).copy()
++    view.close()
++    return pixels
++
++
++def test_unknown_is_drawn_differently_from_dialogue():
++    dialogue = _render_badge("dialogue")
++    unknown = _render_badge("unknown")
++
++    assert dialogue.shape == unknown.shape
++    difference = int(np.count_nonzero(np.any(dialogue != unknown, axis=2)))
++    assert difference > 40, "the unknown chip must not look like a dialogue chip"
++
++
++def test_every_kind_paints_without_error():
++    for kind in ("dialogue", "shout", "thought", "caption", "sfx", "unknown"):
++        pixels = _render_badge(kind)
++        assert pixels is not None
+diff --git a/tests/test_balloon_selection.py b/tests/test_balloon_selection.py
+new file mode 100644
+index 0000000..6d78aa4
+--- /dev/null
++++ b/tests/test_balloon_selection.py
+@@ -0,0 +1,93 @@
++"""Hand-selected balloon fitting: the selection seeds the outline search."""
++import os
++
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
++
++import numpy as np
++import pytest
++
++
++def _page_with_balloon(closed: bool = True, lettering: bool = False) -> np.ndarray:
++    """A grey page with a white balloon outlined in black."""
++    page = np.full((400, 400, 3), 140, np.uint8)
++    yy, xx = np.mgrid[0:400, 0:400]
++    inside = ((xx - 200) / 110.0) ** 2 + ((yy - 200) / 80.0) ** 2 <= 1.0
++    page[inside] = 255
++    if closed:
++        ring = (((xx - 200) / 110.0) ** 2 + ((yy - 200) / 80.0) ** 2 <= 1.06) & ~inside
++        page[ring] = 0
++    else:
++        # Text sitting on artwork: a light area with no closed balloon outline.
++        page[inside] = 235
++    if lettering:
++        page[190:210, 150:250] = 0
++    return page
++
++
++def test_closed_outline_wins_over_the_drawn_selection():
++    from ui.canvas_view import resolve_balloon_layout
++
++    page = _page_with_balloon()
++    seed = (150, 170, 100, 60)  # roughly where the text would be
++    rect, mask, source = resolve_balloon_layout(page, seed, 6, (False, False, False, False))
++
++    assert source == "outline"
++    assert mask.shape == (rect[3], rect[2])
++    assert mask.any()
++    # The resolved area is the balloon, clearly wider than the seed.
++    assert rect[2] > seed[2] * 1.5
++    assert rect[0] <= seed[0] and rect[1] <= seed[1]
++    # The outline itself is never part of the usable area.
++    assert mask[0, 0] == 0 and mask[-1, -1] == 0
++
++
++def test_open_outline_falls_back_to_the_selection_minus_padding():
++    from ui.canvas_view import resolve_balloon_layout
++
++    # Text over plain artwork: no enclosing boundary for the flood fill to
++    # stop at, so the drawn selection has to carry the layout.
++    page = np.full((400, 400, 3), 120, np.uint8)
++    seed = (170, 175, 90, 50)
++    rect, mask, source = resolve_balloon_layout(page, seed, 8, (False, False, False, False))
++
++    assert source == "selection"
++    assert rect == seed
++    assert mask.any()
++    # Padding is respected: the border of the selection is not usable area.
++    assert mask[0, 0] == 0
++    assert mask[mask.shape[0] // 2, mask.shape[1] // 2] == 255
++
++
++def test_outline_is_found_even_after_the_lettering_was_cleaned():
++    from ui.canvas_view import resolve_balloon_layout
++
++    lettered = _page_with_balloon(lettering=True)
++    cleaned = _page_with_balloon(lettering=False)
++    seed = (150, 170, 100, 60)
++
++    rect_a, mask_a, source_a = resolve_balloon_layout(lettered, seed, 6, (False, False, False, False))
++    rect_b, mask_b, source_b = resolve_balloon_layout(cleaned, seed, 6, (False, False, False, False))
++
++    assert source_a == source_b == "outline"
++    assert rect_a == rect_b
++    # The cleaned balloon still yields a usable area of the same size.
++    assert abs(int(mask_a.sum()) - int(mask_b.sum())) <= int(mask_a.size * 0.02)
++
++
++def test_balloon_mode_toggles_and_explains_itself():
++    from PySide6.QtWidgets import QApplication
++
++    from ui.canvas_view import CanvasView
++
++    app = QApplication.instance() or QApplication([])
++    view = CanvasView()
++    messages: list[str] = []
++    view.balloon_selection_status.connect(messages.append)
++
++    view.set_balloon_select_mode(True)
++    assert view._balloon_select_mode is True
++    assert messages and "globo" in messages[-1]
++
++    view.set_balloon_select_mode(False)
++    assert view._balloon_select_mode is False
++    view.close()
+diff --git a/tests/test_chapter_detection.py b/tests/test_chapter_detection.py
+index 627b865..3dd9817 100644
+--- a/tests/test_chapter_detection.py
++++ b/tests/test_chapter_detection.py
+@@ -41,9 +41,9 @@ def test_yolo_scope_does_not_depend_on_ocr_credentials():
+     app=QApplication.instance() or QApplication([])
+     panel=AIOptionsPanel();panel.show();panel.set_ready('ocr',False)
+     actions=[];panel.action_requested.connect(actions.append)
+-    panel.detect_scope.setCurrentIndex(1)
++    panel.scope_combo.setCurrentIndex(2)
+     panel.detect_button.click()
+-    panel.detect_scope.setCurrentIndex(0)
++    panel.scope_combo.setCurrentIndex(1)
+     panel.detect_button.click()
+     assert actions==['run_yolo_all','run_yolo']
+     assert len([b for b in panel.findChildren(QPushButton) if b.text().startswith('Detectar cajas')])==1
+diff --git a/tests/test_magic_wand.py b/tests/test_magic_wand.py
+new file mode 100644
+index 0000000..f628dd7
+--- /dev/null
++++ b/tests/test_magic_wand.py
+@@ -0,0 +1,197 @@
++"""Magic wand balloon selection: one click selects the balloon interior."""
++import os
++
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
++
++import cv2
++import numpy as np
++
++
++def _balloon_page(border=0, background=140) -> np.ndarray:
++    """A page with a white balloon outlined by a border of the given grey."""
++    page = np.full((400, 400, 3), background, np.uint8)
++    yy, xx = np.mgrid[0:400, 0:400]
++    inside = ((xx - 200) / 110.0) ** 2 + ((yy - 200) / 80.0) ** 2 <= 1.0
++    page[inside] = 255
++    ring = (((xx - 200) / 110.0) ** 2 + ((yy - 200) / 80.0) ** 2 <= 1.06) & ~inside
++    page[ring] = border
++    return page
++
++
++def test_click_selects_the_whole_balloon_interior():
++    from core.balloon_typesetter import wand_balloon_mask
++
++    page = _balloon_page(border=0)
++    found = wand_balloon_mask(page, [(200, 200)], tolerance=32, padding=6)
++
++    assert found is not None
++    (x, y, width, height), mask, source = found
++    assert source == "wand"
++    assert mask.shape == (height, width)
++    # The selection follows the balloon, not a fixed box around the click.
++    assert width > 180 and height > 130
++    assert x < 120 and y < 150
++    # The outline and the padding around it stay outside the usable area.
++    assert mask[0, 0] == 0 and mask[-1, -1] == 0
++    assert mask[height // 2, width // 2] == 255
++
++
++def test_click_on_artwork_refuses_instead_of_selecting_half_the_page():
++    from core.balloon_typesetter import wand_balloon_mask
++
++    page = np.tile(np.linspace(20, 240, 400, dtype=np.uint8)[None, :, None], (400, 1, 3))
++    assert wand_balloon_mask(page, [(200, 200)], tolerance=32, padding=6) is None
++    assert wand_balloon_mask(page, [(200, 200)], tolerance=255, padding=6) is None
++
++
++def test_tolerance_decides_whether_a_faint_border_holds_the_fill():
++    from core.balloon_typesetter import wand_balloon_mask
++
++    # A white page with a very light border: a loose tolerance jumps over the
++    # border and the fill runs to the page edge, which is refused.
++    page = _balloon_page(border=200, background=255)
++    assert wand_balloon_mask(page, [(200, 200)], tolerance=90, padding=6) is None
++    found = wand_balloon_mask(page, [(200, 200)], tolerance=6, padding=6)
++    assert found is not None
++    assert found[0][2] > 180
++
++
++def test_shift_click_adds_a_second_touching_balloon():
++    from core.balloon_typesetter import wand_balloon_mask
++
++    page = np.full((400, 600, 3), 140, np.uint8)
++    cv2.ellipse(page, (170, 200), (120, 90), 0, 0, 360, (255, 255, 255), -1)
++    cv2.ellipse(page, (170, 200), (126, 96), 0, 0, 360, (0, 0, 0), 3)
++    cv2.ellipse(page, (430, 200), (120, 90), 0, 0, 360, (255, 255, 255), -1)
++    cv2.ellipse(page, (430, 200), (126, 96), 0, 0, 360, (0, 0, 0), 3)
++
++    first = wand_balloon_mask(page, [(170, 200)], tolerance=32, padding=6)
++    both = wand_balloon_mask(page, [(170, 200), (430, 200)], tolerance=32, padding=6)
++
++    assert first is not None and both is not None
++    assert both[0][2] > first[0][2] * 2
++    assert both[1].any()
++
++
++def test_wand_mode_toggles_and_explains_itself():
++    from PySide6.QtWidgets import QApplication
++
++    from ui.canvas_view import CanvasView
++
++    app = QApplication.instance() or QApplication([])
++    view = CanvasView()
++    messages: list[str] = []
++    view.balloon_selection_status.connect(messages.append)
++
++    view.set_wand_mode(True)
++    assert view._wand_mode is True
++    assert messages and "clic" in messages[-1]
++    view.set_wand_mode(False)
++    assert view._wand_mode is False
++    assert view.wand_selection() is None
++    view.close()
++
++
++def _canvas_with_page(page):
++    from PySide6.QtCore import QRectF
++    from PySide6.QtGui import QImage
++    from PySide6.QtWidgets import QApplication
++
++    from ui.canvas_view import CanvasView
++
++    app = QApplication.instance() or QApplication([])
++    image = QImage(page.tobytes(), page.shape[1], page.shape[0],
++                   page.shape[1] * 3, QImage.Format_RGB888).copy()
++    view = CanvasView()
++    view.set_image(image)
++    item = view._new_region(view._pixmap_item.mapRectToScene(QRectF(150, 150, 100, 100)))
++    view._emit_regions("structural")
++    return view, item
++
++
++def _canvas_with_balloon():
++    from PySide6.QtCore import QRectF
++    from PySide6.QtGui import QImage
++    from PySide6.QtWidgets import QApplication
++
++    from ui.canvas_view import CanvasView
++
++    app = QApplication.instance() or QApplication([])
++    page = _balloon_page(border=0)
++    image = QImage(page.tobytes(), 400, 400, 400 * 3, QImage.Format_RGB888).copy()
++    view = CanvasView()
++    view.set_image(image)
++    item = view._new_region(view._pixmap_item.mapRectToScene(QRectF(170, 180, 60, 40)))
++    view._emit_regions("structural")
++    return view, item
++
++
++def test_click_on_the_canvas_stores_the_wand_on_the_region():
++    from PySide6.QtCore import QPointF
++
++    view, item = _canvas_with_balloon()
++    point = view._pixmap_item.mapToScene(QPointF(200, 200))
++
++    assert view.wand_select_at(point) is True
++    region = item.region
++    assert region["balloon_wand"]["seeds"] == [[200, 200]]
++    assert region["balloon_mask_source"] == "wand"
++    assert region["typeset_box_manual"] is True
++    assert region["style"]["balloon_fit"] is True
++    geometry = view.balloon_mask_for(region)
++    assert geometry is not None and geometry[2] == "wand"
++    assert geometry[0][2] > 150
++    view.close()
++
++
++def test_wand_click_outside_a_balloon_changes_nothing():
++    from PySide6.QtCore import QPointF
++
++    page = np.tile(np.linspace(20, 240, 400, dtype=np.uint8)[None, :, None], (400, 1, 3))
++    view, item = _canvas_with_page(page)
++    messages: list[str] = []
++    view.balloon_selection_status.connect(messages.append)
++    point = view._pixmap_item.mapToScene(QPointF(200, 200))
++
++    assert view.wand_select_at(point) is False
++    assert "balloon_wand" not in item.region
++    assert messages and "tolerancia" in messages[-1]
++    view.close()
++
++
++def test_tolerance_change_reselects_with_the_same_click():
++    from PySide6.QtCore import QPointF
++
++    view, item = _canvas_with_balloon()
++    point = view._pixmap_item.mapToScene(QPointF(200, 200))
++    assert view.wand_select_at(point) is True
++    first = dict(item.region["balloon_wand"])
++
++    view.set_wand_tolerance(6)
++    assert item.region["balloon_wand"]["tolerance"] == 6
++    assert view.wand_selection()["tolerance"] == 6
++    assert item.region["balloon_wand"]["seeds"] == first["seeds"]
++    assert view.wand_tolerance() == 6
++    view.close()
++
++
++def test_click_just_outside_a_tight_box_still_selects_its_balloon():
++    from PySide6.QtCore import QPointF, QRectF
++    from PySide6.QtGui import QImage
++    from PySide6.QtWidgets import QApplication
++
++    from ui.canvas_view import CanvasView
++
++    app = QApplication.instance() or QApplication([])
++    page = _balloon_page(border=0)
++    image = QImage(page.tobytes(), 400, 400, 400 * 3, QImage.Format_RGB888).copy()
++    view = CanvasView()
++    view.set_image(image)
++    # A tight box around a few letters, the way detection returns it.
++    item = view._new_region(view._pixmap_item.mapRectToScene(QRectF(190, 195, 24, 16)))
++    view._emit_regions("structural")
++    point = view._pixmap_item.mapToScene(QPointF(160, 160))  # white balloon, outside the box
++
++    assert view.wand_select_at(point) is True
++    assert item.region["balloon_wand"]["seeds"] == [[160, 160]]
++    view.close()
+diff --git a/tests/test_manga_reading_order.py b/tests/test_manga_reading_order.py
+index 49a3572..9b2c80c 100644
+--- a/tests/test_manga_reading_order.py
++++ b/tests/test_manga_reading_order.py
+@@ -155,7 +155,7 @@ def test_detection_uses_one_order_for_layers_numbers_and_copied_text(editor, mon
+     window, pages, app = editor
+     window.ai_panel._style_widgets["ocr"]["manga"].setChecked(True, emit=True)
+     monkeypatch.setattr(window.detector, "detect", lambda *args: manga_boxes())
+-    window.ai_panel.detect_scope.setCurrentIndex(int(chapter))
++    window.ai_panel.scope_combo.setCurrentIndex(2 if chapter else 1)
+     window.ai_panel.detect_button.click()
+     app_wait(app, lambda: window.current_task is None)
+ 
+diff --git a/tests/test_reference_workspace.py b/tests/test_reference_workspace.py
+index 1e64107..4f3cafc 100644
+--- a/tests/test_reference_workspace.py
++++ b/tests/test_reference_workspace.py
+@@ -123,8 +123,10 @@ def test_pending_page_filters_and_next_navigation(app, tmp_path):
+ 
+ def test_sidebar_has_eight_real_destinations_and_active_gold_icon(app):
+     sidebar = Sidebar()
++    # Work order: what you look at, then the pipeline stage, then the text
++    # tools, then the box editor.
+     assert [button.tool_name for button in sidebar.buttons] == [
+-        "Editar", "Páginas", "Capas", "Procesar", "Guión", "Texto", "Efectos", "SFX"]
++        "Páginas", "Capas", "Procesar", "Guión", "Texto", "Efectos", "SFX", "Editar"]
+     assert sidebar.width() == 72
+     assert next(button for button in sidebar.buttons if button.tool_name == "Páginas").isChecked()
+     selected = []
+diff --git a/tests/test_ui_language.py b/tests/test_ui_language.py
+index 62b8a99..25b173b 100644
+--- a/tests/test_ui_language.py
++++ b/tests/test_ui_language.py
+@@ -165,14 +165,15 @@ def test_main_window_reads_saved_english_language(tmp_path, monkeypatch):
+     window = MainWindow()
+     try:
+         assert window.topbar.subtitle.text() == "Manhua editing workspace"
+-        assert window.sidebar.buttons[1].tool_name == "Páginas"
+-        assert window.sidebar.buttons[1].text() == "Pages"
++        assert window.sidebar.buttons[0].tool_name == "Páginas"
++        assert window.sidebar.buttons[0].text() == "Pages"
++        assert window.sidebar.buttons[1].tool_name == "Capas"
+         assert window.images_panel.filter.itemText(3) == "Translation pending"
+         assert window.images_panel.filter.itemData(3) == "Pendiente traducción"
+-        assert window.ai_panel.ocr_scope.itemText(1) == "Current page"
+-        assert window.ai_panel.ocr_scope.itemData(1) == 1
+-        assert window.ai_panel.detect_scope.itemText(1) == "Entire chapter"
+-        assert window.ai_panel.detect_scope.itemData(1) == "chapter"
++        assert window.ai_panel.scope_combo.itemText(1) == "Current page"
++        assert window.ai_panel.scope_combo.itemData(1) == 1
++        assert window.ai_panel.scope_combo.itemText(2) == "Entire chapter"
++        assert window.ai_panel.mode_buttons["detect"].text() == "1  Detect"
+         assert window.ai_panel.detect_button.text() == "Detect page boxes"
+         assert window.topbar.export_actions["save_strip"].text() == "Continuous strip as PNG…"
+     finally:
+@@ -198,7 +199,7 @@ def test_settings_switches_language_live_and_saves_it(tmp_path, monkeypatch):
+         for language, expected in (("en", "Pages"), ("es", "Páginas")):
+             QTimer.singleShot(0, lambda value=language: choose(value))
+             window.open_settings()
+-            assert window.sidebar.buttons[1].text() == expected
++            assert window.sidebar.buttons[0].text() == expected
+             assert window.settings.data["general"]["ui_language"] == language
+             assert SettingsManager(window.settings.path).data["general"]["ui_language"] == language
+             assert window.settings.data["translate"]["target_language"] == "ES"
+diff --git a/tests/test_ui_workflow.py b/tests/test_ui_workflow.py
+index 04dd11c..c36f52c 100644
+--- a/tests/test_ui_workflow.py
++++ b/tests/test_ui_workflow.py
+@@ -1362,9 +1362,8 @@ class UIWorkflowTests(unittest.TestCase):
+         }
+         for mode, actions in expected.items():
+             panel.mode_buttons[mode].setChecked(True)
+-            scope = getattr(panel, f"{mode}_scope")
+             for index in range(3):
+-                scope.setCurrentIndex(index)
++                panel.scope_combo.setCurrentIndex(index)
+                 panel._primary_buttons[mode].click()
+             self.assertTrue(actions.issubset(set(emitted)))
+ 
+@@ -1656,7 +1655,7 @@ class UIWorkflowTests(unittest.TestCase):
+         ocr_page = panel.pages.widget(panel._mode_index["ocr"])
+         labels = {button.text() for button in ocr_page.findChildren(QPushButton)}
+         self.assertNotIn("Abrir imágenes", labels)
+-        self.assertIn("Detectar cajas de la página", labels)
++        self.assertEqual(panel._primary_buttons["detect"].text(), "Detectar cajas de la página")
+         self.assertNotIn("Pincel máscara", labels)
+ 
+     def test_comparison_divider_clips_clean_result_to_the_right(self) -> None:
+diff --git a/tests/test_uncluttered_workflow.py b/tests/test_uncluttered_workflow.py
+index 24a8fd8..aa8097a 100644
+--- a/tests/test_uncluttered_workflow.py
++++ b/tests/test_uncluttered_workflow.py
+@@ -18,6 +18,7 @@ def panel():
+ 
+ 
+ def test_ocr_keeps_main_action_visible_and_usage_in_provider_card(panel):
++    panel.set_current_stage("ocr")
+     assert not panel.ocr_settings.is_expanded()
+     assert not panel.ocr_model.isVisible()
+     assert panel._primary_buttons["ocr"].isVisible()
+@@ -34,6 +35,8 @@ def test_ocr_keeps_main_action_visible_and_usage_in_provider_card(panel):
+ 
+ def test_process_modes_are_visible_and_card_text_is_separated_from_icon(panel):
+     assert all(button.isVisible() for button in panel.mode_buttons.values())
++    panel.set_current_stage("ocr")
++    QApplication.instance().processEvents()
+     card = panel.ocr_settings
+     glyph = card.findChild(QLabel, "ActionCardIcon")
+     caption = card.findChild(QLabel, "ActionCardSubtitle")
+@@ -81,9 +84,9 @@ def test_manual_tools_can_be_revealed_by_shortcut_sync(panel):
+ 
+ def test_chapter_action_describes_automatic_cleaning(panel):
+     panel.mode_buttons["clean"].setChecked(True)
+-    panel.clean_scope.setCurrentIndex(2)
++    panel.scope_combo.setCurrentIndex(2)
+     assert panel._primary_buttons["clean"].text() == "Limpiar capítulo"
+-    panel.clean_scope.setCurrentIndex(1)
++    panel.scope_combo.setCurrentIndex(1)
+     assert panel._primary_buttons["clean"].text() == "Preparar limpieza"
+ 
+ 
+@@ -91,12 +94,12 @@ def test_scope_and_primary_action_stay_visible_in_short_panels(panel):
+     app = QApplication.instance()
+     panel.resize(300, 370)
+     app.processEvents()
+-    for mode in ("ocr", "translation", "clean"):
++    assert panel.scope_combo.isVisibleTo(panel)
++    for mode in ("detect", "ocr", "translation", "clean"):
+         panel.mode_buttons[mode].setChecked(True)
+         app.processEvents()
+         button = panel._primary_buttons[mode]
+-        scope = getattr(panel, f"{mode}_scope")
+         assert button.isVisibleTo(panel)
+-        assert scope.isVisibleTo(panel)
++        assert panel.scope_combo.isVisibleTo(panel)
++        # The stage's action sits inside the page, above its collapsed cards.
+         assert button.mapTo(panel, button.rect().bottomLeft()).y() < panel.height()
+-        assert panel.action_footer.geometry().top() >= panel.viewport().geometry().bottom()
+diff --git a/ui/ai_panel.py b/ui/ai_panel.py
+index 4a4e2de..aa56f57 100644
+--- a/ui/ai_panel.py
++++ b/ui/ai_panel.py
+@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (QButtonGroup, QComboBox, QFrame, QGridLayout, QGr
+ from core.ocr_manager import OCR_DEFAULT_MODELS, OCR_PROVIDER_MODELS, OCR_PROVIDERS
+ from ui.widgets.controls import ModernButton, SectionTitle, Toggle, CollapsibleSection
+ from ui.widgets.icons import icon
++from ui.i18n import tr
+ 
+ 
+ class ActionCardHeader(QFrame):
+@@ -86,6 +87,18 @@ class ActionCard(QWidget):
+         return not self.body.isHidden()
+ 
+ 
++STAGE_LIST_STYLE = """
++QToolButton#AIStage {
++    background: #202124; border: 1px solid #33353A; border-radius: 7px;
++    color: #A9B7C2; padding: 6px 10px; text-align: left; font-size: 12px;
++}
++QToolButton#AIStage:hover { border-color: #4A4D54; color: #D5DEEA; }
++QToolButton#AIStage:checked { background: #2A2416; border-color: #E7BC64; color: #FFD87A; }
++QToolButton#AIStage[stageState="done"] { color: #8ED8A6; }
++QToolButton#AIStage:checked[stageState="done"] { color: #FFD87A; }
++"""
++
++
+ class AIOptionsPanel(QScrollArea):
+     action_requested = Signal(str)
+     mode_changed = Signal(str)
+@@ -96,7 +109,10 @@ class AIOptionsPanel(QScrollArea):
+     # of the app instead of living only inside the widgets that display them.
+     style_options_changed = Signal(str, dict)  # mode, {"thickness", "margin", "opacity", "manga_mode"?}
+ 
+-    MODES = (("ocr", "&OCR"), ("translation", "&Traducir"), ("clean", "&Limpiar"))
++    # One list, in the order the work happens. Detection used to be buried
++    # inside the OCR tab, so the panel had three doors for four jobs.
++    MODES = (("detect", "&Detectar"), ("ocr", "&Leer"),
++             ("translation", "&Traducir"), ("clean", "&Limpiar"))
+ 
+     # Centralised sizing so every combo/spinbox in the panel stays visually consistent.
+     _COMBO_HEIGHT = 38
+@@ -144,60 +160,80 @@ class AIOptionsPanel(QScrollArea):
+         self.chapter_count.hide()
+ 
+         self.mode_selector = QWidget()
+-        modes = QGridLayout(self.mode_selector)
++        self.mode_selector.setObjectName("AIStageList")
++        self.mode_selector.setStyleSheet(STAGE_LIST_STYLE)
++        modes = QVBoxLayout(self.mode_selector)
+         modes.setContentsMargins(0, 0, 0, 0)
+-        modes.setHorizontalSpacing(10)
+-        modes.setVerticalSpacing(2)
++        modes.setSpacing(4)
+         self.mode_group = QButtonGroup(self)
+         self.mode_buttons: dict[str, QToolButton] = {}
++        self._stage_dots: dict[str, QLabel] = {}
+         for index, (key, text) in enumerate(self.MODES):
++            row = QWidget()
++            row.setObjectName("AIStageRow")
++            row_layout = QHBoxLayout(row)
++            row_layout.setContentsMargins(0, 0, 0, 0)
++            row_layout.setSpacing(6)
++            dot = QLabel("\u25cf")
++            dot.setObjectName("AIStageDot")
++            dot.setFixedWidth(12)
++            dot.setAlignment(Qt.AlignCenter)
++            row_layout.addWidget(dot)
+             radio = QToolButton()
+-            radio.setText(text)
+-            radio.setObjectName("AIMode")
+-            radio.setToolTip(f"Cambiar al modo {text.replace('&', '')}")
++            # The label stays static so the language switch can translate it;
++            # progress is shown by the dot, never by editing the words.
++            radio.setText(f"{index + 1}  {text.replace('&', '')}")
++            radio.setObjectName("AIStage")
++            radio.setToolTip(f"Etapa {index + 1}: {text.replace('&', '')}")
+             radio.setAccessibleName(text.replace("&", ""))
+             radio.setCheckable(True)
+             radio.setCursor(Qt.PointingHandCursor)
+-            radio.setMinimumHeight(40)
++            radio.setMinimumHeight(30)
++            radio.setToolButtonStyle(Qt.ToolButtonTextOnly)
+             radio.toggled.connect(lambda checked, value=key: checked and self._set_mode(value))
+             self.mode_group.addButton(radio, index)
+             self.mode_buttons[key] = radio
++            self._stage_dots[key] = dot
+             radio.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+-            modes.addWidget(radio, 0, index)
++            row_layout.addWidget(radio, 1)
++            modes.addWidget(row)
+         layout.addWidget(self.mode_selector)
++        # One scope for every stage. The panel used to show two "Página actual"
++        # combos that drove different actions.
++        scope_row = QHBoxLayout()
++        scope_row.setSpacing(8)
++        scope_label = QLabel("Alcance")
++        scope_label.setObjectName("Muted")
++        scope_row.addWidget(scope_label)
++        self.scope_combo = self._combo(["Caja seleccionada", "Página actual", "Todo el capítulo"])
++        self.scope_combo.setProperty("kuro_i18n_choices", True)
++        for index in range(self.scope_combo.count()):
++            self.scope_combo.setItemData(index, index)
++        self.scope_combo.setCurrentIndex(1)
++        self.scope_combo.setAccessibleName("Alcance de la etapa")
++        self.scope_combo.currentIndexChanged.connect(self._scope_changed)
++        scope_row.addWidget(self.scope_combo, 1)
++        layout.addLayout(scope_row)
+ 
+         self.pages = QStackedWidget()
+         self.pages.setObjectName("AIModePages")
+         self.pages.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
++        self.pages.addWidget(self._detect_page())
+         self.pages.addWidget(self._ocr_page())
+         self.pages.addWidget(self._translation_page())
+         self.pages.addWidget(self._clean_page())
+         layout.addWidget(self.pages)
+-        # The scope and primary action stay in view while the settings scroll.
+-        self.action_footer = QStackedWidget(self)
+-        self.action_footer.setObjectName("AIActionFooter")
+-        self.action_footer.setFixedHeight(108)
+-        for key, _ in self.MODES:
+-            self.action_footer.addWidget(self._action_footers[key])
+-        self.setViewportMargins(0, 0, 0, self.action_footer.height())
+-        self.mode_buttons["ocr"].setChecked(True)
++        self.mode_buttons[self.MODES[0][0]].setChecked(True)
+         root.addStretch()
+ 
+-    def resizeEvent(self, event) -> None:
+-        super().resizeEvent(event)
+-        if hasattr(self, "action_footer"):
+-            self.action_footer.setGeometry(
+-                0, self.height() - self.action_footer.height(),
+-                self.width(), self.action_footer.height(),
+-            )
+-            self.action_footer.raise_()
+-
+     def set_mode_selector_visible(self, visible: bool) -> None:
+         self.mode_selector.setVisible(visible)
+ 
+     def set_chapter_status(self, count: int) -> None:
+-        self.chapter_count.setText(f"{count} imagen{'es' if count != 1 else ''} disponible{'s' if count != 1 else ''}.")
+-        self.detect_scope.setToolTip(f"{count} páginas en el capítulo. El lote conserva las páginas con cajas.")
++        self.chapter_count.setText(tr("{n} imágenes disponibles", n=count) + ".")
++        self.detect_button.setToolTip(
++            f"{count} páginas en el capítulo. El lote conserva las páginas con cajas."
++        )
+ 
+     # ------------------------------------------------------------------ #
+     # Configuration in/out
+@@ -325,6 +361,7 @@ class AIOptionsPanel(QScrollArea):
+         """Update a page's status line, e.g. once credentials are actually verified."""
+         label = self._status_labels.get(mode)
+         if label is not None:
++            text = tr(text)
+             label.setText(f"\u25cf  {text}")
+             label.setToolTip(text)
+             label.setStyleSheet(f"color:{color}; font-size:12px;")
+@@ -335,14 +372,13 @@ class AIOptionsPanel(QScrollArea):
+         button = self._primary_buttons.get(mode)
+         if button is not None:
+             if ready:
+-                button.setText(self._primary_titles[mode])
++                button.setText(tr(self._primary_titles[mode]))
+                 glyph = {"ocr": "script", "translation": "languages", "clean": "eraser"}.get(mode, "settings")
+             else:
+-                button.setText("Configurar OCR" if mode == "ocr" else "Configurar traducción")
++                button.setText(tr("Configurar OCR") if mode == "ocr" else tr("Configurar traducción"))
+                 glyph = "settings"
+             button.setIcon(icon(glyph, "#07111F", 20))
+             button.setToolTip(reason if not ready else "")
+-            getattr(self, f"{mode}_scope").setEnabled(ready)
+ 
+     def is_ready(self, mode: str) -> bool:
+         return self._ready.get(mode, True)
+@@ -377,65 +413,79 @@ class AIOptionsPanel(QScrollArea):
+         block.addWidget(hint)
+         layout.addWidget(heading_block)
+ 
+-    def _scope_action(self, layout, mode, title, actions):
+-        footer = QFrame()
+-        footer.setObjectName("AIActionFooterPage")
+-        footer_layout = QVBoxLayout(footer)
+-        footer_layout.setContentsMargins(14, 9, 14, 11)
+-        footer_layout.setSpacing(7)
+-        scope = self._combo(["Caja seleccionada", "Página actual", "Todo el capítulo"])
+-        scope.setProperty("kuro_i18n_choices", True)
+-        for index in range(scope.count()):
+-            scope.setItemData(index, index)
+-        scope.setAccessibleName(f"Alcance de {title}")
+-        scope.setCurrentIndex(1)
+-        scope.currentIndexChanged.connect(self.set_scope)
+-        footer_layout.addWidget(scope)
++    def _primary_action(self, layout, mode, title, actions) -> ModernButton:
++        """The one gold button of a stage, placed under its heading."""
+         button = ModernButton(title, "Primary", icon_name={
+-            "ocr": "script", "translation": "languages", "clean": "eraser",
++            "detect": "scan", "ocr": "script", "translation": "languages", "clean": "eraser",
+         }.get(mode))
+-        button.setMinimumHeight(36)
+-        button.clicked.connect(lambda: self._request_primary_action(mode, scope.currentIndex()))
+-        if mode == "clean":
+-            scope.currentIndexChanged.connect(
+-                lambda index: button.setText("Limpiar capítulo" if index == 2 else title)
+-            )
+-        footer_layout.addWidget(button)
++        button.setMinimumHeight(38)
++        button.setMinimumWidth(0)
++        button.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
++        button.clicked.connect(lambda: self._request_primary_action(mode))
++        layout.addWidget(button)
+         self._primary_buttons[mode] = button
+         self._primary_titles[mode] = title
+         self._primary_actions[mode] = actions
+         self._ready[mode] = True
+-        self._action_footers[mode] = footer
+-        return scope
++        return button
+ 
+-    def _request_primary_action(self, mode: str, scope_index: int) -> None:
+-        if self._ready.get(mode, True):
+-            self.action_requested.emit(self._primary_actions[mode][scope_index])
+-        else:
++    def _request_primary_action(self, mode: str, scope_index: int | None = None) -> None:
++        if not self._ready.get(mode, True):
+             # Straight to the tab with the keys, not to «Interfaz».
+             self.action_requested.emit("settings_ocr" if mode == "ocr" else
+                                        "settings_translation" if mode == "translation" else "settings")
++            return
++        actions = self._primary_actions.get(mode)
++        if not actions:
++            return
++        index = self.scope_combo.currentIndex() if scope_index is None else scope_index
++        self.action_requested.emit(actions[max(0, min(int(index), len(actions) - 1))])
+ 
+-    def set_scope(self, index: int) -> None:
+-        """One scope for every step: choosing «Todo el capítulo» once is enough.
+-
+-        «Caja seleccionada» stays local to the step where it was chosen.
+-        """
+-        if getattr(self, "_syncing_scope", False) or index not in (1, 2):
++    def _scope_changed(self, index: int) -> None:
++        if getattr(self, "_syncing_scope", False):
+             return
+-        self._syncing_scope = True
+-        try:
+-            for name in ("ocr_scope", "translation_scope", "clean_scope"):
+-                combo = getattr(self, name, None)
+-                if combo is not None and combo.currentIndex() != index and combo.currentIndex() != 0:
+-                    combo.setCurrentIndex(index)
+-            detect = getattr(self, "detect_scope", None)
+-            if detect is not None and detect.currentIndex() != index - 1:
+-                detect.setCurrentIndex(index - 1)
+-        finally:
+-            self._syncing_scope = False
++        detect = self._primary_buttons.get("detect")
++        if detect is not None:
++            detect.setText(tr("Detectar cajas del capítulo") if index == 2
++                           else tr("Detectar cajas de la página"))
++        clean = self._primary_buttons.get("clean")
++        if clean is not None and self._ready.get("clean", True):
++            clean.setText(tr("Limpiar capítulo") if index == 2
++                          else tr(self._primary_titles.get("clean", "Preparar limpieza")))
+         self.scope_changed.emit(index)
+ 
++    def set_scope(self, index: int) -> None:
++        """Kept for callers that restore the saved scope; one combo now holds it."""
++        if index not in (0, 1, 2):
++            return
++        combo = getattr(self, "scope_combo", None)
++        if combo is not None and combo.currentIndex() != index:
++            self._syncing_scope = True
++            try:
++                combo.setCurrentIndex(index)
++            finally:
++                self._syncing_scope = False
++        self._scope_changed(index)
++
++    def set_stage_states(self, states: dict[str, str]) -> None:
++        """Mark each stage done / current / pending, the same way the bar does."""
++        colors = {"done": "#20D985", "current": "#E7BC64"}
++        for key, _text in self.MODES:
++            button = self.mode_buttons.get(key)
++            dot = self._stage_dots.get(key)
++            state = states.get(key, "todo")
++            if button is not None:
++                button.setProperty("stageState", state)
++                button.style().unpolish(button)
++                button.style().polish(button)
++            if dot is not None:
++                dot.setStyleSheet(f"color:{colors.get(state, '#4A4D54')}; font-size:10px;")
++
++    def set_current_stage(self, key: str) -> None:
++        button = self.mode_buttons.get(key)
++        if button is not None and not button.isChecked():
++            button.setChecked(True)
++
+     @classmethod
+     def _combo(cls, values: list[str]) -> QComboBox:
+         box = QComboBox()
+@@ -488,9 +538,21 @@ class AIOptionsPanel(QScrollArea):
+     # ------------------------------------------------------------------ #
+     # Pages
+     # ------------------------------------------------------------------ #
+-    def _ocr_page(self) -> QWidget:
++    def _detect_page(self) -> QWidget:
+         page, layout = self._page_layout()
+-        self.process_chapter_button = ModernButton("Procesar capítulo completo", "Primary", icon_name="sparkles")
++        self._heading(layout, "Detectar cajas", "Detección local de texto, sin usar la API.")
++        self.detect_button = self._primary_action(
++            layout, "detect", "Detectar cajas de la página",
++            ("run_yolo", "run_yolo", "run_yolo_all"),
++        )
++        self.detection_status = QLabel("En lote se conservan las páginas que ya tienen cajas.")
++        self.detection_status.setObjectName("Muted")
++        self.detection_status.setWordWrap(True)
++        layout.addWidget(self.detection_status)
++        layout.addWidget(self._divider())
++        # Chapter-wide convenience stays available, but it is not the gold
++        # action of the stage any more.
++        self.process_chapter_button = ModernButton("Procesar capítulo completo", icon_name="sparkles")
+         self.process_chapter_button.setMinimumHeight(36)
+         self.process_chapter_button.setToolTip(
+             "Detecta las cajas, lee el texto, limpia y traduce todo el capítulo, en ese orden. "
+@@ -498,28 +560,16 @@ class AIOptionsPanel(QScrollArea):
+         )
+         self.process_chapter_button.clicked.connect(lambda: self.action_requested.emit("process_chapter"))
+         layout.addWidget(self.process_chapter_button)
+-        layout.addWidget(self._divider())
+-        self._heading(layout, "Detectar cajas", "Detección local de texto, sin usar la API.")
+-        self.detect_scope = self._combo(["Página actual", "Todo el capítulo"])
+-        self.detect_scope.setProperty("kuro_i18n_choices", True)
+-        self.detect_scope.setItemData(0, "page")
+-        self.detect_scope.setItemData(1, "chapter")
+-        self.detect_scope.setAccessibleName("Alcance de detección YOLO")
+-        layout.addWidget(self.detect_scope)
+-        self.detect_button = ModernButton("Detectar cajas de la página", icon_name="scan")
+-        self.detect_button.setObjectName("DetectAction")
+-        self.detect_button.clicked.connect(lambda: self.action_requested.emit(
+-            "run_yolo_all" if self.detect_scope.currentIndex() == 1 else "run_yolo"))
+-        self.detect_scope.currentIndexChanged.connect(lambda index: self.detect_button.setText(
+-            "Detectar cajas del capítulo" if index == 1 else "Detectar cajas de la página"))
+-        self.detect_scope.currentIndexChanged.connect(lambda index: self.set_scope(index + 1))
+-        layout.addWidget(self.detect_button)
+-        self.detection_status = QLabel("En lote se conservan las páginas que ya tienen cajas.")
+-        self.detection_status.setObjectName("Muted")
+-        self.detection_status.setWordWrap(True)
+-        layout.addWidget(self.detection_status)
+-        layout.addWidget(self._divider())
++        layout.addStretch()
++        return page
++
++    def _ocr_page(self) -> QWidget:
++        page, layout = self._page_layout()
+         self._heading(layout, "Reconocer texto · OCR", "Lee las cajas detectadas y reutiliza el OCR guardado.")
++        self.ocr_primary = self._primary_action(
++            layout, "ocr", "Leer texto",
++            ("run_ocr_api_one", "run_ocr_api", "run_ocr_api_all"),
++        )
+         self.ocr_settings = ActionCard("Proveedor y modelo", "Configura el motor de OCR", "chip")
+         config = self.ocr_settings.body_layout
+         self.ocr_provider = self._combo(list(OCR_PROVIDERS))
+@@ -547,10 +597,6 @@ class AIOptionsPanel(QScrollArea):
+         model_hint.setWordWrap(True)
+         config.addWidget(model_hint)
+         layout.addWidget(self._status("ocr", "Configura las credenciales del proveedor", self.STATUS_WARNING))
+-        action_stack = QVBoxLayout()
+-        action_stack.setSpacing(9)
+-        self.ocr_scope = self._scope_action(action_stack, "ocr", "Leer texto", ("run_ocr_api_one", "run_ocr_api", "run_ocr_api_all"))
+-        layout.addLayout(action_stack)
+         reread = ModernButton("Releer caja seleccionada")
+         reread.setToolTip("Realiza una nueva solicitud al proveedor, aunque haya OCR guardado")
+         reread.clicked.connect(lambda: self.action_requested.emit("reread_ocr_one"))
+@@ -575,15 +621,20 @@ class AIOptionsPanel(QScrollArea):
+             f"{stats.get('input_tokens', 0):,} entrada · {stats.get('output_tokens', 0):,} salida"
+             if reported else "tokens no reportados"
+         )
+-        self.ocr_usage.setText(f"Sesión OCR: {requests} solicitud(es)\n{tokens}")
++        self.ocr_usage.setText(tr("Sesión OCR: {n} solicitud(es)", n=requests) + f"\n{tokens}")
+         self.ocr_usage.setToolTip(
+-            f"Tokens informados por {reported} respuesta(s). Las solicitudes fallidas pueden no informar consumo. "
+-            "Este contador se reinicia al cerrar la aplicación y no representa el saldo ni la factura de Alibaba."
++            tr("Tokens informados por {n} respuesta(s). Las solicitudes fallidas pueden no informar consumo. "
++               "Este contador se reinicia al cerrar la aplicación y no representa el saldo ni la factura de Alibaba.",
++               n=reported)
+         )
+ 
+     def _translation_page(self) -> QWidget:
+         page, layout = self._page_layout()
+         self._heading(layout, "Traducir diálogo", "Traduce el texto reconocido usando el glosario del proyecto.", "languages")
++        self.translation_primary = self._primary_action(
++            layout, "translation", "Traducir texto",
++            ("run_translation_one", "run_translation", "run_translation_all"),
++        )
+         self.translation_settings = ActionCard("Proveedor y modelo", "Configura el motor de traducción", "chip")
+         config = self.translation_settings.body_layout
+         self.translate_provider = self._combo([
+@@ -623,7 +674,6 @@ class AIOptionsPanel(QScrollArea):
+         )
+         self.import_context_button.clicked.connect(lambda: self.action_requested.emit("import_context"))
+         layout.addWidget(self.import_context_button)
+-        self.translation_scope = self._scope_action(layout, "translation", "Traducir texto", ("run_translation_one", "run_translation", "run_translation_all"))
+         self.unify_font_button = ModernButton("Igualar tamaño de letra del capítulo", icon_name="text")
+         self.unify_font_button.setMinimumWidth(0)
+         self.unify_font_button.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Fixed)
+@@ -663,6 +713,10 @@ class AIOptionsPanel(QScrollArea):
+         page, layout = self._page_layout()
+         page_layout = layout
+         self._heading(layout, "Limpiar página", "Prepara la máscara, revisa los trazos y aplica la limpieza.", "eraser")
++        self.clean_primary = self._primary_action(
++            layout, "clean", "Preparar limpieza",
++            ("run_clean_one", "run_clean", "run_clean_all"),
++        )
+         self.clean_settings = ActionCard("Motor de limpieza", "Modelo local y rendimiento", "chip")
+         # Do not expose the old remote selector: it never had an implementation.
+         self.clean_provider = self._combo(["Local (AI)"])
+@@ -694,7 +748,6 @@ class AIOptionsPanel(QScrollArea):
+         ai_row.addStretch()
+         self.clean_settings.body_layout.addLayout(ai_row)
+         layout.addWidget(self._status("clean", "El modelo se cargará al primer uso", self.STATUS_NEUTRAL))
+-        self.clean_scope = self._scope_action(layout, "clean", "Preparar limpieza", ("run_clean_one", "run_clean", "run_clean_all"))
+         self.mask_preview_hint = QLabel("Primero revisa la máscara roja. Puedes borrar falsos positivos antes de aplicar la limpieza.")
+         self.mask_preview_hint.setObjectName("Muted")
+         self.mask_preview_hint.setWordWrap(True)
+@@ -850,6 +903,11 @@ class AIOptionsPanel(QScrollArea):
+             button.blockSignals(False)
+ 
+     def set_mask_preview_active(self, active: bool) -> None:
++        # While the mask is being reviewed, "Apply cleaning" is the only gold
++        # action; the stage button steps aside instead of competing with it.
++        primary = getattr(self, "clean_primary", None)
++        if primary is not None:
++            primary.setVisible(not active)
+         self.mask_preview_hint.setVisible(bool(active))
+         for widget in (
+             getattr(self, "mask_erase_button", None),
+@@ -868,7 +926,7 @@ class AIOptionsPanel(QScrollArea):
+         self.quality_button.setEnabled(bool(available))
+         self.quality_button.setVisible(bool(available))
+         self.quality_button.setText(
+-            f"Control de calidad · {int(attention)} por revisar"
++            tr("Control de calidad · {n} por revisar", n=int(attention))
+             if attention else "Control de calidad"
+         )
+ 
+@@ -994,8 +1052,6 @@ class AIOptionsPanel(QScrollArea):
+     def _set_mode(self, mode: str) -> None:
+         self.current_mode = mode
+         self.pages.setCurrentIndex(self._mode_index[mode])
+-        if hasattr(self, "action_footer"):
+-            self.action_footer.setCurrentIndex(self._mode_index[mode])
+         for index in range(self.pages.count()):
+             self.pages.widget(index).setSizePolicy(
+                 QSizePolicy.Ignored,
+diff --git a/ui/canvas_view.py b/ui/canvas_view.py
+index 18815fc..02a0911 100644
+--- a/ui/canvas_view.py
++++ b/ui/canvas_view.py
+@@ -19,11 +19,12 @@ from PySide6.QtWidgets import (QApplication, QFrame, QGraphicsPixmapItem, QGraph
+                                QStyle, QStyleOptionGraphicsItem,
+                                QHBoxLayout, QLabel, QStackedLayout, QVBoxLayout, QWidget)
+ 
++from core.balloon_classifier import KIND_COLOURS, KIND_LABELS
+ from core.stroke_engine import StrokeEngine
+ from core.retouch_layers import normalized_layer_states, patch_layer
+ from core.balloon_typesetter import (
+-    balloon_search_rect, effective_balloon_padding, fit_balanced_text,
+-    page_edge_sides, text_layout_geometry, usable_mask_bounds,
++    balloon_search_rect, detect_full_balloon, effective_balloon_padding, fit_balanced_text,
++    page_edge_sides, text_layout_geometry, usable_mask_bounds, wand_balloon_mask,
+ )
+ from core.typography_manager import TypographyManager
+ from core.sfx_layout import automatic_sfx_lines
+@@ -256,6 +257,52 @@ class SFXNodeHandle(QGraphicsEllipseItem):
+         self.setFlag(QGraphicsItem.ItemIsSelectable, enabled)
+ 
+ 
++
++def resolve_balloon_layout(
++    page_rgb: np.ndarray, seed: tuple[int, int, int, int], padding: int,
++    page_sides: tuple[bool, bool, bool, bool],
++) -> tuple[tuple[int, int, int, int], np.ndarray, str]:
++    """Turn a hand-drawn balloon selection into a layout area and mask.
++
++    The drawn rectangle is only a seed: the enclosed outline decides the real
++    interior, so the text follows the balloon instead of the selection. When no
++    closed outline is found the selection itself is used, shrunk by the padding,
++    with rounded corners. Returns (rect, mask, source) where source is
++    "outline" or "selection"; coordinates are page pixels.
++    """
++    page_height, page_width = page_rgb.shape[:2]
++    x, y, width, height = (int(value) for value in seed)
++    x = max(0, min(x, page_width - 2))
++    y = max(0, min(y, page_height - 2))
++    width = max(2, min(width, page_width - x))
++    height = max(2, min(height, page_height - y))
++    seed = (x, y, width, height)
++    search_x, search_y, search_width, search_height = balloon_search_rect(
++        page_width, page_height, seed,
++    )
++    crop = page_rgb[search_y:search_y + search_height, search_x:search_x + search_width]
++    found = detect_full_balloon(
++        crop, (x - search_x, y - search_y, width, height), max(1, int(padding)),
++        page_edge_sides(page_width, page_height,
++                        (search_x, search_y, search_width, search_height)),
++    )
++    if found is not None:
++        (left, top, box_width, box_height), mask = found
++        return (search_x + left, search_y + top, box_width, box_height), mask, "outline"
++    inset = max(1, int(padding))
++    mask = np.zeros((height, width), np.uint8)
++    inner_width = width - inset * 2
++    inner_height = height - inset * 2
++    if inner_width >= 8 and inner_height >= 8:
++        mask[inset:inset + inner_height, inset:inset + inner_width] = 255
++        radius = max(1, min(inner_width, inner_height) // 6)
++        kernel = np.ones((radius * 2 + 1, radius * 2 + 1), np.uint8)
++        mask = __import__("cv2").erode(mask, kernel, borderType=0, borderValue=0)
++    else:
++        mask[:, :] = 255
++    return (x, y, width, height), mask, "selection"
++
++
+ class TextRegionItem(QGraphicsRectItem):
+     """Transparent, draggable region with resize handles and Ctrl-click deletion."""
+ 
+@@ -589,6 +636,33 @@ class TextRegionItem(QGraphicsRectItem):
+             painter.setPen(QColor("#F5F7FA"))
+             painter.setFont(QFont("Segoe UI", 8, QFont.Bold))
+             painter.drawText(badge, Qt.AlignCenter, number)
++        self._paint_kind_badge(painter)
++
++    def _paint_kind_badge(self, painter: QPainter) -> None:
++        """Show the balloon kind next to the number; an abstention stays open."""
++        kind = str(self.region.get("balloon_kind", "") or "")
++        if not kind:
++            return
++        label = KIND_LABELS.get(kind, kind)
++        colour = KIND_COLOURS.get(kind, KIND_COLOURS["unknown"])
++        translator = getattr(QApplication.instance(), "_kuro_ui_translator", None)
++        label = translate_text(label, getattr(translator, "language", "es"))
++        font = QFont("Segoe UI", 7, QFont.Bold)
++        painter.setFont(font)
++        width = QFontMetricsF(font).horizontalAdvance(label) + 10
++        chip = QRectF(self.rect().left() + 27, self.rect().top() + 5, max(16.0, width), 16.0)
++        painter.setRenderHint(QPainter.Antialiasing, True)
++        if kind == "unknown":
++            pen = QPen(QColor(colour), 1.0, Qt.DashLine)
++            pen.setCosmetic(True)
++            painter.setPen(pen)
++            painter.setBrush(Qt.NoBrush)
++        else:
++            painter.setPen(Qt.NoPen)
++            painter.setBrush(QColor(colour))
++        painter.drawRoundedRect(chip, 4.0, 4.0)
++        painter.setPen(QColor("#F5F7FA") if kind != "unknown" else QColor(colour))
++        painter.drawText(chip, Qt.AlignCenter, label)
+ 
+ 
+ class ComparisonDividerItem(QGraphicsLineItem):
+@@ -636,6 +710,7 @@ class CanvasView(QGraphicsView):
+     region_hyphenation_requested = Signal(str, bool)
+     inline_text_committed = Signal(int, str)
+     performance_measured = Signal(str, float)
++    balloon_selection_status = Signal(str)
+     # Continuous strip: the active page stays fully editable while its
+     # neighbours are shown above and below as composed previews.
+     strip_page_requested = Signal(int)
+@@ -738,6 +813,20 @@ class CanvasView(QGraphicsView):
+         self._manga_mode = False
+         self._drawing_item: TextRegionItem | None = None
+         self._draw_origin = None
++        # Hand-selected balloon: the drawn rectangle seeds the outline search.
++        self._balloon_select_mode = False
++        self._balloon_band: QGraphicsRectItem | None = None
++        self._balloon_origin: QPointF | None = None
++        self._balloon_masks: dict[str, tuple[tuple[int, int, int, int], np.ndarray, str]] = {}
++        # Magic wand: one click inside a balloon selects the balloon interior.
++        self._wand_mode = False
++        self._wand_tolerance = 32
++        self._wand_selection: dict | None = None
++        self._wand_overlay_items: list = []
++        self._wand_ants_band = None
++        self._wand_ants_timer = QTimer(self)
++        self._wand_ants_timer.setInterval(120)
++        self._wand_ants_timer.timeout.connect(self._advance_wand_ants)
+         self._brush_mode: str | None = None
+         self._picker_once = False
+         self._brush_size = 15
+@@ -2199,6 +2288,295 @@ class CanvasView(QGraphicsView):
+                 self.scene.blockSignals(False)
+             self._emit_regions()
+ 
++    # ------------------------------------------------------------------ #
++    # Hand-selected balloon
++    # ------------------------------------------------------------------ #
++    def set_balloon_select_mode(self, enabled: bool) -> None:
++        """Drag a rectangle around a whole balloon to fit the text inside it."""
++        self._balloon_select_mode = bool(enabled)
++        self._balloon_origin = None
++        if self._balloon_band is not None:
++            self.scene.removeItem(self._balloon_band)
++            self._balloon_band = None
++        if self._balloon_select_mode:
++            self.viewport().setCursor(Qt.CrossCursor)
++            self.balloon_selection_status.emit(
++                "Arrastra un rectángulo alrededor del globo entero."
++            )
++        else:
++            self.viewport().unsetCursor()
++
++    def balloon_mask_for(self, region: dict) -> tuple[tuple[int, int, int, int], np.ndarray, str] | None:
++        """Return the resolved mask for a region with a hand-drawn balloon."""
++        if not region.get("balloon_seed") and not region.get("balloon_wand"):
++            return None
++        return self._balloon_masks.get(str(region.get("id", "")))
++
++    # Magic wand
++    # ------------------------------------------------------------------ #
++    def set_wand_mode(self, enabled: bool) -> None:
++        """One click inside a balloon selects that whole balloon interior."""
++        self._wand_mode = bool(enabled)
++        if not self._wand_mode:
++            self.clear_wand_selection(announce=False)
++            self.viewport().unsetCursor()
++            return
++        if self._balloon_select_mode:
++            self.set_balloon_select_mode(False)
++        self.viewport().setCursor(Qt.CrossCursor)
++        self.balloon_selection_status.emit(
++            "Varita: haz clic dentro de un globo. Shift+clic añade otro. Esc borra la selección."
++        )
++
++    def set_wand_tolerance(self, value: int) -> None:
++        """Tolerance is live: dragging it re-selects with the same clicks."""
++        self._wand_tolerance = max(0, min(255, int(value)))
++        if self._wand_selection is not None:
++            self._wand_reapply()
++
++    def wand_tolerance(self) -> int:
++        return int(self._wand_tolerance)
++
++    def wand_selection(self) -> dict | None:
++        return self._wand_selection
++
++    def clear_wand_selection(self, announce: bool = True) -> None:
++        for overlay in self._wand_overlay_items:
++            self.scene.removeItem(overlay)
++        self._wand_overlay_items = []
++        self._wand_ants_band = None
++        self._wand_ants_timer.stop()
++        self._wand_selection = None
++        if announce:
++            self.balloon_selection_status.emit("Selección de la varita borrada.")
++
++    def wand_select_at(self, scene_position: QPointF, additive: bool = False) -> bool:
++        """Click point in scene coordinates: select the balloon under it."""
++        pixmap = self._pixmap_item.pixmap()
++        if pixmap.isNull():
++            return False
++        item = self._region_at(scene_position)
++        if additive and self._wand_selection is not None:
++            region_id = str(self._wand_selection.get("region_id", ""))
++            item = next(
++                (candidate for candidate in self._regions
++                 if str(candidate.region.get("id", "")) == region_id),
++                item,
++            )
++        if item is None:
++            # A click just outside a tight OCR box but still inside its balloon
++            # belongs to that balloon: the mask starts at the real click point.
++            for candidate in self._regions:
++                reach = candidate.mapRectToScene(candidate.boundingRect()).adjusted(-40.0, -40.0, 40.0, 40.0)
++                if reach.contains(scene_position):
++                    item = candidate
++                    break
++        if item is None:
++            self.balloon_selection_status.emit(
++                "Ahí no hay ninguna caja: la varita ajusta una caja existente. Dibuja la caja primero."
++            )
++            return False
++        point = self._pixmap_item.mapFromScene(scene_position)
++        seeds = []
++        if additive and self._wand_selection is not None:
++            seeds = [list(seed) for seed in self._wand_selection.get("seeds", [])]
++        seeds.append([int(round(point.x())), int(round(point.y()))])
++        return self._apply_wand_selection(item, seeds)
++
++    def _apply_wand_selection(self, item, seeds: list[list[int]]) -> bool:
++        base = self._pixmap_item.pixmap().toImage()
++        if base.isNull():
++            return False
++        style = item.region.setdefault("style", {})
++        requested_padding = int(style.get("balloon_padding", 10))
++        outline = int(style.get("stroke_width", 0)) + (
++            int(style.get("stroke2_width", 0)) if style.get("stroke2_enabled", False) else 0
++        )
++        box = (
++            int(item.region.get("x", 0)), int(item.region.get("y", 0)),
++            int(item.region.get("width", 1)), int(item.region.get("height", 1)),
++        )
++        padding = effective_balloon_padding(box[2], box[3], requested_padding, outline)
++        rgb = self._qimage_rgb_array(base)
++        found = wand_balloon_mask(rgb, [tuple(seed) for seed in seeds], self._wand_tolerance, padding)
++        if found is None:
++            self.balloon_selection_status.emit(
++                "Sin región cerrada: el relleno se sale del globo. Baja la tolerancia o usa B."
++            )
++            return False
++        rect, mask, source = found
++        item.region["balloon_wand"] = {
++            "seeds": [[int(seed[0]), int(seed[1])] for seed in seeds],
++            "tolerance": int(self._wand_tolerance),
++            "padding": int(padding),
++        }
++        item.region.pop("balloon_seed", None)
++        item.region["balloon_mask_source"] = source
++        item.region["typeset_box_manual"] = True
++        style["balloon_fit"] = True
++        self._balloon_masks[str(item.region.get("id", ""))] = (rect, mask, source)
++        self._balloon_mask_cache.clear()
++        item.region.pop("balloon_layout_snapshot", None)
++        self._wand_selection = {
++            "seeds": [list(seed) for seed in seeds],
++            "tolerance": int(self._wand_tolerance),
++            "region_id": str(item.region.get("id", "")),
++            "rect": rect,
++        }
++        self._show_wand_overlay(rect, mask)
++        self.balloon_selection_status.emit(
++            "Globo seleccionado con la varita: el texto se ajusta a esa forma."
++        )
++        self._emit_regions("geometry")
++        return True
++
++    def _wand_reapply(self) -> None:
++        if self._wand_selection is None:
++            return
++        region_id = str(self._wand_selection.get("region_id", ""))
++        item = next(
++            (candidate for candidate in self._regions
++             if str(candidate.region.get("id", "")) == region_id),
++            None,
++        )
++        if item is None:
++            self.clear_wand_selection(announce=False)
++            return
++        self._apply_wand_selection(item, [list(seed) for seed in self._wand_selection.get("seeds", [])])
++
++    def _show_wand_overlay(self, rect: tuple[int, int, int, int], mask: np.ndarray) -> None:
++        for overlay in self._wand_overlay_items:
++            self.scene.removeItem(overlay)
++        self._wand_overlay_items = []
++        height, width = mask.shape[:2]
++        if width <= 0 or height <= 0:
++            return
++        rgba = np.zeros((height, width, 4), np.uint8)
++        solid = mask > 0
++        rgba[solid] = (255, 196, 40, 64)
++        image = QImage(rgba.data, width, height, width * 4, QImage.Format_RGBA8888).copy()
++        overlay = QGraphicsPixmapItem(QPixmap.fromImage(image))
++        overlay.setPos(float(rect[0]), float(rect[1]))
++        overlay.setZValue(7)
++        overlay.setAcceptedMouseButtons(Qt.NoButton)
++        self.scene.addItem(overlay)
++        band = QGraphicsRectItem(QRectF(float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3])))
++        pen = QPen(QColor("#FFC428"), 1.5, Qt.DashLine)
++        pen.setCosmetic(True)
++        band.setPen(pen)
++        band.setBrush(Qt.NoBrush)
++        band.setZValue(8)
++        band.setAcceptedMouseButtons(Qt.NoButton)
++        self.scene.addItem(band)
++        self._wand_overlay_items = [overlay, band]
++        self._wand_ants_band = band
++        if not self._wand_ants_timer.isActive():
++            self._wand_ants_timer.start()
++
++    def _advance_wand_ants(self) -> None:
++        band = self._wand_ants_band
++        if band is None:
++            self._wand_ants_timer.stop()
++            return
++        pen = band.pen()
++        pen.setDashOffset(float(pen.dashOffset()) + 1.0)
++        band.setPen(pen)
++
++    def _wand_geometry_for(self, region: dict, image) -> tuple[tuple[int, int, int, int], np.ndarray] | None:
++        """Recompute the wand mask from the stored clicks, so it survives reload."""
++        wand = region.get("balloon_wand") or {}
++        seeds = wand.get("seeds") or []
++        if not seeds:
++            return None
++        style = region.get("style", {})
++        box = (
++            int(region.get("x", 0)), int(region.get("y", 0)),
++            int(region.get("width", 1)), int(region.get("height", 1)),
++        )
++        outline = int(style.get("stroke_width", 0)) + (
++            int(style.get("stroke2_width", 0)) if style.get("stroke2_enabled", False) else 0
++        )
++        padding = int(wand.get("padding") or effective_balloon_padding(
++            box[2], box[3], int(style.get("balloon_padding", 10)), outline,
++        ))
++        rgb = self._qimage_rgb_array(image)
++        found = wand_balloon_mask(
++            rgb, [tuple(seed) for seed in seeds],
++            int(wand.get("tolerance", self._wand_tolerance)), padding,
++        )
++        if found is None:
++            return None
++        return found[0], found[1]
++
++    def _balloon_rect_from_scene(self, rectangle: QRectF) -> tuple[int, int, int, int]:
++        pixmap = self._pixmap_item.pixmap()
++        top_left = self._pixmap_item.mapFromScene(rectangle.topLeft())
++        bottom_right = self._pixmap_item.mapFromScene(rectangle.bottomRight())
++        left = int(round(min(top_left.x(), bottom_right.x())))
++        top = int(round(min(top_left.y(), bottom_right.y())))
++        right = int(round(max(top_left.x(), bottom_right.x())))
++        bottom = int(round(max(top_left.y(), bottom_right.y())))
++        left = max(0, min(left, pixmap.width() - 2))
++        top = max(0, min(top, pixmap.height() - 2))
++        right = max(left + 2, min(right, pixmap.width()))
++        bottom = max(top + 2, min(bottom, pixmap.height()))
++        return left, top, right - left, bottom - top
++
++    def _target_region_for_selection(self, rectangle: QRectF) -> TextRegionItem | None:
++        selected = [item for item in self._regions if item.isSelected()]
++        if selected:
++            return selected[-1]
++        best, best_area = None, 0.0
++        for item in self._regions:
++            item_rect = item.mapRectToScene(item.boundingRect())
++            intersection = item_rect.intersected(rectangle)
++            area = intersection.width() * intersection.height()
++            centre = item_rect.center()
++            if rectangle.contains(centre):
++                area += 1e6  # the balloon whose middle was enclosed wins
++            if area > best_area:
++                best, best_area = item, area
++        return best
++
++    def _apply_balloon_selection(self, rectangle: QRectF) -> None:
++        item = self._target_region_for_selection(rectangle)
++        if item is None:
++            self.balloon_selection_status.emit(
++                "No hay ninguna caja dentro de la selección: dibuja o elige una caja primero."
++            )
++            return
++        base = self._pixmap_item.pixmap().toImage()
++        if base.isNull():
++            return
++        seed = self._balloon_rect_from_scene(rectangle)
++        style = item.region.setdefault("style", {})
++        requested_padding = int(style.get("balloon_padding", 10))
++        outline = int(style.get("stroke_width", 0)) + (
++            int(style.get("stroke2_width", 0)) if style.get("stroke2_enabled", False) else 0
++        )
++        padding = effective_balloon_padding(seed[2], seed[3], requested_padding, outline)
++        rgb = self._qimage_rgb_array(base)
++        rect, mask, source = resolve_balloon_layout(
++            rgb, seed, padding,
++            page_edge_sides(base.width(), base.height(), seed),
++        )
++        item.region["balloon_seed"] = [int(value) for value in seed]
++        item.region["balloon_mask_source"] = source
++        item.region["typeset_box_manual"] = True
++        style["balloon_fit"] = True
++        self._balloon_masks[str(item.region.get("id", ""))] = (rect, mask, source)
++        self._balloon_mask_cache.clear()
++        item.region.pop("balloon_layout_snapshot", None)
++        if source == "outline":
++            self.balloon_selection_status.emit(
++                "Contorno del globo encontrado: el texto se ajusta dentro del globo."
++            )
++        else:
++            self.balloon_selection_status.emit(
++                "No se encontró un contorno cerrado: se usa tu selección menos el margen."
++            )
++        self._emit_regions("geometry")
++
+     def _emit_regions(self, change_kind: str = "structural") -> None:
+         self._last_region_change_kind = str(change_kind or "structural")
+         regions = [item.region for item in self._regions]
+@@ -3305,11 +3683,41 @@ class CanvasView(QGraphicsView):
+         )
+         padding = effective_balloon_padding(width, height, requested_padding, outline)
+         manual_box = bool(region.get("typeset_box_manual", False))
++        seed = tuple(region.get("balloon_seed") or ())
+         mask_key = (
+             int(self._pixmap_item.pixmap().cacheKey()), x, y, width, height,
+-            padding, use_balloon, shape_type, manual_box,
++            padding, use_balloon, shape_type, manual_box, seed,
++            repr(region.get("balloon_wand") or ""),
+         )
+         cached_geometry = self._balloon_mask_cache.get(mask_key)
++        if cached_geometry is None and region.get("balloon_wand"):
++            # A magic-wand click already knows the exact balloon interior: use
++            # it instead of growing a new outline from the OCR box.
++            wand_geometry = self._wand_geometry_for(region, base)
++            if wand_geometry is not None:
++                self._balloon_masks[str(region.get("id", ""))] = (
++                    wand_geometry[0], wand_geometry[1], "wand",
++                )
++                self._balloon_mask_cache[mask_key] = wand_geometry
++                self._balloon_mask_cache_bytes += int(wand_geometry[1].nbytes)
++                self._balloon_mask_cache.move_to_end(mask_key)
++                self._trim_typesetting_caches()
++                cached_geometry = wand_geometry
++        if cached_geometry is None and len(seed) == 4:
++            # A hand-selected balloon: the selection, not the OCR box, decides
++            # where the text may go.
++            base_rgb = self._qimage_rgb_array(base)
++            layout_rect, mask, source = resolve_balloon_layout(
++                base_rgb, (int(seed[0]), int(seed[1]), int(seed[2]), int(seed[3])),
++                padding, page_edge_sides(base.width(), base.height(),
++                                         tuple(int(value) for value in seed)),
++            )
++            self._balloon_masks[str(region.get("id", ""))] = (layout_rect, mask, source)
++            self._balloon_mask_cache[mask_key] = (layout_rect, mask)
++            self._balloon_mask_cache_bytes += int(mask.nbytes)
++            self._balloon_mask_cache.move_to_end(mask_key)
++            self._trim_typesetting_caches()
++            cached_geometry = (layout_rect, mask)
+         if cached_geometry is None:
+             search_x, search_y, search_width, search_height = balloon_search_rect(
+                 base.width(), base.height(), (x, y, width, height),
+@@ -3750,6 +4158,10 @@ class CanvasView(QGraphicsView):
+         if self._inline_editor is not None:
+             super().keyPressEvent(event)
+             return
++        if event.key() == Qt.Key_Escape and self._wand_selection is not None:
++            self.clear_wand_selection()
++            event.accept()
++            return
+         if event.key() in (Qt.Key_Delete, Qt.Key_Backspace):
+             selected_marks = [item for item in self._watermark_items if item.isSelected()]
+             if selected_marks:
+@@ -3848,6 +4260,22 @@ class CanvasView(QGraphicsView):
+                 self._begin_retouch(scene_position, QPointF(event.position()))
+             event.accept()
+             return
++        if self._wand_mode and event.button() == Qt.LeftButton and not self._pixmap_item.pixmap().isNull():
++            self.wand_select_at(scene_position, additive=bool(event.modifiers() & Qt.ShiftModifier))
++            event.accept()
++            return
++        if self._balloon_select_mode and event.button() == Qt.LeftButton and not self._pixmap_item.pixmap().isNull():
++            self._balloon_origin = self.mapToScene(event.position().toPoint())
++            band = QGraphicsRectItem(QRectF(self._balloon_origin, self._balloon_origin))
++            pen = QPen(QColor("#16D5E5"), 1.5, Qt.DashLine)
++            pen.setCosmetic(True)
++            band.setPen(pen)
++            band.setBrush(Qt.NoBrush)
++            band.setZValue(6)
++            self.scene.addItem(band)
++            self._balloon_band = band
++            event.accept()
++            return
+         if event.button() == Qt.LeftButton and not (event.modifiers() & Qt.ControlModifier) and not self._region_at(scene_position):
+             # A new box is independent from the previously active layer. Keep
+             # Qt from carrying that selection into the creation gesture.
+@@ -3958,6 +4386,11 @@ class CanvasView(QGraphicsView):
+             self._stroke_last_scroll = scroll_position
+             event.accept()
+             return
++        if self._balloon_band is not None and self._balloon_origin is not None:
++            current = self.mapToScene(event.position().toPoint())
++            self._balloon_band.setRect(QRectF(self._balloon_origin, current).normalized())
++            event.accept()
++            return
+         if self._drawing_item and self._draw_origin:
+             current = self.mapToScene(event.position().toPoint())
+             rectangle = QRectF(self._draw_origin, current).normalized()
+@@ -3979,6 +4412,17 @@ class CanvasView(QGraphicsView):
+             self._finish_retouch()
+             event.accept()
+             return
++        if self._balloon_band is not None and event.button() == Qt.LeftButton:
++            rectangle = self._balloon_band.rect()
++            self.scene.removeItem(self._balloon_band)
++            self._balloon_band = None
++            self._balloon_origin = None
++            if rectangle.width() >= 12 and rectangle.height() >= 12:
++                self._apply_balloon_selection(rectangle)
++            else:
++                self.balloon_selection_status.emit("Selección demasiado pequeña.")
++            event.accept()
++            return
+         if self._drawing_item and event.button() == Qt.LeftButton:
+             if self._drawing_item.rect().width() < TextRegionItem.MINIMUM_SIZE or self._drawing_item.rect().height() < TextRegionItem.MINIMUM_SIZE:
+                 self._delete_region_item(self._drawing_item)
+diff --git a/ui/i18n.py b/ui/i18n.py
+index 8f9cd3c..b2af236 100644
+--- a/ui/i18n.py
++++ b/ui/i18n.py
+@@ -16,6 +16,192 @@ from PySide6.QtWidgets import (
+ 
+ 
+ ES_TO_EN = {
++    # Process panel: the four stages and their single scope control.
++    "1  Detectar": "1  Detect",
++    "2  Leer": "2  Read",
++    "3  Traducir": "3  Translate",
++    "4  Limpiar": "4  Clean",
++    "Alcance": "Scope",
++    "Alcance de la etapa": "Stage scope",
++    "Detectar cajas del capítulo": "Detect chapter boxes",
++    # Composed at runtime, so they are keys with placeholders.
++    "{n} imágenes disponibles": "{n} images available",
++    "Capítulo actual: {n} imágenes": "Current chapter: {n} images",
++    "Capítulo actual: {n} imágenes · {m} rotuladas": "Current chapter: {n} images · {m} typeset",
++    "Carpeta: {name} · {m} rotuladas": "Folder: {name} · {m} typeset",
++    "YOLO completado · {n} página(s) procesadas": "YOLO finished · {n} page(s) processed",
++    "Cargando {name}…": "Loading {name}…",
++    "{name} completado": "{name} completed",
++    "Preparando…": "Preparing…",
++    "Finalizando…": "Finishing…",
++    "Cancelando…": "Cancelling…",
++    "Completado": "Completed",
++    "Cancelado · no se aplicó ningún resultado": "Cancelled · nothing was applied",
++    "Detalle técnico:": "Technical detail:",
++    "Cerrar": "Close",
++    "Une las páginas del capítulo y las corta a la misma altura, sin cortar por las cajas de texto, con nombres 001, 002… y un .zip para subir. Las imágenes numeradas de una exportación anterior en esa carpeta se reemplazan.": "Joins the chapter pages and cuts them to the same height, never cutting through text boxes, named 001, 002… plus a .zip to upload. Numbered images from a previous export in that folder are replaced.",
++    "Los términos importados reemplazan a los que tengan el mismo original; los demás se conservan. El contexto se añade a las instrucciones del proyecto y sustituye una importación anterior.": "Imported terms replace the ones with the same original; the rest are kept. The context is added to the project instructions and replaces a previous import.",
++    "<b>2. Abre el .txt con la respuesta</b> (o pega el texto aquí).": "<b>2. Open the .txt with the answer</b> (or paste the text here).",
++    "Páginas ({n})": "Pages ({n})",
++    "{name} conserva fuente, trazos, degradado, resplandor y sombra.": "{name} keeps font, strokes, gradient, glow and shadow.",
++    "{type}  ›  {project}\nLas fuentes siguientes pertenecen solamente a este proyecto.": "{type}  ›  {project}\nThe following fonts belong to this project only.",
++    "Tokens informados por {n} respuesta(s). Las solicitudes fallidas pueden no informar consumo. Este contador se reinicia al cerrar la aplicación y no representa el saldo ni la factura de Alibaba.": "Tokens reported by {n} response(s). Failed requests may not report usage. This counter resets when the app closes and does not represent the Alibaba balance or bill.",
++    "Caja #{n:02} · OCR y traducción": "Box #{n:02} · OCR and translation",
++    "#{n:02}  Sin OCR. Puedes escribir directamente el texto final.": "#{n:02}  No OCR. You can type the final text directly.",
++    # Remaining panel, dialog and message copy (audited from real call sites).
++    "El OCR completo aparecerá numerado aquí.": "The full OCR will appear numbered here.",
++    "Traducción o texto final de esta capa…": "Translation or final text for this layer…",
++    "Caja # · OCR y traducción": "Box # · OCR and translation",
++    "#  Sin OCR. Puedes escribir directamente el texto final.": "#  No OCR. You can type the final text directly.",
++    "pendiente(s)": "pending",
++    "Página": "Page",
++    "Cajas eliminadas": "Boxes deleted",
++    "Se quitaron las cajas seleccionadas.": "The selected boxes were removed.",
++    "Cambios sin guardar": "Unsaved changes",
++    "Este capítulo tiene cambios sin guardar.": "This chapter has unsaved changes.",
++    "Si continúas sin guardar, se perderán al .": "If you continue without saving, they are lost when you .",
++    "Si lo descartas, no se podrá recuperar. «Más tarde» lo conserva para la próxima vez.": "If you discard it, it cannot be recovered. «Later» keeps it for next time.",
++    "Se encontró un autoguardado de una sesión anterior.": "An autosave from a previous session was found.",
++    "Eliminar cajas": "Delete boxes",
++    "¿Eliminar las  cajas de esta página?": "Delete the  boxes on this page?",
++    "Se quitan también su texto y su traducción. Puedes deshacerlo con Ctrl+Z.": "Their text and translation are removed too. You can undo it with Ctrl+Z.",
++    "Quitar página del capítulo": "Remove page from chapter",
++    "¿Quitar «» del capítulo?": "Remove «» from the chapter?",
++    "Página quitada": "Page removed",
++    "«» salió del capítulo, pero no se pudo enviar a la Papelera.": "«» left the chapter, but it could not be sent to the Bin.",
++    "Función no disponible": "Function not available",
++    "Esta acción todavía no está disponible ().": "This action is not available yet ().",
++    "Configura el OCR": "Set up OCR",
++    "URL de OCR no válida": "Invalid OCR URL",
++    "Falta la clave del proveedor de OCR para procesar el capítulo.": "The OCR provider key is missing to process the chapter.",
++    "Carga las imágenes antes de procesar el capítulo.": "Load the images before processing the chapter.",
++    "Proceso del capítulo detenido": "Chapter process stopped",
++    "Quedaron  paso(s) sin hacer. Corrige el problema y vuelve a pulsar «Procesar capítulo completo»: lo ya hecho no se repite.": " step(s) were left undone. Fix the problem and press «Process whole chapter» again: what is done is not repeated.",
++    ". Vuelve a ejecutarlo para completar solo lo pendiente.": ". Run it again to complete only what is pending.",
++    "Espera a que termine el proceso antes de exportar.": "Wait for the process to finish before exporting.",
++    "Espera a que termine el proceso antes de exportar la tira.": "Wait for the process to finish before exporting the strip.",
++    "Espera a que termine la tarea antes de .": "Wait for the task to finish before .",
++    "Espera a que termine la tarea antes de quitar páginas.": "Wait for the task to finish before removing pages.",
++    "No se pudo leer el texto": "The text could not be read",
++    "No se pudo traducir": "It could not be translated",
++    "Escribe al menos una traducción.": "Write at least one translation.",
++    "Abre un capítulo antes de preparar traducciones.": "Open a chapter before preparing translations.",
++    "Traduce o escribe el texto de las páginas primero.": "Translate or type the pages' text first.",
++    "Asigna primero un proyecto de traducción al capítulo; el contexto se guarda en él.": "Assign a translation project to the chapter first; the context is saved in it.",
++    "Elige el proyecto de la obra": "Choose the work's project",
++    "Abre Configuración → Perfiles de fuentes para crear tu primer proyecto.": "Open Settings → Font profiles to create your first project.",
++    "Proyecto activo:  () asignado al capítulo.": "Active project:  () assigned to the chapter.",
++    "Biblioteca activa:  · Proyecto:": "Active library:  · Project:",
++    "Cajas, textos, estilos y limpiezas:": "Boxes, texts, styles and cleaning:",
++    "Primero pulsa Detectar cajas o dibuja una a mano.": "First press Detect boxes or draw one by hand.",
++    "Haz clic en una caja del lienzo y elige Caja seleccionada.": "Click a box on the canvas and choose Selected box.",
++    "Sin texto colocado": "No text placed",
++    "Globo cortado entre páginas": "Balloon split across pages",
++    "Se leerá junto con su otra mitad, en la página contigua.": "It will be read together with its other half, on the next page.",
++    "Pocos globos de diálogo": "Few dialogue balloons",
++    "Hacen falta al menos 3 globos de diálogo con texto.": "At least 3 dialogue balloons with text are needed.",
++    "Rótulos repetidos sin leer": "Repeated lettering not read",
++    "caja(s) iguales que se repiten (marca de agua) no se enviarán a OCR ni a traducción. Para leer una, selecciónala y usa «Releer caja».": "identical repeating box(es) (watermark) will not be sent to OCR or translation. To read one, select it and use «Re-read box».",
++    "caja(s) copiadas con su número.": "box(es) copied with their number.",
++    "archivo(s) actualizado(s) sin mover cajas, textos ni zoom.": "file(s) updated without moving boxes, texts or zoom.",
++    "Se actualizaron  capa(s).": " layer(s) were updated.",
++    "Se actualizó la capa .": "Layer  was updated.",
++    "Capa : fuente, ajuste y composición actualizados.": "Layer : font, fitting and composition updated.",
++    "Se aplicó a las  páginas del capítulo.": "Applied to the  pages of the chapter.",
++    "Se copiaron  página(s) con numeración y encabezados.": " page(s) were copied with numbering and headings.",
++    "Se copió el texto de la caja .": "The box's text was copied .",
++    "Se retiraron  parche(s) defectuoso(s).": " defective patch(es) were removed.",
++    "parches se combinaron en uno solo.": "patches were merged into one.",
++    "Se volvió a «», donde se inició el proceso.": "Back to «», where the process started.",
++    "Resultado en su página": "Result on its page",
++    "Ya tienes la versión .": "You already have version .",
++    "KuroPanel Studio  está disponible.\nVersión actual: .": "KuroPanel Studio  is available.\nCurrent version: .",
++    "La página  se exportará con la marca de agua.": "Page  will be exported with the watermark.",
++    "Desbloquea Limpieza automática en  página(s).": "Unlock automatic cleaning on  page(s).",
++    "Diálogo del capítulo a  pt": "Chapter dialogue at  pt",
++    "El diálogo del capítulo ya usa  pt como máximo.": "The chapter dialogue already uses  pt as maximum.",
++    "Editando  capas · los cambios de estilo se aplican en lote": "Editing  layers · style changes apply in batch",
++    "Tamaño ya igualado": "Size already matched",
++    "globo(s) ajustado(s). Los que no tienen espacio usan un tamaño menor.": "balloon(s) fitted. Those without room use a smaller size.",
++    "traducción(es) listas. Dibuja una caja por cada texto.": "translation(s) ready. Draw one box per text.",
++    "término(s) revisados ·  guardados en .": "term(s) reviewed ·  saved in .",
++    "término(s) y el contexto de la obra se usarán en cada traducción de .": "term(s) and the work's context will be used in every translation of .",
++    "ya puede reutilizarse en cualquier capa del capítulo.": "can now be reused in any layer of the chapter.",
++    "Listo para subir": "Ready to upload",
++    "No se encontraron más coincidencias.": "No more matches were found.",
++    "Selecciona o arrastra primero un archivo PNG.": "Select or drop a PNG file first.",
++    "Arrastra para pintar. Shift + mover ↔ cambia el grosor. Alt + clic toma color.": "Drag to paint. Shift + move ↔ changes the thickness. Alt + click picks a colour.",
++    "Alt + clic fija el origen de textura. Arrastra para clonar.": "Alt + click sets the texture origin. Drag to clone.",
++    "Tampón de clonar · S": "Clone stamp · S",
++    "Ver uso de recursos y tiempos de procesamiento": "See resource use and processing times",
++    "Páginas (": "Pages (",
++    "Opciones de": "Options for",
++    "0 diálogos": "0 dialogues",
++    "diálogos ·  traducidos": "dialogues ·  translated",
++    "Formato de página:": "Page format:",
++    "Cerrar aviso": "Dismiss notice",
++    "Calcula una vez el mayor tamaño que cabe y vuelve inmediatamente al modo manual.": "Works out the largest size that fits once, then returns to manual mode.",
++    "Despliega el menú o escribe parte del nombre para filtrar las fuentes": "Open the menu or type part of the name to filter the fonts",
++    "Editando capa  · los cambios se ven en tiempo real": "Editing layer  · changes show live",
++    "Estilo cursiva suave con resplandor para pensamientos": "Soft italic style with a glow for thoughts",
++    "Estilo enérgico con mayúsculas y doble trazo para acción o gritos": "Energetic style with capitals and a double stroke for action or shouts",
++    "Estilo estándar para globos de diálogo (centrado, seminegrita, contorno)": "Standard style for dialogue balloons (centred, semibold, outline)",
++    "Estilo ligero y suave para susurros o voces bajas": "Light, soft style for whispers or quiet voices",
++    "Estilo para cuadros de narración y carteles": "Style for narration boxes and captions",
++    "Fuente manual  ·": "Manual font  ·",
++    "Abre el menú o escribe parte del nombre para buscar entre todas las fuentes": "Open the menu or type part of the name to search every font",
++    "Buscar fuente por nombre…": "Search font by name…",
++    "Máscara de texto con IA": "AI text mask",
++    "Proyecto:  ·  término(s) del glosario activos": "Project:  ·  glossary term(s) active",
++    "Selecciona un modelo o escribe el identificador exacto disponible en tu cuenta": "Pick a model or type the exact identifier available in your account",
++    "Usa comictextdetector_seg.onnx para encontrar cada letra, con su contorno y brillo, y no pintar nunca el borde del globo": "Uses comictextdetector_seg.onnx to find every letter with its outline and shine, and never paints the balloon edge",
++    "páginas en el capítulo. El lote conserva las páginas con cajas.": "pages in the chapter. The batch keeps the pages that already have boxes.",
++    "Consolidar los parches de la capa seleccionada": "Merge the selected layer's patches",
++    "Eliminar los parches de la capa seleccionada": "Delete the selected layer's patches",
++    "Mostrar u ocultar las capas no destructivas de limpieza y restauración": "Show or hide the non-destructive cleaning and restore layers",
++    "Opacidad de": "Opacity of",
++    "Activa SFX vectorial; el texto sigue siendo editable desde la capa": "Turns on vector SFX; the text stays editable from the layer",
++    "Añade cinco nodos naranjas para deformar zonas concretas sin bloquear ancho ni alto.": "Adds five orange nodes to warp specific areas without locking width or height.",
++    "Conserva saltos manuales; si no existen, equilibra las líneas según la forma de la caja.": "Keeps manual breaks; if there are none, balances the lines to the box shape.",
++    "Muestra dos controles morados para modificar el recorrido y su tangente.": "Shows two purple controls to change the path and its tangent.",
++    "Grosor adicional que se extiende fuera del primer trazo": "Extra thickness that extends beyond the first stroke",
++    "Aceptar caja": "Accept box",
++    "Aceptar todas sin residuos": "Accept all without residue",
++    "Control de calidad de limpieza": "Cleaning quality check",
++    "Control de calidad por caja": "Quality check per box",
++    "Corregir máscara": "Fix mask",
++    "No hay cajas automáticas que revisar.": "There are no automatic boxes to review.",
++    "Repetir limpieza": "Clean again",
++    "Arrastra un PNG aquí\no pulsa para seleccionarlo": "Drop a PNG here\nor click to pick one",
++    "En el lienzo: arrastra una marca para moverla · Ctrl + clic o Supr para borrarla.": "On the canvas: drag a mark to move it · Ctrl + click or Del to delete it.",
++    "Las páginas forman una tira continua: la separación se mantiene entre archivos. La cantidad es para todo el capítulo, no para cada página.": "The pages form a continuous strip: spacing is kept across files. The count is for the whole chapter, not per page.",
++    "Marca  ·  de  página(s) configuradas.": "Mark  ·  of  page(s) configured.",
++    "Reemplaza las posiciones manuales de esta página por el reparto automático.": "Replaces this page's manual positions with the automatic layout.",
++    "Reemplaza las posiciones manuales por un reparto continuo del capítulo.": "Replaces manual positions with a continuous chapter layout.",
++    "Tamaño final:  ×  px · página  ×  px": "Final size:  ×  px · page  ×  px",
++    "No se encontró glosario ni contexto. Revisa que la respuesta tenga las secciones.": "No glossary or context was found. Check that the answer has the sections.",
++    "No se pudo guardar el prompt:": "The prompt could not be saved:",
++    "No se pudo leer el archivo:": "The file could not be read:",
++    "Abrir contexto (.txt)": "Open context (.txt)",
++    "Importa el glosario, el contexto y las reglas de estilo de la obra desde un .txt": "Import the work's glossary, context and style rules from a .txt",
++    "Diálogo · GRITOS · Aa 123": "Dialogue · SHOUTS · Aa 123",
++    "Asignación guardada:   ·  . Lista para agregar otra.": "Assignment saved:   ·  . Ready to add another.",
++    "Editando el rol . Guarda para conservar los cambios.": "Editing role . Save to keep the changes.",
++    "Fuente seleccionada: . Pulsa Guardar para asignarla.": "Selected font: . Press Save to assign it.",
++    "Guardado ·  término(s) activos para la API.": "Saved ·  term(s) active for the API.",
++    "Contexto importado ·  término(s) y el contexto de la obra.": "Context imported ·  term(s) and the work's context.",
++    "Rellenar campos con estilo para": "Fill fields with the style for",
++    "término(s) · se aplicarán automáticamente a .": "term(s) · will be applied automatically to .",
++    "Organiza tus perfiles por Manhua, Manhwa, Manga u otra categoría. La selección quedará fija mientras editas el capítulo.": "Organise your profiles by Manhua, Manhwa, Manga or another category. The choice stays fixed while you edit the chapter.",
++    "·   perfil(es) de fuente  ·   término(s) en el glosario": "·   font profile(s)  ·   term(s) in the glossary",
++    "Detectado:  GB RAM ·  núcleos físicos · perfil recomendado .": "Detected:  GB RAM ·  physical cores · recommended profile .",
++    "Altura de cada imagen; el corte se mueve hasta un 20 % para caer en una zona lisa": "Height of each image; the cut moves up to 20% to land on a smooth area",
++    "Elige una carpeta para la exportación": "Choose a folder for the export",
++    "Última:  ·": "Last:  ·",
++    "Sesión OCR: {n} solicitud(es)": "OCR session: {n} request(s)",
++    "Control de calidad · {n} por revisar": "Quality check · {n} to review",
++    "Procesar capítulo completo": "Process whole chapter",
++    "Limpiar capítulo": "Clean chapter",
+     "Eliminar última": "Delete last",
+     "Eliminar todas": "Delete all",
+     "Caja seleccionada": "Selected box",
+@@ -670,6 +856,28 @@ ES_TO_EN = {
+ # Short-lived operation names, warnings and progress copy also pass through
+ # the same presentation layer when a toast, menu or task bar is shown.
+ ES_TO_EN.update({
++    # Magic wand balloon selection
++    "Varita mágica": "Magic wand",
++    # Balloon kind chips on the canvas boxes
++    "Diálogo": "Dialogue",
++    "Grito": "Shout",
++    "Pensamiento": "Thought",
++    "Cuadro": "Caption",
++    "Varita mágica desactivada.": "Magic wand off.",
++    "TOLERANCIA DE LA VARITA": "WAND TOLERANCE",
++    "Varita: haz clic dentro de un globo. Shift+clic añade otro. Esc borra la selección.":
++        "Wand: click inside a balloon. Shift+click adds another. Esc clears the selection.",
++    "Varita mágica: haz clic dentro de un globo para seleccionarlo entero. Shift+clic añade otro globo; ajusta la tolerancia en el panel. Esc para salir.":
++        "Magic wand: click inside a balloon to select it whole. Shift+click adds another balloon; adjust the tolerance in the panel. Esc to exit.",
++    "Selección de la varita borrada.": "Wand selection cleared.",
++    "Globo seleccionado con la varita: el texto se ajusta a esa forma.":
++        "Balloon selected with the wand: the text fits that shape.",
++    "Sin región cerrada: el relleno se sale del globo. Baja la tolerancia o usa B.":
++        "No closed region: the fill leaks out of the balloon. Lower the tolerance or use B.",
++    "Ahí no hay ninguna caja: la varita ajusta una caja existente. Dibuja la caja primero.":
++        "No box there: the wand adjusts an existing box. Draw the box first.",
++    "Cuánto color puede separar un píxel del punto donde hiciste clic. Bájalo si la varita se sale del globo; súbelo si el borde es muy claro.":
++        "How far a pixel's colour may differ from the point you clicked. Lower it if the wand leaks out of the balloon; raise it if the border is very light.",
+     "Color tomado": "Color picked",
+     "Retoque eliminado": "Retouch removed",
+     "Tiras eliminadas": "Strips removed",
+@@ -962,17 +1170,54 @@ PATTERNS = (
+ 
+ EN_TO_ES = {english: spanish for spanish, english in ES_TO_EN.items()}
+ 
++# A language is a table of exact strings plus a table of patterns. Adding a third
++# language means adding its code here and two entries below; no widget, panel or
++# call site names a language.
++LANGUAGES = ("es", "en")
++TABLES: dict[str, dict[str, str]] = {"en": ES_TO_EN}
++PATTERN_TABLES: dict[str, tuple] = {"en": PATTERNS}
++
++_current_language = "es"
++
++
++def current_language() -> str:
++    return _current_language
++
++
++def set_current_language(language: str) -> None:
++    global _current_language
++    _current_language = language if language in LANGUAGES else "es"
++
++
++def tr(template: str, *args, **kwargs) -> str:
++    """Translate a string the app builds at runtime, then fill its placeholders.
++
++    The Spanish text is the key, so a counted message is written once as
++    "{n} página(s) procesadas" and works in every language. Text that is not in
++    the table - file names, provider models, user data - passes through as is.
++    """
++    text = translate_text(str(template), _current_language)
++    if args or kwargs:
++        try:
++            return text.format(*args, **kwargs)
++        except (IndexError, KeyError, ValueError):
++            return text
++    return text
++
+ 
+ def translate_text(source: str, language: str) -> str:
+     """Translate only known UI copy; never guess at user or document text."""
+     if not source:
+         return source
+-    if language != "en":
++    if language not in LANGUAGES:
++        language = "es"
++    if language == "es":
+         return EN_TO_ES.get(source, source)
+-    direct = ES_TO_EN.get(source)
++    table = TABLES.get(language, {})
++    direct = table.get(source)
+     if direct is not None:
+         return direct
+-    for expression, replacement in PATTERNS:
++    for expression, replacement in PATTERN_TABLES.get(language, ()):
+         match = re.fullmatch(expression, source)
+         if match:
+             if replacement is None:  # folder name is user data
+@@ -987,12 +1232,14 @@ class UiTranslator(QObject):
+     def __init__(self, app, language: str = "es") -> None:
+         super().__init__(app)
+         self.app = app
+-        self.language = language if language in {"es", "en"} else "es"
++        self.language = language if language in LANGUAGES else "es"
++        set_current_language(self.language)
+         self._busy = False
+         app.installEventFilter(self)
+ 
+     def set_language(self, language: str) -> None:
+-        self.language = language if language in {"es", "en"} else "es"
++        self.language = language if language in LANGUAGES else "es"
++        set_current_language(self.language)
+         for window in self.app.topLevelWidgets():
+             self.refresh(window)
+ 
+diff --git a/ui/images_panel.py b/ui/images_panel.py
+index 7b1cb13..f72b20e 100644
+--- a/ui/images_panel.py
++++ b/ui/images_panel.py
+@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QAbstractItemView, QBoxLayout, QComboBox, QFrame,
+ 
+ from core.image_manager import ImageManager
+ from core.project_manager import Page
++from ui.i18n import tr
+ from ui.widgets.controls import ModernButton, SectionTitle
+ from ui.widgets.icons import icon
+ 
+@@ -229,7 +230,7 @@ class ImagesPanel(QFrame):
+         self.pages = pages
+         self.image_manager = image_manager
+         layout = QVBoxLayout(self); layout.setContentsMargins(12, 12, 12, 10); layout.setSpacing(7)
+-        self.title = QLabel(f"Páginas ({len(pages)})")
++        self.title = QLabel(tr("Páginas ({n})", n=len(pages)))
+         self.title.setObjectName("PagesHeading")
+         layout.addWidget(self.title)
+         self.folder = ElidedLabel("Sin capítulo cargado")
+@@ -331,8 +332,8 @@ class ImagesPanel(QFrame):
+ 
+     def refresh_pages(self, pages: list[Page]) -> None:
+         self.pages = pages
+-        self.title.setText(f"Páginas ({len(pages)})")
+-        self.footer.setText(f"Capítulo actual: {len(pages)} imágenes")
++        self.title.setText(tr("Páginas ({n})", n=len(pages)))
++        self.footer.setText(tr("Capítulo actual: {n} imágenes", n=len(pages)))
+         if pages and pages[0].path:
+             folder_path = pages[0].path.parent
+             self.folder.setText(f"Carpeta: {folder_path.name}")
+@@ -422,9 +423,12 @@ class ImagesPanel(QFrame):
+                 widget.set_status(status)
+             if status.get("typeset", False):
+                 completed += 1
+-        self.footer.setText(f"Capítulo actual: {len(self.pages)} imágenes · {completed} rotuladas")
++        self.footer.setText(tr("Capítulo actual: {n} imágenes · {m} rotuladas",
++                               n=len(self.pages), m=completed))
+         if self.pages:
+-            self.folder.setText(f"Carpeta: {self.pages[0].path.parent.name if self.pages[0].path else '—'} · {completed} rotuladas")
++            self.folder.setText(tr("Carpeta: {name} · {m} rotuladas",
++                                   name=self.pages[0].path.parent.name if self.pages[0].path else '—',
++                                   m=completed))
+         self._apply_filter()
+ 
+     def _apply_filter(self, *_args) -> None:
+diff --git a/ui/inspector_panel.py b/ui/inspector_panel.py
+index 5193677..b60ae3c 100644
+--- a/ui/inspector_panel.py
++++ b/ui/inspector_panel.py
+@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
+     QWidget,
+ )
+ 
++from ui.i18n import tr
+ from ui.widgets.controls import ModernButton, SectionTitle, Toggle
+ 
+ 
+@@ -154,11 +155,11 @@ class InspectorPanel(QFrame):
+ 
+     def set_layer_text(self, index: int, source: str, translated: str, number: int | None = None) -> None:
+         box_number = int(number if number is not None else index + 1)
+-        self.text_section.setText(f"Caja #{box_number:02} · OCR y traducción")
++        self.text_section.setText(tr("Caja #{n:02} · OCR y traducción", n=box_number))
+         self.ocr_source.setProperty("kuro_i18n_ignore", bool(source))
+         self.ocr_source.setText(
+             f"#{box_number:02}  {source}" if source
+-            else f"#{box_number:02}  Sin OCR. Puedes escribir directamente el texto final."
++            else tr("#{n:02}  Sin OCR. Puedes escribir directamente el texto final.", n=box_number)
+         )
+         self.ocr_source.setToolTip(source)
+         self.text_editor.blockSignals(True)
+diff --git a/ui/main_window.py b/ui/main_window.py
+index 6a26cf2..e1a0ec0 100644
+--- a/ui/main_window.py
++++ b/ui/main_window.py
+@@ -21,7 +21,9 @@ from PySide6.QtWidgets import QApplication, QCheckBox, QFileDialog, QLineEdit, Q
+ from core.cleaning_process_manager import CleaningProcessManager
+ from core.app_updater import ReleaseUpdater, UpdateInfo, check_available_update
+ from core.app_version import APP_UPDATE_CHANNEL, APP_VERSION
+-from core.balloon_classifier import BALLOON_KINDS, KIND_LOOK_KEYS, KIND_LOOKS, classify_balloon
++from core.balloon_classifier import (
++    BALLOON_KINDS, KIND_LOOK_KEYS, KIND_LOOKS, classify_balloon, resolved_kind,
++)
+ from core.credential_store import CredentialStore
+ from core.detection_manager import DetectionManager
+ from core.chapter_detection import mark_repeated_captions, detect_chapter
+@@ -63,7 +65,7 @@ from ui.canvas_view import CanvasShell
+ from ui.cleaning_quality_dialog import CleaningQualityDialog
+ from ui.effects_panel import BUILTIN_EFFECT_PRESETS, TextEffectsPanel
+ from ui.images_panel import ImagesPanel
+-from ui.i18n import UiTranslator
++from ui.i18n import UiTranslator, tr
+ from ui.font_utils import configure_searchable_font_combo, register_profile_fonts
+ from ui.inspector_panel import InspectorPanel
+ from ui.layers_panel import LayersPanel
+@@ -75,6 +77,7 @@ from ui.settings_dialog import SettingsDialog
+ from ui.sfx_panel import SFXPanel
+ from ui.text_panel import TextOptionsPanel
+ from ui.topbar import TopBar
++from ui.workflow_bar import WorkflowBar
+ from ui.workspace import EditorWorkspace
+ from ui.task_progress import TaskProgress
+ from ui.typography_dialog import TypographyDialog
+@@ -430,6 +433,10 @@ class MainWindow(QMainWindow):
+         root_layout.setSpacing(0)
+         self.topbar = TopBar()
+         root_layout.addWidget(self.topbar)
++        self.workflow = WorkflowBar()
++        self.workflow.stage_requested.connect(self._workflow_stage)
++        self.workflow.primary_requested.connect(self._workflow_stage)
++        root_layout.addWidget(self.workflow)
+         self.task_progress = TaskProgress()
+         self.task_progress.cancel_requested.connect(self._cancel_current_task)
+         root_layout.addWidget(self.task_progress)
+@@ -501,6 +508,7 @@ class MainWindow(QMainWindow):
+         self.workspace.assets.currentChanged.connect(self._sync_sidebar_from_assets)
+         self.tool_panel.currentChanged.connect(self._sync_sidebar_from_dock)
+         self.sidebar.set_current("Procesar")
++        self._refresh_workflow()
+         self.ai_panel.action_requested.connect(self._handle_action)
+         self.ai_panel.mode_changed.connect(self._ai_mode_changed)
+         self.ai_panel.provider_changed.connect(self._save_provider_selection)
+@@ -526,6 +534,9 @@ class MainWindow(QMainWindow):
+         self.text_panel.profile_selected.connect(self._font_profile_selected)
+         self.text_panel.font_role_selected.connect(self._font_role_selected)
+         self.text_panel.balloon_kind_selected.connect(self._balloon_kind_selected)
++        self.text_panel.wand_tolerance_changed.connect(
++            lambda value: self.canvas_shell.canvas.set_wand_tolerance(value)
++        )
+         self.inspector.action_requested.connect(self._handle_action)
+         self.inspector.text_editor.textChanged.connect(self._editor_text_changed)
+         self.inspector.text_editor.editing_finished.connect(self._finish_text_editing)
+@@ -577,6 +588,7 @@ class MainWindow(QMainWindow):
+         self.canvas_shell.canvas.brush_size_changed.connect(self._brush_size_changed)
+         self.canvas_shell.canvas.brush_mode_toggle_requested.connect(self._toggle_brush_mode)
+         self.canvas_shell.canvas.text_layout_status_changed.connect(self._text_layout_status_changed)
++        self.canvas_shell.canvas.balloon_selection_status.connect(self.status.set_note)
+         self.images_panel.folder_dropped.connect(self.load_dropped_path)
+         self._refresh_performance_monitor()
+ 
+@@ -705,6 +717,16 @@ class MainWindow(QMainWindow):
+             page_action.setShortcut(keys)
+             page_action.triggered.connect(handler)
+             self.addAction(page_action)
++        balloon_select = QAction("Seleccionar globo a mano", self)
++        balloon_select.setShortcut("B")  # single keys do not fire while a text field has focus
++        balloon_select.triggered.connect(lambda: self._toggle_balloon_select())
++        self.addAction(balloon_select)
++        self.balloon_select_action = balloon_select
++        wand_select = QAction("Varita mágica", self)
++        wand_select.setShortcut("W")  # single keys do not fire while a text field has focus
++        wand_select.triggered.connect(lambda: self._toggle_wand())
++        self.addAction(wand_select)
++        self.wand_select_action = wand_select
+         delete_region = QAction("Eliminar caja", self)
+         delete_region.setShortcut("Delete")
+         delete_region.triggered.connect(self._delete_active_region_action)
+@@ -754,6 +776,64 @@ class MainWindow(QMainWindow):
+             self._layer_selected(self.layers.current_index())
+         self.sidebar.set_current(tool)
+ 
++    # --- Workflow bar -----------------------------------------------------
++    def _workflow_stage(self, stage: str) -> None:
++        """Route a stage click to the panel and action that own that stage."""
++        if stage == "open":
++            self._handle_action("open_folder")
++            return
++        if stage == "typeset":
++            self.sidebar._select("Texto")
++            return
++        if stage == "export":
++            self._handle_action("save_current")
++            return
++        self.workspace.set_focus_mode(False)
++        self.workspace.set_dock_collapsed(False)
++        self.sidebar._select("Procesar")
++        panel_stage = {"detect": "detect", "ocr": "ocr",
++                       "translate": "translation", "clean": "clean"}.get(stage, "ocr")
++        self.ai_panel.set_current_stage(panel_stage)
++        self._handle_action({"detect": "detect", "ocr": "ocr",
++                             "translate": "translation", "clean": "clean"}.get(stage, "ocr"))
++
++    def _refresh_workflow(self) -> None:
++        """Show the real pipeline state of the current page on the stage bar."""
++        if not hasattr(self, "workflow"):
++            return
++        pages = len(self.project.pages)
++        if not pages:
++            self.workflow.set_state({"open": "current"}, "No chapter open")
++            self.workflow.set_primary("open", "Open a chapter", "folder")
++            return
++        key = self._active_key()
++        status = self._page_workflow_status(key) if key else {}
++        states = {"open": "done"}
++        for stage, flag in (("detect", "detected"), ("ocr", "ocr"), ("translate", "translated"),
++                            ("clean", "cleaned"), ("typeset", "typeset")):
++            states[stage] = "done" if status.get(flag) else "todo"
++        states["export"] = "todo"
++        order = ["detect", "ocr", "translate", "clean", "typeset", "export"]
++        pending = next((stage for stage in order if states[stage] != "done"), "export")
++        states[pending] = "current"
++        done = sum(1 for stage in order[:-1] if states[stage] == "done")
++        self.workflow.set_state(states, f"{done}/5 stages done on this page")
++        labels = {
++            "detect": ("Detect boxes", "scan"),
++            "ocr": ("Read text (OCR)", "text"),
++            "translate": ("Translate page", "sparkles"),
++            "clean": ("Clean the page", "eraser"),
++            "typeset": ("Typeset the text", "text"),
++            "export": ("Export page", "download"),
++        }
++        label, icon_name = labels[pending]
++        self.workflow.set_primary(pending, label, icon_name)
++        # The panel's own stage list shows the same marks as the bar.
++        self.ai_panel.set_stage_states({
++            "detect": states["detect"], "ocr": states["ocr"],
++            "translation": states["translate"], "clean": states["clean"],
++        })
++
+     def _sync_sidebar_from_assets(self, _index: int) -> None:
+         if not self.workspace.compact or self.workspace.dock.currentWidget() is self.workspace.assets:
+             self.sidebar.set_current("Capas" if self.workspace.assets.currentIndex() else "Páginas")
+@@ -915,6 +995,31 @@ class MainWindow(QMainWindow):
+         else:
+             self._toast("Función no disponible", f"Esta acción todavía no está disponible ({action}).")
+ 
++    def _toggle_balloon_select(self) -> None:
++        """Hand-selected balloon: drag around the balloon, text fits inside it."""
++        enabled = not self.canvas_shell.canvas._balloon_select_mode
++        self.canvas_shell.canvas.set_balloon_select_mode(enabled)
++        if enabled:
++            self.status.set_note(
++                "Modo globo: arrastra un rectángulo alrededor del globo entero. "
++                "El texto se ajusta al contorno; pulsa B otra vez para salir."
++            )
++        else:
++            self.status.set_note("Modo globo desactivado.")
++
++    def _toggle_wand(self) -> None:
++        """Magic wand: one click inside a balloon selects the balloon interior."""
++        enabled = not self.canvas_shell.canvas._wand_mode
++        self.canvas_shell.canvas.set_wand_tolerance(self.text_panel.wand_tolerance.value())
++        self.canvas_shell.canvas.set_wand_mode(enabled)
++        if enabled:
++            self.status.set_note(
++                "Varita mágica: haz clic dentro de un globo para seleccionarlo entero. "
++                "Shift+clic añade otro globo; ajusta la tolerancia en el panel. Esc para salir."
++            )
++        else:
++            self.status.set_note("Varita mágica desactivada.")
++
+     def _set_retouch_mode(self, enabled: bool) -> None:
+         self._set_brush_mode("paint" if enabled else None)
+ 
+@@ -1335,6 +1440,7 @@ class MainWindow(QMainWindow):
+         self.images_panel.set_statuses([
+             self._page_workflow_status(page_key(page)) for page in self.project.pages
+         ])
++        self._refresh_workflow()
+ 
+     def _manga_mode_for_key(self, key: str | None) -> bool:
+         styles = self.page_styles.get(key, {})
+@@ -2386,7 +2492,7 @@ class MainWindow(QMainWindow):
+             if rgb is not None and region.get("balloon_kind_source") != "detected":
+                 box = tuple(int(region.get(name, 0)) for name in ("x", "y", "width", "height"))
+                 detected = classify_balloon(rgb, box)
+-                region["balloon_kind"] = detected or "dialogue"
++                region["balloon_kind"] = resolved_kind(detected)
+                 region["balloon_kind_source"] = "detected"
+             elif previous not in BALLOON_KINDS:
+                 region["balloon_kind"] = "dialogue"
+@@ -2667,7 +2773,7 @@ class MainWindow(QMainWindow):
+         self.effects_panel.preset.setCurrentText(name)
+         self.effects_panel.preset.blockSignals(False)
+         self._apply_effect_preset(name, self.effect_presets[name])
+-        self._toast("Preset guardado", f"{name} conserva fuente, trazos, degradado, resplandor y sombra.")
++        self._toast("Preset guardado", tr("{name} conserva fuente, trazos, degradado, resplandor y sombra.", name=name))
+ 
+     def _apply_effect_preset(self, name: str, preset: dict) -> None:
+         if self._restoring_state:
+@@ -2746,6 +2852,10 @@ class MainWindow(QMainWindow):
+         if selected:
+             current = selected[-1]
+             self.layers.set_selected_indices(selected, current)
++            # A selected box is being edited: show its editor instead of the
++            # tool panel, without the user hunting for the second dock tab.
++            self.workspace.set_focus_mode(False)
++            self.workspace.dock.setCurrentWidget(self.inspector_scroll)
+ 
+     def _update_provider_statuses(self) -> None:
+         provider, model = self.ai_panel.ocr_configuration()
+@@ -3453,7 +3563,7 @@ class MainWindow(QMainWindow):
+         if warning:
+             self._toast(f"{title} incompleto", f"{warning[0]}. Vuelve a ejecutarlo para completar solo lo pendiente.", "warning")
+             return
+-        self._toast(f"{title} completado", message)
++        self._toast(tr("{name} completado", name=tr(title)), message)
+ 
+     @staticmethod
+     def _operation_category(title: str) -> str:
+@@ -3660,7 +3770,7 @@ class MainWindow(QMainWindow):
+             self._prefetch_task = None
+         self.prefetch_pool.clear()
+         self.image_pool.clear()
+-        self.status.set_page(f"Cargando {page.name}…", page.width, page.height, page.size_label)
++        self.status.set_page(tr("Cargando {name}…", name=page.name), page.width, page.height, page.size_label)
+         view_state = (
+             self.canvas_shell.canvas.view_state()
+             if preserve_view
+@@ -4012,7 +4122,8 @@ class MainWindow(QMainWindow):
+         self._refresh_font_profiles()
+         psd_pages = [page for page in self.project.pages if page.source_layers]
+         psd_detail = f" · {sum(len(page.source_layers) for page in psd_pages)} capas PSD" if psd_pages else ""
+-        self._toast("Capítulo cargado", f"{len(self.project.pages)} imágenes disponibles{psd_detail}.")
++        self._toast("Capítulo cargado",
++                    tr("{n} imágenes disponibles", n=len(self.project.pages)) + psd_detail + ".")
+ 
+     def run_detection(self) -> None:
+         if not self.project.pages or self.project.active_page.path is None:
+@@ -4069,7 +4180,8 @@ class MainWindow(QMainWindow):
+                 self._render_page_layers(self._active_key())
+             if applied:
+                 self._record_history()
+-            self.ai_panel.detection_status.setText(f"YOLO completado · {applied} página(s) procesadas")
++            self.ai_panel.detection_status.setText(
++                tr("YOLO completado · {n} página(s) procesadas", n=applied))
+ 
+         self._start_task(
+             lambda progress, cancelled: detect_chapter(self.detector, pages, states, progress, cancelled),
+@@ -5970,16 +6082,20 @@ class MainWindow(QMainWindow):
+         # Notifications live over the right inspector, never over the page.
+         # This is particularly important on long webtoons where a wide toast
+         # previously hid the box being painted.
+-        anchor = self.inspector if hasattr(self, "inspector") else self
+-        origin = anchor.mapTo(self, QPoint(0, 0)) if anchor is not self else QPoint(0, 0)
+-        left = max(8, min(origin.x(), self.width() - 188))
+-        width = max(180, min(300, self.width() - left - 8))
+-        top = origin.y() + 8
++        # Sit above the status bar, at the bottom of the canvas: the top of the
++        # right panel is where the first control of every stage lives.
++        anchor = self.canvas_shell if hasattr(self, "canvas_shell") else self
++        bottom = (anchor.mapTo(self, QPoint(0, anchor.height())).y()
++                  if anchor is not self else self.height())
++        left = max(8, min(anchor.x() + 8, self.width() - 188))
++        width = max(180, min(320, self.width() - left - 8))
++        floor = bottom - 12
+         for toast in reversed(self._active_toasts):
+             toast.setFixedWidth(width)
+             toast.adjustSize()
+-            toast.move(self.width() - toast.width() - 8, top)
+-            top += toast.height() + 6
++            floor -= toast.height()
++            toast.move(self.width() - toast.width() - 8, max(60, floor))
++            floor -= 6
+ 
+     def _remove_toast(self, toast: ToastNotification) -> None:
+         if toast not in self._active_toasts:
+@@ -5991,6 +6107,7 @@ class MainWindow(QMainWindow):
+ 
+     def _toast(self, title: str, detail: str, kind: str | None = None) -> None:
+         semantic_kind = kind or self._toast_kind(title, detail)
++        title, detail = tr(title), tr(detail)
+         key = (str(title), str(detail), str(semantic_kind))
+         for current in list(self._active_toasts):
+             if getattr(current, "message_key", None) == key:
+diff --git a/ui/profile_settings.py b/ui/profile_settings.py
+index 91845d7..367fe66 100644
+--- a/ui/profile_settings.py
++++ b/ui/profile_settings.py
+@@ -16,6 +16,7 @@ from ui.font_utils import (
+     FontFamilyModel, commit_font_combo_text, configure_searchable_font_combo,
+     font_families, invalidate_font_cache, select_font_family,
+ )
++from ui.i18n import tr
+ from ui.widgets.icons import icon
+ 
+ 
+@@ -348,7 +349,8 @@ class ProfileSettingsWidget(QWidget):
+         self._refresh_fonts(project_type, self.project.currentText())
+         if project_type and self.project.currentText():
+             self.selection_summary.setText(
+-                f"{project_type}  ›  {self.project.currentText()}\nLas fuentes siguientes pertenecen solamente a este proyecto."
++                tr("{type}  ›  {project}\nLas fuentes siguientes pertenecen solamente a este proyecto.",
++                   type=project_type, project=self.project.currentText())
+             )
+             self.selection_summary.setProperty("active", True)
+         else:
+@@ -481,7 +483,8 @@ class ProfileSettingsWidget(QWidget):
+         self._refresh_fonts(self._current_type(), project)
+         if self._current_type() and project:
+             self.selection_summary.setText(
+-                f"{self._current_type()}  ›  {project}\nLas fuentes siguientes pertenecen solamente a este proyecto."
++                tr("{type}  ›  {project}\nLas fuentes siguientes pertenecen solamente a este proyecto.",
++                   type=self._current_type(), project=project)
+             )
+             self.selection_summary.setProperty("active", True)
+         else:
+diff --git a/ui/settings_dialog.py b/ui/settings_dialog.py
+index 3d1ae15..1f1c48b 100644
+--- a/ui/settings_dialog.py
++++ b/ui/settings_dialog.py
+@@ -23,8 +23,11 @@ class SettingsDialog(QDialog):
+         layout = QVBoxLayout(self)
+         tabs = QTabWidget()
+         self._tabs = tabs
+-        tabs.setElideMode(Qt.ElideRight)
++        # Elided labels turned "Interface" into "Interfa..."; scroll instead.
++        tabs.setElideMode(Qt.ElideNone)
+         tabs.tabBar().setUsesScrollButtons(True)
++        tabs.tabBar().setExpanding(False)
++        tabs.setMinimumWidth(760)
+         layout.addWidget(tabs)
+ 
+         interface = QWidget(); interface_form = QFormLayout(interface)
+diff --git a/ui/sidebar.py b/ui/sidebar.py
+index 5046517..ba27b18 100644
+--- a/ui/sidebar.py
++++ b/ui/sidebar.py
+@@ -29,12 +29,22 @@ class Sidebar(QFrame):
+         self.scroll.setWidget(content)
+         outer.addWidget(self.scroll)
+         self.buttons: list[SidebarButton] = []
+-        # Only workspace tools live here. Settings stays in the header, so the
+-        # rail does not expose duplicate destinations or placeholder actions.
+-        for icon_name, name in (("edit", "Editar"), ("images", "Páginas"),
+-                                ("layers", "Capas"), ("scan", "Procesar"),
+-                                ("script", "Guión"), ("text", "Texto"),
+-                                ("effects", "Efectos"), ("sparkles", "SFX")):
++        # The rail follows the work, not the file structure: what you look at
++        # (pages, layers), then the pipeline stage, then the text tools, and
++        # last the box editor. Settings stays in the header.
++        for entry in (("images", "Páginas"), ("layers", "Capas"), None,
++                      ("scan", "Procesar"), None,
++                      ("script", "Guión"), ("text", "Texto"),
++                      ("effects", "Efectos"), ("sparkles", "SFX"), None,
++                      ("edit", "Editar")):
++            if entry is None:
++                divider = QFrame()
++                divider.setObjectName("SidebarDivider")
++                divider.setFixedHeight(1)
++                divider.setStyleSheet("background:#33353A; margin:6px 12px;")
++                layout.addWidget(divider)
++                continue
++            icon_name, name = entry
+             button = SidebarButton(icon_name, name)
+             button.setFixedSize(62, 58)
+             button.selected.connect(self._select)
+diff --git a/ui/status_bar.py b/ui/status_bar.py
+index e639ae8..f7701ee 100644
+--- a/ui/status_bar.py
++++ b/ui/status_bar.py
+@@ -6,6 +6,8 @@ import psutil
+ from PySide6.QtCore import QProcess, QTimer
+ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMenu, QSizePolicy, QToolButton, QWidget
+ 
++from ui.i18n import tr
++
+ 
+ class StatusBar(QFrame):
+     """Live, non-blocking CPU/RAM/GPU/VRAM and operation monitor."""
+@@ -30,6 +32,15 @@ class StatusBar(QFrame):
+         self.metadata.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+         layout.addWidget(self.metadata, 3)
+         layout.addStretch(1)
++        self.note = QLabel("")
++        self.note.setObjectName("StatusNote")
++        self.note.setStyleSheet("color:#8B9AA6; font-size:12px;")
++        self.note.setMinimumWidth(0)
++        self.note.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
++        self._note_timer = QTimer(self)
++        self._note_timer.setSingleShot(True)
++        self._note_timer.timeout.connect(lambda: self.note.setText(""))
++        layout.addWidget(self.note, 3)
+         self.details = QToolButton()
+         self.details.setObjectName("StatusDetails")
+         self.details.setText("Detalles")
+@@ -102,10 +113,16 @@ class StatusBar(QFrame):
+     def set_refresh_interval(self, milliseconds: int) -> None:
+         self.timer.setInterval(max(1500, int(milliseconds)))
+ 
++    def set_note(self, text: str, seconds: int = 12) -> None:
++        """Short, non-blocking status line for canvas actions."""
++        self.note.setText(str(text))
++        self.note.setToolTip(str(text))
++        self._note_timer.start(max(2, int(seconds)) * 1000)
++
+     def set_operation_time(self, name: str, seconds: float) -> None:
+         milliseconds = seconds * 1000.0
+         duration = f"{milliseconds:.0f} ms" if milliseconds < 1000 else f"{seconds:.2f} s"
+-        self.operation.setText(f"Última: {name} · {duration}")
++        self.operation.setText(tr("Última: {name} · {duration}", name=name, duration=duration))
+ 
+     def set_busy(self, active: bool) -> None:
+         self.activity.setText("●  Procesando" if active else "●  Listo")
+diff --git a/ui/task_progress.py b/ui/task_progress.py
+index 318ef60..7aff738 100644
+--- a/ui/task_progress.py
++++ b/ui/task_progress.py
+@@ -4,6 +4,7 @@ from PySide6.QtCore import QEvent, QTimer, Qt, Signal
+ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QMessageBox, QProgressBar, QPushButton, QVBoxLayout
+ from core.failure_messages import describe_failure, format_remaining
+ from ui.widgets.icons import icon
++from ui.i18n import tr
+ 
+ 
+ class TaskProgress(QFrame):
+@@ -66,8 +67,8 @@ class TaskProgress(QFrame):
+ 
+     def start(self, title: str, stage: str = "", owner: str = "foreground"):
+         self._owner = owner
+-        self._title = title.removesuffix(" completado")
+-        self._stage = stage or "Preparando…"
++        self._title = tr(title.removesuffix(" completado"))
++        self._stage = tr(stage) if stage else tr("Preparando…")
+         self._text = f"{self._title} · {self._stage}"
+         self._started = monotonic()
+         self._error = ""
+@@ -95,7 +96,7 @@ class TaskProgress(QFrame):
+             return
+         if value == 100:
+             self.bar.setRange(0, 0)
+-            self._text = f"{self._title} · Finalizando…"
++            self._text = f"{self._title} · {tr('Finalizando…')}"
+         else:
+             self.bar.setRange(0, 100)
+             self.bar.setValue(value)
+@@ -105,16 +106,16 @@ class TaskProgress(QFrame):
+     def set_stage(self, stage: str, owner: str = "foreground") -> None:
+         if self._owner != owner or self._cancel_pending:
+             return
+-        self._stage = stage
++        self._stage = tr(stage)
+         suffix = f" · {self.bar.value()}%" if self.bar.maximum() else ""
+-        self._text = f"{self._title} · {stage}{suffix}"
++        self._text = f"{self._title} · {self._stage}{suffix}"
+         self._refresh_label()
+ 
+     def request_cancel(self) -> None:
+         if self._owner is None or self._cancel_pending:
+             return
+         self._cancel_pending = True
+-        self._text = f"{self._title} · Cancelando…"
++        self._text = f"{self._title} · {tr('Cancelando…')}"
+         self.cancel_button.setEnabled(False)
+         self._refresh_label()
+         self.cancel_requested.emit()
+@@ -133,17 +134,17 @@ class TaskProgress(QFrame):
+         self.timer.stop()
+         self._error = error
+         if cancelled:
+-            outcome, state = "Cancelado · no se aplicó ningún resultado", "cancelled"
++            outcome, state = tr("Cancelado · no se aplicó ningún resultado"), "cancelled"
+             self._explanation = ""
+         elif error:
+             failure = describe_failure(self._title, error)
+             outcome, state = failure.title, "error"
+-            self._explanation = f"{failure.title}.\n\n{failure.action}\n\nDetalle técnico:\n{error}"
++            self._explanation = f"{failure.title}.\n\n{failure.action}\n\n{tr('Detalle técnico:')}\n{error}"
+         elif warning:
+-            outcome, state = warning, "warning"
++            outcome, state = tr(warning), "warning"
+             self._explanation = f"{warning}\n\n{warning_detail}".strip()
+         else:
+-            outcome, state = "Completado", "done"
++            outcome, state = tr("Completado"), "done"
+             self._explanation = ""
+         self._text = f"{self._title} · {outcome}"
+         self.bar.setRange(0, 100)
+@@ -193,6 +194,6 @@ class TaskProgress(QFrame):
+         title = "Proceso incompleto" if self.property("state") == "warning" else "Error de proceso"
+         text = self._explanation or self._error
+         self._dialog = QMessageBox(QMessageBox.Warning, title, text, QMessageBox.Ok, self)
+-        self._dialog.button(QMessageBox.Ok).setText("Cerrar")
++        self._dialog.button(QMessageBox.Ok).setText(tr("Cerrar"))
+         self._dialog.setTextFormat(Qt.PlainText)
+         self._dialog.open()
+diff --git a/ui/text_panel.py b/ui/text_panel.py
+index f3ba608..3993b92 100644
+--- a/ui/text_panel.py
++++ b/ui/text_panel.py
+@@ -24,6 +24,7 @@ class TextOptionsPanel(QScrollArea):
+     font_role_selected = Signal(str, str, str, object)
+     balloon_kind_selected = Signal(str)
+     fit_requested = Signal()
++    wand_tolerance_changed = Signal(int)
+ 
+     def __init__(self, parent: QWidget | None = None) -> None:
+         super().__init__(parent)
+@@ -229,6 +230,16 @@ class TextOptionsPanel(QScrollArea):
+         self.balloon_padding = self._spin(2, 80, " px")
+         self.balloon_padding.setToolTip("El programa aumenta este margen en globos grandes o con contornos gruesos para que las letras no toquen el borde.")
+         composition_layout.addWidget(self.balloon_padding)
++        self.wand_tolerance_label = QLabel("TOLERANCIA DE LA VARITA")
++        composition_layout.addWidget(self.wand_tolerance_label)
++        self.wand_tolerance = self._spin(2, 120, "")
++        self.wand_tolerance.setValue(32)
++        self.wand_tolerance.setToolTip(
++            "Cuánto color puede separar un píxel del punto donde hiciste clic. "
++            "Bájalo si la varita se sale del globo; súbelo si el borde es muy claro."
++        )
++        self.wand_tolerance.valueChanged.connect(self.wand_tolerance_changed.emit)
++        composition_layout.addWidget(self.wand_tolerance)
+         self.optical_center = QCheckBox("Centrado óptico")
+         composition_layout.addWidget(self.optical_center)
+         composition_layout.addWidget(self.fit_now)
+@@ -329,7 +340,8 @@ class TextOptionsPanel(QScrollArea):
+         for widget in (
+             self.weight, self.italic, self.underline, self.strikeout, self.text_case,
+             self.size, self.spacing, self.auto_fit, self.balloon_fit, self.balloon_shape,
+-            self.balloon_padding, self.optical_center, self.language, self.hyphenation,
++            self.balloon_padding, self.wand_tolerance, self.optical_center,
++            self.language, self.hyphenation,
+             self.orphan_control, self.hanging_punctuation, self.auto_scale,
+             self.max_horizontal_compression, self.scale_x, self.scale_y, self.alignment,
+             self.vertical_alignment, self.stroke, self.margin, self.rotation, self.vertical,
+diff --git a/ui/workflow_bar.py b/ui/workflow_bar.py
+new file mode 100644
+index 0000000..d84d92f
+--- /dev/null
++++ b/ui/workflow_bar.py
+@@ -0,0 +1,98 @@
++"""Workflow stage bar: the chapter pipeline as one visible row.
++
++The editor already knows the state of every page (detected / read / translated
++/ cleaned / typeset).  This bar turns that state into the primary navigation:
++each stage shows whether it is done, and the button on the right always offers
++the next step that is actually pending for the current page.
++"""
++from __future__ import annotations
++
++from PySide6.QtCore import Qt, Signal
++from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QWidget
++
++from PySide6.QtCore import QSize
++
++from ui.widgets.controls import ModernButton
++from ui.widgets.icons import icon
++
++STAGES: tuple[tuple[str, str], ...] = (
++    ("open", "Open"),
++    ("detect", "Detect"),
++    ("ocr", "Read"),
++    ("translate", "Translate"),
++    ("clean", "Clean"),
++    ("typeset", "Typeset"),
++    ("export", "Export"),
++)
++
++STYLE = """
++QFrame#WorkflowBar { background: #17181B; border-bottom: 1px solid #3B3D42; }
++QPushButton#WorkflowStage {
++    background: #222326; border: 1px solid #33353A; border-radius: 13px;
++    color: #93A3B0; padding: 0 12px; text-align: left; font-size: 12px;
++}
++QPushButton#WorkflowStage:hover { border-color: #4A4D54; color: #D5DEEA; }
++QPushButton#WorkflowStage[stageState="done"] { background: #1E2A22; border-color: #2F6B45; color: #8ED8A6; }
++QPushButton#WorkflowStage[stageState="current"] { background: #2A2416; border-color: #E7BC64; color: #FFD87A; }
++QPushButton#WorkflowStage[stageState="todo"] { background: #202124; border-color: #33353A; color: #7C8B98; }
++QLabel#WorkflowArrow { color: #4A4D54; font-size: 12px; }
++QLabel#WorkflowHint { color: #8B9AA6; font-size: 12px; }
++"""
++
++
++class WorkflowBar(QFrame):
++    stage_requested = Signal(str)
++    primary_requested = Signal(str)
++
++    def __init__(self, parent: QWidget | None = None) -> None:
++        super().__init__(parent)
++        self.setObjectName("WorkflowBar")
++        self.setFixedHeight(46)
++        self.setStyleSheet(STYLE)
++        layout = QHBoxLayout(self)
++        layout.setContentsMargins(14, 6, 14, 6)
++        layout.setSpacing(6)
++        self.buttons: dict[str, QPushButton] = {}
++        for index, (key, label) in enumerate(STAGES):
++            if index:
++                arrow = QLabel("\u203a")
++                arrow.setObjectName("WorkflowArrow")
++                layout.addWidget(arrow)
++            button = QPushButton(f"{index + 1}  {label}")
++            button.setObjectName("WorkflowStage")
++            button.setCursor(Qt.PointingHandCursor)
++            button.setFixedHeight(28)
++            button.setMinimumWidth(96)
++            button.setProperty("stageState", "todo")
++            button.clicked.connect(lambda _checked=False, stage=key: self.stage_requested.emit(stage))
++            layout.addWidget(button)
++            self.buttons[key] = button
++        layout.addSpacing(10)
++        self.hint = QLabel("")
++        self.hint.setObjectName("WorkflowHint")
++        layout.addWidget(self.hint)
++        layout.addStretch(1)
++        self.primary = ModernButton("Open a chapter", "Primary", icon_name="folder")
++        self.primary.setMinimumWidth(210)
++        self.primary.clicked.connect(self._primary_clicked)
++        layout.addWidget(self.primary)
++        self._primary_stage = "open"
++
++    def _primary_clicked(self) -> None:
++        self.primary_requested.emit(self._primary_stage)
++
++    def set_state(self, states: dict[str, str], hint: str = "") -> None:
++        for key, button in self.buttons.items():
++            state = states.get(key, "todo")
++            if button.property("stageState") != state:
++                button.setProperty("stageState", state)
++                button.style().unpolish(button)
++                button.style().polish(button)
++        self.hint.setText(hint)
++
++    def set_primary(self, stage: str, label: str, icon_name: str | None = None) -> None:
++        self._primary_stage = stage
++        self.primary.setText(label)
++        if icon_name:
++            self.primary.setIcon(icon(icon_name, "#07111F", 20))
++            self.primary.setIconSize(QSize(20, 20))
