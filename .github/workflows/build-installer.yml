@@ -8,7 +8,7 @@ on:
       version:
         description: 'Version to build, x.y.z (used in the file names and the installer metadata)'
         required: true
-        default: '0.2.34'
+        default: '0.2.35'
         type: string
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $version = "$env:VERSION".Trim()
           if ($version -notmatch '^\d+\.\d+\.\d+$') {
-              throw "Invalid version '$version'. Use three numbers separated by dots, for example 0.2.34."
+              throw "Invalid version '$version'. Use three numbers separated by dots, for example 0.2.35."
           }
           Write-Host "Building version $version"
 
