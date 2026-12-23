@@ -15,7 +15,7 @@
     skipped, and a finished installer is rebuilt in place.
 
 .PARAMETER Version
-    Version to stamp into the build. Default 0.2.35.
+    Version to stamp into the build. Default 0.2.36.
 
 .PARAMETER ForceRecreateVenv
     Delete .venv and create it again from scratch.
@@ -32,12 +32,12 @@
     .\build-local.ps1
 
 .EXAMPLE
-    .\build-local.ps1 -Version 0.2.35 -Yes
+    .\build-local.ps1 -Version 0.2.36 -Yes
 #>
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = "0.2.35",
+    [string]$Version = "0.2.36",
     [switch]$ForceRecreateVenv,
     [switch]$FullRequirements,
     [switch]$Yes
