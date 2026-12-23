@@ -227,10 +227,10 @@ index dac69a8..6130b40 100644
  
  def _fill_enclosed(region: np.ndarray) -> np.ndarray:
 diff --git a/core/cleaning_manager.py b/core/cleaning_manager.py
-index b760b78..34d4745 100644
+index b760b78..b424196 100644
 --- a/core/cleaning_manager.py
 +++ b/core/cleaning_manager.py
-@@ -43,13 +43,127 @@ from core.psd_manager import load_source_image, state_signature
+@@ -43,13 +43,133 @@ from core.psd_manager import load_source_image, state_signature
  def inpaint_model_name(model: str) -> str:
      """Settings label («MI-GAN · file», «Automático · según el fondo») to engine name."""
      name = str(model).lower().split(" · ", 1)[0].strip()
@@ -306,6 +306,12 @@ index b760b78..34d4745 100644
 +        return f"EngineChoice({self[0]!r}, {self[1]!r})"
 +
 +
++#: Confine balloon fills to the balloon's own interior (its antialiased inner
++#: edge included, its tail excluded) instead of the raw reviewed mask. Measured
++#: before/after on the real pages; see the typer erase module.
++_BALLOON_CLIP = True
++
++
 +def published_engines() -> list[EngineChoice]:
 +    """The engine list the interface shows, as :class:`EngineChoice` entries.
 +
@@ -359,7 +365,7 @@ index b760b78..34d4745 100644
  class CleaningManager:
      """Detect text with ``ocr.onnx`` and reconstruct with MI-GAN or LaMa.
  
-@@ -66,6 +180,9 @@ class CleaningManager:
+@@ -66,6 +186,9 @@ class CleaningManager:
      INPAINT_CONTEXT = 64
      LAMA_TILE_SIZE = 1024
      LAMA_TILE_CONTEXT = 64
@@ -369,7 +375,7 @@ index b760b78..34d4745 100644
      MASK_PIPELINE_VERSION = 54
  
      def __init__(self, models_root: Path) -> None:
-@@ -170,13 +287,26 @@ class CleaningManager:
+@@ -170,13 +293,26 @@ class CleaningManager:
  
      def set_inpaint_model(self, model: str) -> None:
          name = inpaint_model_name(model)
@@ -397,7 +403,7 @@ index b760b78..34d4745 100644
      def unload_models(self) -> bool:
          """Release ONNX sessions without discarding reusable mask plans."""
          with self._session_lock:
-@@ -406,7 +536,10 @@ class CleaningManager:
+@@ -406,7 +542,10 @@ class CleaningManager:
                  "Vuelve a pintar sin desplazar el lienzo durante el trazo."
              )
          restored = self._inpaint(source, exact_mask)
@@ -409,7 +415,7 @@ index b760b78..34d4745 100644
          # A manually painted mask is already the user's final selection. One
          # LaMa pass is enough; OCR residue retries belong to automatic masks
          # and only multiply latency for the manual brush.
-@@ -686,10 +819,31 @@ class CleaningManager:
+@@ -686,10 +825,31 @@ class CleaningManager:
          return "migan" if self._flat_surroundings(rgb, mask) else "lama"
  
      def _inpaint(self, rgb: np.ndarray, mask: np.ndarray) -> np.ndarray:
@@ -442,7 +448,7 @@ index b760b78..34d4745 100644
      def _inpaint_many(self, jobs: list[tuple[np.ndarray, np.ndarray]]) -> list[np.ndarray]:
          if self.inpaint_model == "auto":
              choices = [self._model_for(image, mask) for image, mask in jobs]
-@@ -702,6 +856,8 @@ class CleaningManager:
+@@ -702,6 +862,8 @@ class CleaningManager:
                  for index, restored in zip(textured, self._lama_many([jobs[index] for index in textured])):
                      results[index] = restored
              return results
@@ -451,7 +457,7 @@ index b760b78..34d4745 100644
          if self.inpaint_model == "migan":
              # The exported pipeline crops around one mask per invocation. Its
              # dynamic batch axis is not a supported multi-image batch contract.
-@@ -840,6 +996,14 @@ class CleaningManager:
+@@ -840,6 +1002,14 @@ class CleaningManager:
              # ORT's CPU batch path did not improve this model. Two concurrent
              # runs reduce multi-box latency.
              workers = 1 if self.resource_profile == "low" else min(4, len(jobs))
@@ -466,7 +472,7 @@ index b760b78..34d4745 100644
              with ThreadPoolExecutor(max_workers=workers) as executor:
                  return list(executor.map(lambda job: self._lama(*job), jobs))
  
-@@ -955,8 +1119,279 @@ class CleaningManager:
+@@ -955,8 +1125,279 @@ class CleaningManager:
          guided[my, mx] = predicted
          return guided, True
  
@@ -693,7 +699,8 @@ index b760b78..34d4745 100644
 +            filled_any = True
 +        return (result, filled) if filled_any else None
 +
-+    @staticmethod
+     @staticmethod
+-    def _composite_lama(original: np.ndarray, restored: np.ndarray, mask: np.ndarray) -> np.ndarray:
 +    def _grow_white_sfx_into_texture(
 +        rgb: np.ndarray, mask: np.ndarray, selection: np.ndarray,
 +    ) -> np.ndarray:
@@ -738,8 +745,7 @@ index b760b78..34d4745 100644
 +        ceiling = cv2.dilate(np.where(selection > 0, 255, 0).astype(np.uint8), kernel)
 +        return cv2.bitwise_and(grown, ceiling)
 +
-     @staticmethod
--    def _composite_lama(original: np.ndarray, restored: np.ndarray, mask: np.ndarray) -> np.ndarray:
++    @staticmethod
 +    def _composite_lama(
 +        original: np.ndarray, restored: np.ndarray, mask: np.ndarray,
 +        allow_donor: bool = True,
@@ -747,7 +753,7 @@ index b760b78..34d4745 100644
          """Use reconstruction only inside the reviewed mask.
  
          A smooth-gradient correction needs agreement from the surrounding
-@@ -966,13 +1401,77 @@ class CleaningManager:
+@@ -966,13 +1407,77 @@ class CleaningManager:
          hard_mask = mask > 0
          if not np.any(hard_mask):
              return original.copy()
@@ -826,7 +832,7 @@ index b760b78..34d4745 100644
      @staticmethod
      def _residual_mask(
          cleaned: np.ndarray,
-@@ -1045,6 +1544,7 @@ class CleaningManager:
+@@ -1045,6 +1550,7 @@ class CleaningManager:
          text_mask: np.ndarray,
          selection: np.ndarray,
          max_passes: int = 1,
@@ -834,7 +840,7 @@ index b760b78..34d4745 100644
      ) -> tuple[np.ndarray, int]:
          """Retry LaMa on a contextual crop while measurable residue remains.
  
-@@ -1076,7 +1576,9 @@ class CleaningManager:
+@@ -1076,7 +1582,9 @@ class CleaningManager:
              local_image = np.ascontiguousarray(current[y1:y2, x1:x2])
              local_mask = np.ascontiguousarray(residual[y1:y2, x1:x2])
              restored = self._inpaint(local_image, local_mask)
@@ -845,7 +851,7 @@ index b760b78..34d4745 100644
              if np.array_equal(refined[local_mask > 0], local_image[local_mask > 0]):
                  break
              current[y1:y2, x1:x2] = refined
-@@ -1089,6 +1591,7 @@ class CleaningManager:
+@@ -1089,6 +1597,7 @@ class CleaningManager:
          self,
          jobs: list[tuple[np.ndarray, np.ndarray, np.ndarray]],
          max_passes: int = 1,
@@ -853,7 +859,7 @@ index b760b78..34d4745 100644
      ) -> list[tuple[np.ndarray, int]]:
          """Retry residual text for many independent crops in shared batches."""
          if not jobs:
-@@ -1129,7 +1632,9 @@ class CleaningManager:
+@@ -1129,7 +1638,9 @@ class CleaningManager:
                  retry_metadata, retry_jobs, restored_jobs,
              ):
                  index, x1, y1, x2, y2, residual_count = metadata
@@ -864,7 +870,7 @@ index b760b78..34d4745 100644
                  if np.array_equal(refined[local_mask > 0], local_image[local_mask > 0]):
                      continue
                  current[index][y1:y2, x1:x2] = refined
-@@ -1327,7 +1832,43 @@ class CleaningManager:
+@@ -1327,7 +1838,43 @@ class CleaningManager:
              completed, selection, preserve_thick_bands=True
          )
          completed = cls._suppress_peripheral_strokes(completed, selection)
@@ -909,7 +915,7 @@ index b760b78..34d4745 100644
  
      @staticmethod
      def _recover_dark_text_on_light_panel(rgb: np.ndarray, selection: np.ndarray) -> np.ndarray:
-@@ -1587,6 +2128,7 @@ class CleaningManager:
+@@ -1587,6 +2134,7 @@ class CleaningManager:
          contours, _ = cv2.findContours(edges, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
          glyphs = text_mask > 0
          best_mask: np.ndarray | None = None
@@ -917,7 +923,7 @@ index b760b78..34d4745 100644
          best_area = float("inf")
          for contour in contours:
              area = float(abs(cv2.contourArea(contour)))
-@@ -1608,13 +2150,35 @@ class CleaningManager:
+@@ -1608,13 +2156,35 @@ class CleaningManager:
              if missing > max(2, int(np.count_nonzero(glyphs) * 0.01)):
                  continue
              best_mask, best_area = contour_mask, area
@@ -955,7 +961,7 @@ index b760b78..34d4745 100644
          median = np.median(pixels, axis=0)
          deviations = np.abs(pixels - median)
          channel_std = pixels.std(axis=0)
-@@ -1790,6 +2354,12 @@ class CleaningManager:
+@@ -1790,6 +2360,12 @@ class CleaningManager:
          spread = np.linalg.norm(component_pixels - fill, axis=1)
          if float(np.percentile(spread, 90)) > 16.0 or float(fill.min()) < 232.0:
              return empty, None
@@ -968,7 +974,7 @@ index b760b78..34d4745 100644
  
          if np.count_nonzero(interior) < selection_area * 0.08:
              return empty, None
-@@ -2897,7 +3467,13 @@ class CleaningManager:
+@@ -2897,7 +3473,13 @@ class CleaningManager:
                  cv2.bitwise_or(target, compact_mask, dst=target)
              masked_pixels += int(np.count_nonzero(cluster_mask))
              x, y, width, height = cv2.boundingRect(cluster_mask)
@@ -983,7 +989,7 @@ index b760b78..34d4745 100644
              lx1, ly1 = max(0, x - context), max(0, y - context)
              lx2 = min(cluster_mask.shape[1], x + width + context)
              ly2 = min(cluster_mask.shape[0], y + height + context)
-@@ -3005,7 +3581,9 @@ class CleaningManager:
+@@ -3005,7 +3587,9 @@ class CleaningManager:
              (int(region["x"]), int(region["y"]), int(region["width"]), int(region["height"]))
              for region in regions
          )
@@ -994,7 +1000,7 @@ index b760b78..34d4745 100644
  
      def prepare_masks(
          self,
-@@ -3045,6 +3623,12 @@ class CleaningManager:
+@@ -3045,6 +3629,12 @@ class CleaningManager:
                  min(page_height, y2 + self.DETECTION_CONTEXT),
              ))
  
@@ -1007,7 +1013,7 @@ index b760b78..34d4745 100644
          source_key = self._mask_source_key(image_path, source_states)
          entry_cache_keys = [(*source_key, box) for box in target_boxes]
          cached_entries: dict[int, dict | None] = {}
-@@ -3072,6 +3656,10 @@ class CleaningManager:
+@@ -3072,6 +3662,10 @@ class CleaningManager:
          # strokes the neural locator did not activate on.
          unresolved: list[int] = []
          def classify_solid(index: int):
@@ -1018,7 +1024,7 @@ index b760b78..34d4745 100644
              x1, y1, x2, y2 = target_boxes[index]
              cx1, cy1, cx2, cy2 = context_boxes[index]
              crop = page[cy1:cy2, cx1:cx2]
-@@ -3124,7 +3712,8 @@ class CleaningManager:
+@@ -3124,7 +3718,8 @@ class CleaningManager:
                      solid_needs_detector[index] = needs_detector
                      if needs_detector:
                          unresolved.append(index)
@@ -1028,7 +1034,7 @@ index b760b78..34d4745 100644
                      unresolved.append(index)
                  progress(int(completed * 20 / max(1, len(fresh_indices))))
  
-@@ -3274,6 +3863,43 @@ class CleaningManager:
+@@ -3274,6 +3869,43 @@ class CleaningManager:
                  dtype=np.uint8,
              )
              selection[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1] = 255
@@ -1072,7 +1078,7 @@ index b760b78..34d4745 100644
              solid = solid_masks[index]
              ai_owned = False
              if solid is not None and index in ai_probabilities and not connected_masks[index]:
-@@ -3361,6 +3987,11 @@ class CleaningManager:
+@@ -3361,6 +3993,11 @@ class CleaningManager:
                      if inferred_fill is not None:
                          fill_color = inferred_fill
                          method = "solid_fill"
@@ -1084,7 +1090,7 @@ index b760b78..34d4745 100644
              context_rgb = page[
                  cy1:cy1 + selection.shape[0], cx1:cx1 + selection.shape[1]
              ]
-@@ -3389,8 +4020,18 @@ class CleaningManager:
+@@ -3389,8 +4026,18 @@ class CleaningManager:
                      dark_text = self._recover_dark_text_on_light_panel(context_rgb, selection)
                      if np.any(dark_text):
                          final_mask = cv2.bitwise_or(final_mask, dark_text)
@@ -1103,7 +1109,7 @@ index b760b78..34d4745 100644
                  mx, my, width, height = cv2.boundingRect(final_mask)
                  gradient = None
                  if method == "lama":
-@@ -3430,6 +4071,10 @@ class CleaningManager:
+@@ -3430,6 +4077,10 @@ class CleaningManager:
              # contour check. Enforce the source silhouette after every growth
              # step, so flat filling cannot erase the crown of a thought balloon.
              final_mask = spare_coloured_ornaments(context_rgb, final_mask, selection)
@@ -1114,7 +1120,7 @@ index b760b78..34d4745 100644
              if method == "solid_fill":
                  protected = protect_flat_balloon_border(context_rgb, final_mask, selection, fill_color)
                  if connected_masks[index]:
-@@ -3464,6 +4109,12 @@ class CleaningManager:
+@@ -3464,6 +4115,12 @@ class CleaningManager:
                          final_mask = complete_dashes(
                              context_rgb, final_mask, ai_letters, fill_color, selection,
                          )
@@ -1127,22 +1133,45 @@ index b760b78..34d4745 100644
              if not np.any(final_mask):
                  return index, None
              mx, my, width, height = cv2.boundingRect(final_mask)
-@@ -3610,6 +4261,24 @@ class CleaningManager:
+@@ -3594,6 +4251,8 @@ class CleaningManager:
+                 continue
+             method = str(entry.get("method", "lama"))
+             fill_value = entry.get("fill_color")
++            page_mask = np.zeros((page_height, page_width), np.uint8)
++            page_mask[y:y2, x:x2] = mask[:y2 - y, :x2 - x]
+             record = {"x": x, "y": y, "mask": mask, "method": method}
+             mask_entries.append(record)
+             target = entry.get("target", {})
+@@ -3608,8 +4267,36 @@ class CleaningManager:
+             if method == "solid_fill" and isinstance(fill_value, (list, tuple)) and len(fill_value) >= 3:
+                 pixels = np.ascontiguousarray(page[y:y2, x:x2].copy())
                  colour = np.asarray(fill_value[:3], dtype=np.uint8)
-                 pixels[mask > 0] = colour
-                 processed.append((x, y, pixels, mask))
+-                pixels[mask > 0] = colour
+-                processed.append((x, y, pixels, mask))
++                fill_mask = mask
++                if _BALLOON_CLIP:
++                    from core.typer_erase import balloon_fill_mask
++
++                    clipped = balloon_fill_mask(page, (x, y, x2, y2), page_mask, fill_value)
++                    if clipped is not None:
++                        fill_mask = clipped
++                pixels[fill_mask > 0] = colour
++                processed.append((x, y, pixels, fill_mask))
 +            elif method == "typer" or (
 +                self.inpaint_model == "typer" and method == "lama"
 +            ):
 +                # TypeR's scan fill: rebuild only the reviewed text mask from
 +                # the surrounding artwork. No model, no rectangle.
-+                from core.typer_erase import erase_region
++                from core.typer_erase import erase_balloon, erase_region
 +
-+                page_mask = np.zeros((page_height, page_width), np.uint8)
-+                page_mask[y:y2, x:x2] = mask[:y2 - y, :x2 - x]
-+                result = erase_region(
-+                    page, page_mask, (x, y, x2, y2), context=self.INPAINT_CONTEXT,
-+                )
++                if _BALLOON_CLIP:
++                    result, _balloon = erase_balloon(
++                        page, (x, y, x2, y2), page_mask, context=self.INPAINT_CONTEXT,
++                    )
++                else:
++                    result = erase_region(
++                        page, page_mask, (x, y, x2, y2), context=self.INPAINT_CONTEXT,
++                    )
 +                if result is None:
 +                    pixels = np.ascontiguousarray(page[y:y2, x:x2].copy())
 +                    processed.append((x, y, pixels, mask))
@@ -1152,7 +1181,7 @@ index b760b78..34d4745 100644
              elif method == "gradient_fill" and entry.get("gradient"):
                  pixels = np.ascontiguousarray(page[y:y2, x:x2].copy())
                  ox, oy = entry.get("gradient_origin", [x, y])
-@@ -3642,7 +4311,13 @@ class CleaningManager:
+@@ -3642,7 +4329,13 @@ class CleaningManager:
                  target_slice = cluster_mask[my - by1:my - by1 + mh, mx - bx1:mx - bx1 + mw]
                  cv2.bitwise_or(target_slice, mask, dst=target_slice)
              x, y, width, height = cv2.boundingRect(cluster_mask)
@@ -1167,7 +1196,7 @@ index b760b78..34d4745 100644
              lx1, ly1 = max(0, x - context), max(0, y - context)
              lx2 = min(cluster_mask.shape[1], x + width + context)
              ly2 = min(cluster_mask.shape[0], y + height + context)
-@@ -3655,9 +4330,19 @@ class CleaningManager:
+@@ -3655,9 +4348,19 @@ class CleaningManager:
  
          restored_jobs = self._inpaint_many([(image, mask) for _, _, _, image, mask in jobs])
          initial_cleaned = [
@@ -1188,7 +1217,7 @@ index b760b78..34d4745 100644
          refined_jobs = self._refine_lama_residuals_many([
              (cleaned, job[4], np.full(job[4].shape, 255, dtype=np.uint8))
              for job, cleaned in zip(jobs, initial_cleaned)
-@@ -3668,6 +4353,10 @@ class CleaningManager:
+@@ -3668,6 +4371,10 @@ class CleaningManager:
                  break
              bx1, by1, bounds, local_image, local_mask = job
              cleaned, passes = refined
@@ -1233,10 +1262,10 @@ index f835136..e22bc39 100644
  
 diff --git a/core/typer_erase.py b/core/typer_erase.py
 new file mode 100644
-index 0000000..07f0611
+index 0000000..744fecb
 --- /dev/null
 +++ b/core/typer_erase.py
-@@ -0,0 +1,221 @@
+@@ -0,0 +1,513 @@
 +"""TypeR-style lettering erase engine.
 +
 +Ported from TypeR's "Detect & Clean" erase step, with the ONNX detector left
@@ -1458,6 +1487,298 @@ index 0000000..07f0611
 +    region[selected] = result.patch[selected]
 +    output[result.y:result.y + height, result.x:result.x + width] = region
 +    return output
++
++
++# --- balloon following -----------------------------------------------------
++# The reviewed mask says which pixels are letters. It does not say where the
++# balloon ends, so erasing by it alone leaves residue where a letter sits just
++# outside the mask and, on a loose mask, writes over the outline. These helpers
++# rebuild the balloon's own interior from the page colours and confine the
++# erase to it.
++
++BALLOON_TOLERANCE = 14       # colour distance still read as the balloon fill
++BALLOON_EDGE_TOLERANCE = 40  # looser band, only ever widens an interior already found
++BALLOON_GROW = 0.45          # how far past the box the interior may grow, as a share of it
++BALLOON_MAX_RATIO = 3.5      # interior area cap, as a multiple of the box area
++BALLOON_MIN_OVERLAP = 0.80   # share of the reviewed mask the interior must contain
++BALLOON_HALO = 0.035         # lettering halo growth, as a share of the box side
++
++
++def _modal_colours(samples: np.ndarray, limit: int = 3) -> list[np.ndarray]:
++    """The most common colours in ``samples``, coarsely quantised."""
++    if samples.shape[0] < 24:
++        return []
++    quantized = samples.astype(np.int32) // 8
++    codes = quantized[:, 0] * 1024 + quantized[:, 1] * 32 + quantized[:, 2]
++    histogram = np.bincount(codes, minlength=32768)
++    colours: list[np.ndarray] = []
++    for code in np.argsort(histogram)[-limit:][::-1]:
++        if histogram[code] < max(24, samples.shape[0] * 0.08):
++            continue
++        colours.append(np.median(samples[codes == code], axis=0))
++    return colours
++
++
++def _drop_thin_spikes(shape: np.ndarray, radius: int) -> np.ndarray:
++    """Remove narrow protrusions (a balloon tail) without eating the body."""
++    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * radius + 1, 2 * radius + 1))
++    core = cv2.morphologyEx(shape, cv2.MORPH_OPEN, kernel)
++    if not np.any(core):
++        return shape
++    return cv2.bitwise_and(shape, cv2.dilate(core, kernel))
++
++
++def balloon_interior(
++    rgb: np.ndarray,
++    box: tuple[int, int, int, int],
++    seed: np.ndarray,
++    context: int | None = None,
++) -> tuple[np.ndarray | None, dict]:
++    """Rebuild the balloon interior that contains ``seed``, in page coordinates.
++
++    ``seed`` is the reviewed lettering mask (page-sized or box-sized). The
++    interior is the connected region of the dominant fill colour around those
++    letters, with the letter holes filled, the antialiased inner edge included,
++    thin tails dropped, and growth bounded so a balloon without a visible
++    outline cannot paint the page. Returns ``(None, info)`` when no such region
++    can be established; ``info`` records which attempt succeeded and why.
++    """
++    page_height, page_width = rgb.shape[:2]
++    x1, y1, x2, y2 = (int(round(value)) for value in box)
++    x1, y1 = max(0, min(x1, page_width)), max(0, min(y1, page_height))
++    x2, y2 = max(0, min(x2, page_width)), max(0, min(y2, page_height))
++    width, height = x2 - x1, y2 - y1
++    info = {"balloon": False, "reason": "", "grow": 0.0, "clipped": False}
++    if width < 8 or height < 8:
++        info["reason"] = "tiny"
++        return None, info
++    if seed.shape[:2] == rgb.shape[:2]:
++        local_seed = np.ascontiguousarray(seed[y1:y2, x1:x2])
++    elif seed.shape[:2] == (height, width):
++        local_seed = np.ascontiguousarray(seed)
++    else:
++        info["reason"] = "mask-shape"
++        return None, info
++    local_seed = np.where(local_seed > 8, 255, 0).astype(np.uint8)
++    if not np.any(local_seed):
++        info["reason"] = "empty-seed"
++        return None, info
++    box_area = float(width * height)
++    base = max(width, height)
++    if context is not None:
++        attempts = [max(6, min(400, int(context)))]
++    else:
++        # A balloon is usually larger than the box its text sits in, so the fill
++        # is searched in widening windows: the first window whose fill region is
++        # closed wins.
++        attempts = [
++            max(6, int(round(BALLOON_GROW * base))),
++            min(400, int(round(1.0 * base))),
++            min(400, int(round(2.0 * base))),
++        ]
++    seed_ring_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
++    chosen = None
++    clipped_window = None
++    for pad in attempts:
++        cx1, cy1 = max(0, x1 - pad), max(0, y1 - pad)
++        cx2, cy2 = min(page_width, x2 + pad), min(page_height, y2 + pad)
++        crop = np.ascontiguousarray(rgb[cy1:cy2, cx1:cx2])
++        seed_local = np.zeros(crop.shape[:2], np.uint8)
++        seed_local[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1] = local_seed
++        box_local = np.zeros(crop.shape[:2], np.uint8)
++        box_local[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1] = 255
++        box_pixels = crop[box_local > 0]
++        if box_pixels.shape[0] < 64:
++            continue
++        ring = cv2.dilate(seed_local, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
++        ring = ring & (box_local > 0)
++        candidates = _modal_colours(crop[ring] if np.count_nonzero(ring) >= 24 else box_pixels)
++        if not candidates:
++            info["reason"] = "no-fill-colour"
++            continue
++        seed_ring = cv2.dilate(seed_local, seed_ring_kernel) > 0
++        for colour in candidates:
++            difference = np.max(np.abs(crop.astype(np.int16) - np.asarray(colour, np.int16)), axis=2)
++            background = np.where(difference <= BALLOON_TOLERANCE, 255, 0).astype(np.uint8)
++            count, labels, stats, _ = cv2.connectedComponentsWithStats(background, 8)
++            if count < 2:
++                continue
++            best_label, best_overlap = 0, 0
++            for label in range(1, count):
++                overlap = int(np.count_nonzero((labels == label) & seed_ring))
++                if overlap > best_overlap:
++                    best_label, best_overlap = label, overlap
++            if best_label == 0:
++                continue
++            x, y, w, h, area = (int(value) for value in stats[best_label])
++            if area < max(200, 0.3 * box_area):
++                continue
++            component = np.where(labels[y:y + h, x:x + w] == best_label, 255, 0).astype(np.uint8)
++            contours, _ = cv2.findContours(component, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
++            filled = np.zeros_like(background)
++            cv2.drawContours(filled[y:y + h, x:x + w], contours, -1, 255, cv2.FILLED)
++            if np.count_nonzero(filled & seed_local) < np.count_nonzero(seed_local) * BALLOON_MIN_OVERLAP:
++                continue
++            if x <= 0 or y <= 0 or x + w >= crop.shape[1] or y + h >= crop.shape[0]:
++                # The balloon is larger than this window. Its fill is uniform
++                # inside the window, so the window itself is a safe bound.
++                clipped_window = (filled.copy(), difference, (cx1, cy1, cx2, cy2))
++                break
++            chosen = (filled, difference, (cx1, cy1, cx2, cy2))
++            break
++        if chosen is not None:
++            break
++    if chosen is None and clipped_window is not None:
++        chosen = clipped_window
++        info["clipped"] = True
++    if chosen is None:
++        info["reason"] = info["reason"] or "no-closed-fill"
++        return None, info
++    interior, difference, (cx1, cy1, cx2, cy2) = chosen
++    crop = np.ascontiguousarray(rgb[cy1:cy2, cx1:cx2])
++    seed_local = np.zeros(interior.shape[:2], np.uint8)
++    seed_local[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1] = local_seed
++    # The antialiased inner edge blends the fill into the outline. Include the
++    # band that still reads as fill, so the erase reaches the outline instead of
++    # stopping a pixel short of it, and never crosses it.
++    edge = cv2.dilate(interior, np.ones((3, 3), np.uint8))
++    edge = edge & ((difference <= BALLOON_EDGE_TOLERANCE).astype(np.uint8) * 255)
++    interior = cv2.bitwise_or(interior, edge)
++    interior = cv2.morphologyEx(interior, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
++    # A balloon tail is a narrow protrusion of the same fill: no text lives in
++    # it, and erasing there would smear the artwork behind it.
++    radius = int(max(3, min(14, round(0.09 * min(width, height)))))
++    interior = _drop_thin_spikes(interior, radius)
++    if not np.any(interior):
++        info["reason"] = "empty-interior"
++        return None, info
++    if np.count_nonzero(interior & seed_local) < np.count_nonzero(seed_local) * BALLOON_MIN_OVERLAP:
++        info["reason"] = "letters-outside"
++        return None, info
++    page_interior = np.zeros((page_height, page_width), np.uint8)
++    page_interior[cy1:cy2, cx1:cx2] = interior
++    info["balloon"] = True
++    info["grow"] = round(float(np.count_nonzero(interior)) / max(1.0, box_area), 3)
++    return page_interior, info
++
++
++def erase_balloon(
++    rgb: np.ndarray,
++    box: tuple[int, int, int, int],
++    seed: np.ndarray,
++    context: int | None = None,
++) -> tuple[EraseResult | None, dict]:
++    """Erase the lettering of one box, confined to the balloon it sits in.
++
++    The erase mask is the detected lettering inside the balloon interior, plus
++    the reviewed mask itself, both clipped to that interior: lettering just
++    outside the reviewed mask is picked up, and nothing outside the balloon is
++    ever written. When no interior can be established the reviewed mask is used
++    exactly as before.
++    """
++    page_height, page_width = rgb.shape[:2]
++    x1, y1, x2, y2 = (int(round(value)) for value in box)
++    x1, y1 = max(0, min(x1, page_width)), max(0, min(y1, page_height))
++    x2, y2 = max(0, min(x2, page_width)), max(0, min(y2, page_height))
++    interior, info = balloon_interior(rgb, box, seed, context)
++    if interior is None:
++        result = erase_region(rgb, seed, box, context)
++        return result, info
++    pad = context if context is not None else max(
++        MIN_CONTEXT, int(round(CONTEXT_RATIO * min(x2 - x1, y2 - y1)))
++    )
++    cx1, cy1 = max(0, x1 - pad), max(0, y1 - pad)
++    cx2, cy2 = min(page_width, x2 + pad), min(page_height, y2 + pad)
++    crop = np.ascontiguousarray(rgb[cy1:cy2, cx1:cx2])
++    local_interior = np.ascontiguousarray(interior[cy1:cy2, cx1:cx2])
++    if seed.shape[:2] == rgb.shape[:2]:
++        local_seed = np.ascontiguousarray(seed[cy1:cy2, cx1:cx2])
++    else:
++        local_seed = np.zeros(crop.shape[:2], np.uint8)
++        local_seed[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1] = seed
++    local_seed = np.where(local_seed > 8, 255, 0).astype(np.uint8)
++    detected = lettering_mask(crop, x2 - x1, y2 - y1)
++    # Lettering carries a halo: the soft edge of the ink, its glow or its
++    # outline. It is not detected as lettering, and left behind it reads as
++    # ghost text, so the erase covers a small band around every glyph. The
++    # interior clip keeps that band inside the balloon.
++    halo = int(max(2, min(6, round(BALLOON_HALO * min(x2 - x1, y2 - y1)))))
++    detected = cv2.dilate(detected, cv2.getStructuringElement(
++        cv2.MORPH_ELLIPSE, (2 * halo + 1, 2 * halo + 1)))
++    target = cv2.bitwise_or(local_seed, detected)
++    target = cv2.bitwise_and(target, local_interior)
++    target = cv2.bitwise_or(target, cv2.bitwise_and(local_seed, local_interior))
++    reach = max(4, int(round(0.25 * max(x2 - x1, y2 - y1))))
++    neighbourhood = np.zeros(crop.shape[:2], np.uint8)
++    neighbourhood[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1] = 255
++    neighbourhood = cv2.dilate(neighbourhood, cv2.getStructuringElement(
++        cv2.MORPH_ELLIPSE, (2 * reach + 1, 2 * reach + 1)))
++    target = cv2.bitwise_and(target, neighbourhood)
++    target = np.where(target > 0, 255, 0).astype(np.uint8)
++    if not np.any(target):
++        return None, info
++    cover = float(np.count_nonzero(target)) / float(target.size)
++    if cover > MAX_COVER:
++        return None, info
++    patch, method = _repair(crop, target)
++    return EraseResult(x=cx1, y=cy1, patch=patch, mask=target, method=method), info
++
++
++def balloon_fill_mask(
++    rgb: np.ndarray,
++    box: tuple[int, int, int, int],
++    seed: np.ndarray,
++    fill_colour=None,
++) -> np.ndarray | None:
++    """Mask a flat balloon fill should cover, in box coordinates.
++
++    The balloon interior, plus the lettering the reviewed mask missed inside it,
++    and never a pixel outside it. ``None`` means no interior could be
++    established, so the caller keeps its reviewed mask untouched.
++    """
++    page_height, page_width = rgb.shape[:2]
++    x1, y1, x2, y2 = (int(round(value)) for value in box)
++    x1, y1 = max(0, min(x1, page_width)), max(0, min(y1, page_height))
++    x2, y2 = max(0, min(x2, page_width)), max(0, min(y2, page_height))
++    interior, _info = balloon_interior(rgb, box, seed, None)
++    if interior is None:
++        return None
++    pad = max(MIN_CONTEXT, int(round(CONTEXT_RATIO * min(x2 - x1, y2 - y1))))
++    cx1, cy1 = max(0, x1 - pad), max(0, y1 - pad)
++    cx2, cy2 = min(page_width, x2 + pad), min(page_height, y2 + pad)
++    crop = np.ascontiguousarray(rgb[cy1:cy2, cx1:cx2])
++    local_interior = np.ascontiguousarray(interior[cy1:cy2, cx1:cx2])
++    if seed.shape[:2] == rgb.shape[:2]:
++        local_seed = np.ascontiguousarray(seed[cy1:cy2, cx1:cx2])
++    elif seed.shape[:2] == (y2 - y1, x2 - x1):
++        local_seed = np.zeros(crop.shape[:2], np.uint8)
++        local_seed[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1] = seed
++    else:
++        return None
++    local_seed = np.where(local_seed > 8, 255, 0).astype(np.uint8)
++    detected = lettering_mask(crop, x2 - x1, y2 - y1)
++    # Lettering carries a halo: the soft edge of the ink, its glow or its
++    # outline. It is not detected as lettering, and left behind it reads as
++    # ghost text, so the erase covers a small band around every glyph. The
++    # interior clip keeps that band inside the balloon.
++    halo = int(max(2, min(6, round(BALLOON_HALO * min(x2 - x1, y2 - y1)))))
++    detected = cv2.dilate(detected, cv2.getStructuringElement(
++        cv2.MORPH_ELLIPSE, (2 * halo + 1, 2 * halo + 1)))
++    target = cv2.bitwise_or(local_seed, detected)
++    target = cv2.bitwise_and(target, local_interior)
++    target = cv2.bitwise_or(target, cv2.bitwise_and(local_seed, local_interior))
++    reach = max(4, int(round(0.25 * max(x2 - x1, y2 - y1))))
++    neighbourhood = np.zeros(crop.shape[:2], np.uint8)
++    neighbourhood[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1] = 255
++    neighbourhood = cv2.dilate(neighbourhood, cv2.getStructuringElement(
++        cv2.MORPH_ELLIPSE, (2 * reach + 1, 2 * reach + 1)))
++    target = cv2.bitwise_and(target, neighbourhood)
++    target = np.where(target > 0, 255, 0).astype(np.uint8)
++    local = np.zeros((y2 - y1, x2 - x1), np.uint8)
++    local[:, :] = target[y1 - cy1:y2 - cy1, x1 - cx1:x2 - cx1]
++    if not np.any(local):
++        return None
++    return np.ascontiguousarray(local)
 diff --git a/tests/test_cleaning_kind_routing.py b/tests/test_cleaning_kind_routing.py
 new file mode 100644
 index 0000000..f52b83d
@@ -1643,3 +1964,522 @@ index b856105..0a45fa3 100644
      def test_isolated_outer_ray_is_not_accepted_as_text(self) -> None:
          selection = np.full((289, 532), 255, dtype=np.uint8)
          ray = np.zeros_like(selection)
+diff --git a/tests/test_text_preview.py b/tests/test_text_preview.py
+new file mode 100644
+index 0000000..c252a7f
+--- /dev/null
++++ b/tests/test_text_preview.py
+@@ -0,0 +1,188 @@
++"""Live typesetting preview: what is on the canvas while typing is what Apply produces."""
++import os
++
++os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
++
++import numpy as np
++
++
++def _view_with_balloon():
++    from PySide6.QtCore import QRectF
++    from PySide6.QtGui import QImage
++    from PySide6.QtWidgets import QApplication
++
++    from ui.canvas_view import CanvasView
++
++    QApplication.instance() or QApplication([])
++    page = np.full((400, 500, 3), 120, np.uint8)
++    page[100:280, 100:360] = 255
++    image = QImage(page.tobytes(), page.shape[1], page.shape[0],
++                   page.shape[1] * 3, QImage.Format_RGB888).copy()
++    view = CanvasView()
++    view.set_image(image)
++    item = view._new_region(view._pixmap_item.mapRectToScene(QRectF(120, 120, 220, 140)))
++    item.region.setdefault("style", {}).update(
++        {"font_family": "DejaVu Sans", "font_size": 28, "alignment": "center", "balloon_fit": True}
++    )
++    view._emit_regions("structural")
++    regions = [entry.region for entry in view._regions]
++    return view, item, regions
++
++
++def _metrics(view, index=0):
++    item = view._text_items[index]
++    document = item.document()
++    lines = 0
++    block = document.begin()
++    while block.isValid():
++        layout = block.layout()
++        lines += max(1, layout.lineCount()) if layout is not None else 1
++        block = block.next()
++    return {
++        "text": item.toPlainText(),
++        "font": round(document.defaultFont().pointSizeF(), 2),
++        "lines": lines,
++        "width": round(item.textWidth(), 1),
++        "pos": (round(item.pos().x(), 1), round(item.pos().y(), 1)),
++        "box": (round(item.boundingRect().width(), 1), round(item.boundingRect().height(), 1)),
++    }
++
++
++ENGLISH = "He said the gate would open at dawn, and it did."
++ARABIC = "قال إن البوابة ستفتح عند الفجر، وقد فُتحت فعلًا."
++
++
++def test_typing_shows_the_same_typesetting_apply_produces():
++    view, item, regions = _view_with_balloon()
++    region = regions[0]
++
++    # Apply: the button rebuilds the layer from the applied text.
++    view.add_text([ENGLISH], regions)
++    applied = _metrics(view)
++
++    # Typing: preview must land on the same font size, line breaks and position.
++    region["translation"] = ENGLISH
++    view.preview_text_value(0, ENGLISH, region)
++    view._flush_text_preview()
++    preview = _metrics(view)
++
++    # The balloon fitter breaks the lines, so both sides carry the same breaks.
++    assert preview["text"] == applied["text"]
++    assert preview["text"].replace("\n", " ").split() == ENGLISH.split()
++    assert preview == applied
++    view.close()
++
++
++def test_arabic_preview_matches_apply_and_reads_right_to_left():
++    from PySide6.QtCore import Qt
++
++    view, item, regions = _view_with_balloon()
++    region = regions[0]
++
++    view.add_text([ARABIC], regions)
++    applied = _metrics(view)
++    document = view._text_items[0].document()
++    assert document.defaultTextOption().textDirection() == Qt.RightToLeft
++
++    region["translation"] = ARABIC
++    view.preview_text_value(0, ARABIC, region)
++    view._flush_text_preview()
++    preview = _metrics(view)
++
++    assert preview["text"] == applied["text"]
++    assert preview["text"].replace("\n", " ").split() == ARABIC.split()
++    assert preview == applied
++    # The typeset item is rebuilt, so read the direction from the live item.
++    assert view._text_items[0].document().defaultTextOption().textDirection() == Qt.RightToLeft
++    view.close()
++
++
++def test_latin_text_stays_left_to_right():
++    from PySide6.QtCore import Qt
++
++    view, item, regions = _view_with_balloon()
++    view.add_text([ENGLISH], regions)
++
++    assert view._text_items[0].document().defaultTextOption().textDirection() == Qt.LeftToRight
++    view.close()
++
++
++def test_the_switch_turns_the_live_preview_off():
++    view, item, regions = _view_with_balloon()
++    region = regions[0]
++    view.add_text([ENGLISH], regions)
++    applied = _metrics(view)
++
++    view.set_live_preview(False)
++    assert view.live_preview_enabled() is False
++    view.preview_text_value(0, "short", region)
++    # Off means the old quick path: the raw text shows, but it is not typeset,
++    # so it no longer matches what Apply would produce.
++    assert view._pending_preview is None
++    quick = _metrics(view)
++    assert quick["text"] == "short"
++    assert quick != applied
++    view.close()
++
++
++def test_rtl_detection_follows_the_first_strong_character():
++    from ui.canvas_view import text_is_rtl
++
++    assert text_is_rtl(ARABIC) is True
++    assert text_is_rtl(ENGLISH) is False
++    assert text_is_rtl("123 - 456") is False
++    assert text_is_rtl("«" + ARABIC) is True
++
++
++def test_the_preview_keeps_the_hand_drawn_outline_while_typing():
++    view, item, regions = _view_with_balloon()
++    item.region["balloon_polygon"] = [[140, 140], [320, 140], [320, 240], [140, 240]]
++    view.set_bubble_edit_mode(True)
++    view.edit_bubble(item)
++    points = view.bubble_points()
++    region = regions[0]
++    region["translation"] = ENGLISH
++
++    view.preview_text_value(0, ENGLISH, region)
++    view._flush_text_preview()
++
++    assert view.bubble_points() == points
++    assert len(view._bubble_handles) == len(points)
++    view.close()
++
++
++def test_the_typed_characters_are_on_the_canvas_before_the_call_returns():
++    view, item, regions = _view_with_balloon()
++    region = regions[0]
++    view.add_text([ENGLISH], regions)
++    applied = _metrics(view)
++
++    before = view._text_items[0]
++    view.preview_text_value(0, "Texto nuevo", region)
++
++    # Immediate, no timer: the characters are already there on the same item.
++    assert view._text_items[0] is before
++    assert view._text_items[0].toPlainText() == "Texto nuevo"
++    assert view._text_values[0] == "Texto nuevo"
++    # The typesetting pass is still pending, so the layout is not final yet.
++    assert view._pending_preview == (0, "Texto nuevo")
++    assert _metrics(view) != applied
++
++    view._flush_text_preview()
++    assert view._pending_preview is None
++    assert _metrics(view)["text"].replace("\n", " ").split() == ["Texto", "nuevo"]
++
++
++def test_the_debounced_pass_typesets_the_way_apply_does():
++    view, item, regions = _view_with_balloon()
++    region = regions[0]
++
++    view.add_text([ENGLISH], regions)
++    applied = _metrics(view)
++
++    region["translation"] = ENGLISH
++    view.preview_text_value(0, ENGLISH, region)
++    view._flush_text_preview()
++
++    assert _metrics(view) == applied
++    view.close()
+diff --git a/tests/test_typer_balloon.py b/tests/test_typer_balloon.py
+new file mode 100644
+index 0000000..23c3f6f
+--- /dev/null
++++ b/tests/test_typer_balloon.py
+@@ -0,0 +1,108 @@
++"""The typer engine follows the balloon: interior, inner edge, no tail, no spill."""
++import numpy as np
++import cv2
++import pytest
++
++from core.typer_erase import balloon_interior, erase_balloon, composite
++
++
++PAGE_W, PAGE_H = 420, 320
++BALLOON = (150, 110, 55, 45)      # cx, cy, rx, ry
++TAIL = ((150, 152), (138, 215), (162, 215))
++INK = 30
++
++
++def _page():
++    """White balloon with an outline and a tail, over a striped artwork."""
++    page = np.zeros((PAGE_H, PAGE_W, 3), np.uint8)
++    for y in range(PAGE_H):                      # artwork behind everything
++        page[y, :, 0] = 40 + (y % 24) * 6
++        page[y, :, 1] = 70 + (y % 31) * 4
++        page[y, :, 2] = 120 + (y % 17) * 5
++    cx, cy, rx, ry = BALLOON
++    cv2.ellipse(page, (cx, cy), (rx, ry), 0, 0, 360, (248, 248, 246), -1)
++    cv2.ellipse(page, (cx, cy), (rx, ry), 0, 0, 360, (0, 0, 0), 3)
++    cv2.fillPoly(page, [np.asarray(TAIL, np.int32)], (248, 248, 246))
++    cv2.polylines(page, [np.asarray(TAIL, np.int32)], True, (0, 0, 0), 3)
++    return page
++
++
++def _lettering(page, offset=(0, 0)):
++    """Mask of the drawn letters, as the reviewed mask would hold them."""
++    ink = np.zeros((PAGE_H, PAGE_W), np.uint8)
++    font = cv2.FONT_HERSHEY_SIMPLEX
++    for index, line in enumerate(("HOLA", "QUE TAL")):
++        cv2.putText(ink, line, (offset[0] + 108, offset[1] + 108 + index * 26),
++                    font, 0.62, 255, 2, cv2.LINE_AA)
++    return ink
++
++
++def _balloon_region():
++    region = np.zeros((PAGE_H, PAGE_W), np.uint8)
++    cv2.ellipse(region, (BALLOON[0], BALLOON[1]), (BALLOON[2], BALLOON[3]), 0, 0, 360, 255, -1)
++    return region
++
++
++def test_the_interior_covers_the_balloon_and_stops_at_its_outline():
++    page = _page()
++    ink = _lettering(page)
++    x, y, w, h = cv2.boundingRect(ink)
++    interior, info = balloon_interior(page, (x, y, x + w, y + h), ink)
++
++    assert info["balloon"] is True
++    balloon = _balloon_region() > 0
++    inside = interior > 0
++    # The outline itself is not interior; everything inside it must be covered.
++    inside_outline = cv2.erode(balloon.astype(np.uint8) * 255, np.ones((7, 7), np.uint8)) > 0
++    assert np.count_nonzero(inside & inside_outline) >= 0.97 * np.count_nonzero(inside_outline)
++    # Never past the outline: the balloon grown by three pixels for its width.
++    grown = cv2.dilate(balloon.astype(np.uint8) * 255, np.ones((7, 7), np.uint8)) > 0
++    assert np.count_nonzero(inside & ~grown) == 0
++
++
++def test_the_tail_is_left_out():
++    page = _page()
++    ink = _lettering(page)
++    x, y, w, h = cv2.boundingRect(ink)
++    interior, _info = balloon_interior(page, (x, y, x + w, y + h), ink)
++
++    tail = np.zeros((PAGE_H, PAGE_W), np.uint8)
++    cv2.fillPoly(tail, [np.asarray(TAIL, np.int32)], 255)
++    tail = cv2.erode(tail, np.ones((5, 5), np.uint8)) > 0
++    assert np.count_nonzero((interior > 0) & tail) <= 0.02 * np.count_nonzero(tail)
++
++
++def test_the_erase_takes_the_letters_and_leaves_the_artwork_alone():
++    page = _page()
++    ink = _lettering(page)
++    x, y, w, h = cv2.boundingRect(ink)
++    result, info = erase_balloon(page, (x, y, x + w, y + h), ink)
++    assert result is not None and info["balloon"] is True
++    cleaned = composite(page, result)
++
++    changed = np.max(np.abs(cleaned.astype(np.int16) - page.astype(np.int16)), axis=2) > 8
++    balloon = _balloon_region() > 0
++    grown = cv2.dilate(balloon.astype(np.uint8) * 255, np.ones((7, 7), np.uint8)) > 0
++    assert np.count_nonzero(changed & ~grown) == 0
++
++    grey = cv2.cvtColor(cleaned, cv2.COLOR_RGB2GRAY)
++    remaining = np.count_nonzero((grey < 120) & (ink > 0))
++    assert remaining <= 0.05 * np.count_nonzero(ink)
++
++
++def test_without_a_balloon_the_reviewed_mask_still_erases():
++    page = _page()
++    ink = _lettering(page)
++    x, y, w, h = cv2.boundingRect(ink)
++    # A crop with no closed fill around the letters: dark art only.
++    dark = page.copy()
++    dark[:] = (18, 14, 20)
++    cv2.putText(dark, "HOLA", (108, 108), cv2.FONT_HERSHEY_SIMPLEX, 0.62, (240, 240, 240), 2, cv2.LINE_AA)
++    seed = np.zeros((PAGE_H, PAGE_W), np.uint8)
++    cv2.putText(seed, "HOLA", (108, 108), cv2.FONT_HERSHEY_SIMPLEX, 0.62, 255, 2, cv2.LINE_AA)
++
++    result, info = erase_balloon(dark, (100, 80, 220, 120), seed)
++    assert result is not None
++    cleaned = composite(dark, result)
++    changed = np.max(np.abs(cleaned.astype(np.int16) - dark.astype(np.int16)), axis=2) > 8
++    assert np.count_nonzero(changed) > 0
+diff --git a/ui/canvas_view.py b/ui/canvas_view.py
+index 4aaa906..4c99631 100644
+--- a/ui/canvas_view.py
++++ b/ui/canvas_view.py
+@@ -304,6 +304,16 @@ def resolve_balloon_layout(
+     return (x, y, width, height), mask, "selection"
+ 
+ 
++def text_is_rtl(text: str) -> bool:
++    """True when the first strong character is right-to-left (Arabic, Hebrew)."""
++    for character in str(text):
++        if "\u0590" <= character <= "\u08FF" or "\uFB1D" <= character <= "\uFDFF":
++            return True
++        if character.isalpha():
++            return False
++    return False
++
++
+ def rtl_reading_order(regions: list[dict]) -> list[dict]:
+     """Right-to-left reading order: rows top to bottom, each row right to left."""
+     rows: list[list[dict]] = []
+@@ -887,6 +897,14 @@ class CanvasView(QGraphicsView):
+         self._bubble_band: QGraphicsRectItem | None = None
+         self._bubble_dirty = False
+         self._bubble_overlays: list = []
++        # Live typesetting preview: the pending text is composed by the same
++        # code that Apply runs, so line breaks, size and padding cannot differ.
++        self._live_preview = True
++        self._pending_preview: tuple[int, str] | None = None
++        self._preview_timer = QTimer(self)
++        self._preview_timer.setSingleShot(True)
++        self._preview_timer.setInterval(140)
++        self._preview_timer.timeout.connect(self._flush_text_preview)
+         self._brush_mode: str | None = None
+         self._picker_once = False
+         self._brush_size = 15
+@@ -3303,8 +3321,44 @@ class CanvasView(QGraphicsView):
+             self._deferred_text_indices.discard(index)
+         self.text_layout_status_changed.emit([bool(region.get("text_overflow", False)) for region in regions])
+ 
++    def set_live_preview(self, enabled: bool) -> None:
++        """Compose the pending text exactly as Apply would, before applying it."""
++        self._live_preview = bool(enabled)
++        if not self._live_preview:
++            self._preview_timer.stop()
++            self._pending_preview = None
++
++    def live_preview_enabled(self) -> bool:
++        return bool(self._live_preview)
++
++    def _flush_text_preview(self) -> None:
++        pending = self._pending_preview
++        self._pending_preview = None
++        if pending is None or not self._live_preview:
++            return
++        index, text = pending
++        values = list(self._text_values)
++        if not 0 <= index < len(values):
++            return
++        values[index] = text
++        if index < len(self._text_items):
++            # Invalidate the cached signature: the characters are already on the
++            # item, so a reuse check would skip the typesetting pass entirely.
++            self._text_items[index].setData(3, None)
++        # The same rebuild the applied result goes through: balloon fit, font,
++        # padding and position all come from one code path.
++        self.update_text_layers([index], values, [item.region for item in self._regions])
++        self.viewport().update()
++
+     def preview_text_value(self, index: int, text: str, region: dict) -> None:
+-        """Update the existing item while typing, without replacement or auto-resizing."""
++        """Show the pending text now, typeset it once the typing pauses.
++
++        The characters land on the canvas before this call returns, so typing
++        never lags. The expensive part, re-fitting the balloon and recomputing
++        the size, line breaks and position, is coalesced by a short timer so it
++        runs once per pause instead of once per keystroke. Both halves produce
++        the same result Apply produces.
++        """
+         if not 0 <= index < len(self._text_items):
+             return
+         # ``MainWindow`` and the canvas deliberately keep separate region
+@@ -3330,6 +3384,9 @@ class CanvasView(QGraphicsView):
+         if style.get("vertical_text"):
+             display = "\n".join(display.replace("\n", ""))
+         item.setPlainText(display)
++        option = item.document().defaultTextOption()
++        option.setTextDirection(Qt.RightToLeft if text_is_rtl(display) else Qt.LeftToRight)
++        item.document().setDefaultTextOption(option)
+         margin = int(style.get("text_margin", style.get("margin", 8)))
+         item.setTextWidth(max(1, int(region["width"]) - margin * 2))
+         self._position_text_item(item, region)
+@@ -3339,6 +3396,10 @@ class CanvasView(QGraphicsView):
+             self._text_values[index] = str(text)
+         item.setData(0, (int(region["width"]), int(region["height"])))
+         self.viewport().update()
++        if self._live_preview:
++            # Queue the real typesetting pass for when the typing pauses.
++            self._pending_preview = (index, str(text))
++            self._preview_timer.start()
+ 
+     def begin_inline_text_edit(self, index: int, scene_position: QPointF | None = None) -> bool:
+         """Edit a layer's final text without leaving the canvas."""
+@@ -3629,6 +3690,10 @@ class CanvasView(QGraphicsView):
+         option.setWrapMode(QTextOption.WrapAtWordBoundaryOrAnywhere)
+         item.document().setDefaultTextOption(option)
+         item.document().setDefaultStyleSheet(f"p {{ line-height: {max(50, 100 + int(style.get('line_spacing', 0)))}%; }}")
++        # The base direction follows the text, for the preview and for the
++        # applied result alike: Arabic reads right to left inside the balloon.
++        option.setTextDirection(Qt.RightToLeft if text_is_rtl(display_text) else Qt.LeftToRight)
++        item.document().setDefaultTextOption(option)
+         available_height = max(1, region["height"] - margin * 2)
+         layout = None
+         balloon_overflow = False
+diff --git a/ui/i18n.py b/ui/i18n.py
+index a5f7028..c5f3183 100644
+--- a/ui/i18n.py
++++ b/ui/i18n.py
+@@ -897,6 +897,12 @@ ES_TO_EN.update({
+     "Dibujar un globo nuevo con un rectángulo": "Draw a new balloon with a rectangle",
+     "Clic: seleccionar · arrastrar: dar forma · doble clic: añadir punto · Alt: quitar globo": "Click: select · drag: reshape · double-click: add point · Alt: remove balloon",
+     "Aplicar a las cajas": "Apply to boxes",
++    "Vista previa al escribir": "Preview while typing",
++    "Compone el texto en el globo mientras escribes, con la misma fuente, tamaño y saltos de línea que aplicará el botón Aplicar texto. No se guarda hasta aplicarlo.":
++        "Composes the text inside the balloon as you type, with the same font, size and line breaks the Apply text button will use. Nothing is saved until you apply it.",
++    "Vista previa al escribir activada: el texto se compone en el globo mientras escribes.":
++        "Preview while typing is on: the text is composed inside the balloon as you type.",
++    "Vista previa al escribir desactivada.": "Preview while typing is off.",
+     "Aplica los contornos editados a sus cajas para el ajuste y la limpieza":
+         "Applies the edited outlines to their boxes for fitting and cleaning",
+     "Aplicar y limpiar (lote)": "Apply + Clean (batch)",
+diff --git a/ui/i18n_ar.py b/ui/i18n_ar.py
+index e06ac42..b75442a 100755
+--- a/ui/i18n_ar.py
++++ b/ui/i18n_ar.py
+@@ -1415,3 +1415,13 @@ AR.update({
+         "يطبّق الحدود المعدّلة على صناديقها للملاءمة والتنظيف",
+     "Aplicar y limpiar (lote)": "تطبيق وتنظيف (دفعة)",
+ })
++
++# Live typesetting preview
++AR.update({
++    "Vista previa al escribir": "معاينة أثناء الكتابة",
++    "Compone el texto en el globo mientras escribes, con la misma fuente, tamaño y saltos de línea que aplicará el botón Aplicar texto. No se guarda hasta aplicarlo.":
++        "يُكوّن النص داخل الفقاعة أثناء كتابتك، بالخط والحجم وفواصل الأسطر نفسها التي سيستخدمها زر «تطبيق النص». ولا يُحفظ شيء حتى تضغط تطبيق.",
++    "Vista previa al escribir activada: el texto se compone en el globo mientras escribes.":
++        "معاينة أثناء الكتابة مفعّلة: يُكوَّن النص داخل الفقاعة أثناء الكتابة.",
++    "Vista previa al escribir desactivada.": "معاينة أثناء الكتابة متوقفة.",
++})
+diff --git a/ui/main_window.py b/ui/main_window.py
+index d147d46..5dafb48 100644
+--- a/ui/main_window.py
++++ b/ui/main_window.py
+@@ -565,6 +565,7 @@ class MainWindow(QMainWindow):
+         )
+         self.text_panel.clean_engine_changed.connect(self._clean_engine_changed)
+         self.text_panel.preview_requested.connect(self._preview_selected_box)
++        self.text_panel.live_preview_changed.connect(self._live_preview_changed)
+         self.text_panel.set_clean_engines(self._clean_engine_options())
+         self.inspector.action_requested.connect(self._handle_action)
+         self.inspector.text_editor.textChanged.connect(self._editor_text_changed)
+@@ -1189,6 +1190,13 @@ class MainWindow(QMainWindow):
+         self._store_active_regions(self.regions)
+         self.status.set_note(tr("Motor de limpieza de la caja: {engine}", engine=engine))
+ 
++    def _live_preview_changed(self, enabled: bool) -> None:
++        self.canvas_shell.canvas.set_live_preview(enabled)
++        self.status.set_note(
++            "Vista previa al escribir activada: el texto se compone en el globo mientras escribes."
++            if enabled else "Vista previa al escribir desactivada."
++        )
++
+     def _preview_selected_box(self) -> None:
+         """Show what the cleaning would do before committing it."""
+         key = self._active_key()
+diff --git a/ui/text_panel.py b/ui/text_panel.py
+index 5cece40..68725cd 100644
+--- a/ui/text_panel.py
++++ b/ui/text_panel.py
+@@ -27,6 +27,7 @@ class TextOptionsPanel(QScrollArea):
+     wand_tolerance_changed = Signal(int)
+     clean_engine_changed = Signal(str)
+     preview_requested = Signal()
++    live_preview_changed = Signal(bool)
+ 
+     def __init__(self, parent: QWidget | None = None) -> None:
+         super().__init__(parent)
+@@ -259,6 +260,14 @@ class TextOptionsPanel(QScrollArea):
+         )
+         self.preview_button.clicked.connect(self.preview_requested.emit)
+         composition_layout.addWidget(self.preview_button)
++        self.live_preview = QCheckBox("Vista previa al escribir")
++        self.live_preview.setChecked(True)
++        self.live_preview.setToolTip(
++            "Compone el texto en el globo mientras escribes, con la misma fuente, tamaño y "
++            "saltos de línea que aplicará el botón Aplicar texto. No se guarda hasta aplicarlo."
++        )
++        self.live_preview.toggled.connect(self.live_preview_changed.emit)
++        composition_layout.addWidget(self.live_preview)
+         self.optical_center = QCheckBox("Centrado óptico")
+         composition_layout.addWidget(self.optical_center)
+         composition_layout.addWidget(self.fit_now)
+@@ -360,7 +369,7 @@ class TextOptionsPanel(QScrollArea):
+             self.weight, self.italic, self.underline, self.strikeout, self.text_case,
+             self.size, self.spacing, self.auto_fit, self.balloon_fit, self.balloon_shape,
+             self.balloon_padding, self.wand_tolerance, self.optical_center,
+-            self.language, self.hyphenation,
++            self.live_preview, self.language, self.hyphenation,
+             self.orphan_control, self.hanging_punctuation, self.auto_scale,
+             self.max_horizontal_compression, self.scale_x, self.scale_y, self.alignment,
+             self.vertical_alignment, self.stroke, self.margin, self.rotation, self.vertical,
