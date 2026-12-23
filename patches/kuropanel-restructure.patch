@@ -124,18 +124,37 @@ index 6b202f9..6922164 100644
 +        return None
 +    return (left, top, right - left, bottom - top), mask, "wand"
 diff --git a/core/settings_manager.py b/core/settings_manager.py
-index 07a1824..593a07f 100644
+index 07a1824..f0ceea3 100644
 --- a/core/settings_manager.py
 +++ b/core/settings_manager.py
-@@ -44,7 +44,7 @@ class SettingsManager:
+@@ -39,12 +39,15 @@ DEFAULT_SETTINGS = {
+ }
+ 
+ 
++SUPPORTED_UI_LANGUAGES = frozenset({"es", "en", "ar"})
++
++
+ class SettingsManager:
+     def __init__(self, path: Path) -> None:
          self.path = path
          self.data = self._load()
          self.needs_save = False
 -        if self.data["general"].get("ui_language") not in {"es", "en"}:
-+        if self.data["general"].get("ui_language") not in {"es", "en", "ar"}:
++        if self.data["general"].get("ui_language") not in SUPPORTED_UI_LANGUAGES:
              self.data["general"]["ui_language"] = "es"
              self.needs_save = True
          # 0.2.27: the old default cleaner becomes the background-aware choice
+@@ -130,7 +133,9 @@ class SettingsManager:
+         self.data["general"]["autosave_minutes"] = int(values["autosave_minutes"])
+         if "ui_language" in values:
+             language = str(values["ui_language"]).lower()
+-            self.data["general"]["ui_language"] = language if language in {"es", "en"} else "es"
++            # Every language the interface ships must survive a save. Dropping
++            # one here made the settings dialog silently keep the old language.
++            self.data["general"]["ui_language"] = language if language in SUPPORTED_UI_LANGUAGES else "es"
+         if "auto_check_updates" in values:
+             self.data["general"]["auto_check_updates"] = bool(values["auto_check_updates"])
+         if "psd_auto_sync" in values:
 diff --git a/tests/test_balloon_kind_visibility.py b/tests/test_balloon_kind_visibility.py
 new file mode 100644
 index 0000000..bea9fc3
@@ -763,10 +782,10 @@ index 62b8a99..25b173b 100644
              assert window.settings.data["translate"]["target_language"] == "ES"
 diff --git a/tests/test_ui_language_arabic.py b/tests/test_ui_language_arabic.py
 new file mode 100755
-index 0000000..1dedb24
+index 0000000..41e73fc
 --- /dev/null
 +++ b/tests/test_ui_language_arabic.py
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,120 @@
 +"""Arabic is a complete language, not a partial translation."""
 +import os
 +import re
@@ -859,6 +878,34 @@ index 0000000..1dedb24
 +    assert families, "Arabic mode must name a font family"
 +    assert families[0] in {"Noto Sans Arabic", "Segoe UI", "Tahoma", "Arial", "DejaVu Sans"}
 +    apply_language_style("es")
++
++
++def test_saving_the_settings_keeps_arabic(tmp_path):
++    """The settings save used to coerce every non-English value back to Spanish."""
++    from core.settings_manager import SUPPORTED_UI_LANGUAGES, SettingsManager
++
++    assert "ar" in SUPPORTED_UI_LANGUAGES
++    manager = SettingsManager(tmp_path / "settings.json")
++    manager.update_workflow({
++        "ui_language": "ar", "autosave_minutes": 5, "provider": "Gemini",
++        "model": "gemini-2.5-flash", "source_language": "ZH", "target_language": "ES",
++        "ocr_model": "qwen-vl-ocr",
++    })
++    assert manager.data["general"]["ui_language"] == "ar"
++    # And the value survives the round trip to disk.
++    assert SettingsManager(tmp_path / "settings.json").data["general"]["ui_language"] == "ar"
++
++
++def test_saving_an_unknown_language_falls_back_to_spanish(tmp_path):
++    from core.settings_manager import SettingsManager
++
++    manager = SettingsManager(tmp_path / "settings.json")
++    manager.update_workflow({
++        "ui_language": "klingon", "autosave_minutes": 5, "provider": "Gemini",
++        "model": "gemini-2.5-flash", "source_language": "ZH", "target_language": "ES",
++        "ocr_model": "qwen-vl-ocr",
++    })
++    assert manager.data["general"]["ui_language"] == "es"
 diff --git a/tests/test_ui_workflow.py b/tests/test_ui_workflow.py
 index 04dd11c..c36f52c 100644
 --- a/tests/test_ui_workflow.py
@@ -2474,7 +2521,7 @@ index 18815fc..4aaa906 100644
              if self._drawing_item.rect().width() < TextRegionItem.MINIMUM_SIZE or self._drawing_item.rect().height() < TextRegionItem.MINIMUM_SIZE:
                  self._delete_region_item(self._drawing_item)
 diff --git a/ui/i18n.py b/ui/i18n.py
-index 8f9cd3c..f9d9188 100644
+index 8f9cd3c..a5f7028 100644
 --- a/ui/i18n.py
 +++ b/ui/i18n.py
 @@ -7,7 +7,7 @@ from __future__ import annotations
@@ -2700,7 +2747,17 @@ index 8f9cd3c..f9d9188 100644
      "Eliminar última": "Delete last",
      "Eliminar todas": "Delete all",
      "Caja seleccionada": "Selected box",
-@@ -670,6 +877,69 @@ ES_TO_EN = {
+@@ -107,7 +314,8 @@ ES_TO_EN = {
+     "Actualizando KuroPanel Studio": "Updating KuroPanel Studio",
+     "No se pudo actualizar": "Could not update",
+     "No se pudo abrir el instalador": "Could not open the installer",
+-    "Marca de agua…": "Watermark…", "Menú de aplicación": "Application menu",
++    "Marca de agua…": "Watermark…",
++"Menú de aplicación": "Application menu",
+     "Proyecto, configuración y marca de agua": "Project, settings and watermark",
+     "Ocultar o recuperar paneles": "Hide or restore panels",
+     "Ocultar o recuperar paneles (Ctrl+Shift+F)": "Hide or restore panels (Ctrl+Shift+F)",
+@@ -670,6 +878,69 @@ ES_TO_EN = {
  # Short-lived operation names, warnings and progress copy also pass through
  # the same presentation layer when a toast, menu or task bar is shown.
  ES_TO_EN.update({
@@ -2770,7 +2827,7 @@ index 8f9cd3c..f9d9188 100644
      "Color tomado": "Color picked",
      "Retoque eliminado": "Retouch removed",
      "Tiras eliminadas": "Strips removed",
-@@ -962,17 +1232,97 @@ PATTERNS = (
+@@ -962,17 +1233,97 @@ PATTERNS = (
  
  EN_TO_ES = {english: spanish for spanish, english in ES_TO_EN.items()}
  
@@ -2871,7 +2928,7 @@ index 8f9cd3c..f9d9188 100644
          match = re.fullmatch(expression, source)
          if match:
              if replacement is None:  # folder name is user data
-@@ -987,17 +1337,20 @@ class UiTranslator(QObject):
+@@ -987,17 +1338,20 @@ class UiTranslator(QObject):
      def __init__(self, app, language: str = "es") -> None:
          super().__init__(app)
          self.app = app
